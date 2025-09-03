@@ -1,7 +1,7 @@
 export default class Queue {
   constructor(id) {
     this.id = id;
-    this.type = "Fila";
+    this.type = "Queue";
     this.strategy = "FIFO";
     this.capacity = Infinity;
   }

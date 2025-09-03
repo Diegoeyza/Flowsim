@@ -7,12 +7,12 @@ import QueueForm from "./components/forms/QueueForm";
 import { Generator, Queue } from "./components/models/componentsMap";
 
 
-function renderNodeForm(model, setModels) {
+function renderNodeForm(model, setModels, setNodes) {
   switch (model.type) {
-    case "Generador":
-      return <GeneratorForm model={model} setModels={setModels} />;
-    case "Fila":
-      return <QueueForm model={model} setModels={setModels} />;
+    case "Generator":
+      return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Queue":
+      return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
     default:
       return null;
   }
@@ -38,7 +38,7 @@ export default function App() {
 
 
   const selectedForm = selectedNodeId && models[selectedNodeId]
-    ? renderNodeForm(models[selectedNodeId], setModels)
+    ? renderNodeForm(models[selectedNodeId], setModels, setNodes)
     : null;
 
   return (

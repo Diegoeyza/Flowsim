@@ -11,34 +11,35 @@ export default function ComponentDrawer({
 
     const id = `n${nodeCount}`;
 
-    // Create the right model instance based on selection
     let instance;
     switch (componentSelection) {
-      case "Generador":
+      case "Generator":
         instance = new Generator(id);
         break;
-      case "Fila":
+      case "Queue":
         instance = new Queue(id);
         break;
       default:
         instance = { id, type: componentSelection };
     }
 
-    // Add to models state
     setModels((m) => ({ ...m, [id]: instance }));
 
-    // Add to nodes state
     setNodes((nds) => [
       ...nds,
       {
         id,
-        position: { x: Math.random() * 400, y: Math.random() * 300 },
-        data: { label: componentSelection },
-        style: nodeStyle(componentSelection),
-      },
+        type: "Generator",              
+        position: { x: 100, y: 100 },
+        data: {
+          element: instance.element,
+          amount: instance.amount,
+          limited: instance.limited
+        },
+        style: nodeStyle("Generator")
+      }
     ]);
 
-    // Increment counter & mark as selected
     setNodeCount(nodeCount + 1);
     setSelectedNodeId(id);
   };
@@ -49,17 +50,17 @@ export default function ComponentDrawer({
       <List>
         <ListItem>
           <FormControl fullWidth>
-            <InputLabel>Tipo de Componente</InputLabel>
+            <InputLabel>Component Type</InputLabel>
             <Select
               value={componentSelection}
               onChange={(e) => setComponentSelection(e.target.value)}
             >
-              <MenuItem value="Generador">Generador</MenuItem>
-              <MenuItem value="Fila">Fila</MenuItem>
-              <MenuItem value="Seleccionador">Seleccionador</MenuItem>
-              <MenuItem value="Transportador">Transportador</MenuItem>
-              <MenuItem value="Consumidor/Transformador">Consumidor/Transformador</MenuItem>
-              <MenuItem value="Salida">Salida</MenuItem>
+              <MenuItem value="Generator">Generator</MenuItem>
+              <MenuItem value="Queue">Queue</MenuItem>
+              <MenuItem value="Selector">Selector</MenuItem>
+              <MenuItem value="Transporter">Transporter</MenuItem>
+              <MenuItem value="Consumer/Transformer">Consumer/Transformer</MenuItem>
+              <MenuItem value="Output">Output</MenuItem>
             </Select>
           </FormControl>
         </ListItem>

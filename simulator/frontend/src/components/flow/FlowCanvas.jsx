@@ -1,7 +1,14 @@
 import { ReactFlow, Background, Panel, applyNodeChanges, applyEdgeChanges, addEdge } from "@xyflow/react";
 import { useCallback } from "react";
+import GeneratorNode from "../nodes/GeneratorNode";
+
+
 
 export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
+  const nodeTypes = {
+    Generator: GeneratorNode
+  };
+
   const onNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
     [setNodes]
@@ -32,12 +39,13 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        onNodeClick={onNodeClick}   // <-- NEW
+        onNodeClick={onNodeClick}
+        nodeTypes={nodeTypes}  // <--- Add this
         fitView
       >
         <Background />
         <Panel position="top-left">
-          <button onClick={onToggleDrawer}>Agregar Componente</button>
+          <button onClick={onToggleDrawer}>Add Component</button>
         </Panel>
       </ReactFlow>
     </div>
