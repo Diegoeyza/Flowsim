@@ -1,120 +1,82 @@
-import { useEffect, useState, useCallback} from 'react';
-import {Drawer, List, ListItem, ListItemText, Button, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
-import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, Panel, Background } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import { useState, useEffect } from "react";
 import axios from "axios";
+import FlowCanvas from "./components/flow/FlowCanvas";
+import ComponentDrawer from "./components/drawer/ComponentDrawer";
+import GeneratorForm from "./components/forms/GeneratorForm";
+import QueueForm from "./components/forms/QueueForm";
+import { Generator, Queue } from "./components/models/componentsMap";
 
-const initialNodes = [
-  { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Node 1' } },
-  { id: 'n2', position: { x: 0, y: 100 }, data: { label: 'Node 2' } },
-];
-const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2', markerEnd: { type: 'arrowclosed' }}];
 
+function renderNodeForm(model, setModels) {
+  switch (model.type) {
+    case "Generador":
+      return <GeneratorForm model={model} setModels={setModels} />;
+    case "Fila":
+      return <QueueForm model={model} setModels={setModels} />;
+    default:
+      return null;
+  }
+}
 
-function App() {
-
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const [componentSelection, setComponentSelection] = useState('')
-  
-  const toggleDrawer = () => {
-    setDrawerOpen(!drawerOpen);
-  };
-
+export default function App() {
   const [msg, setMsg] = useState("");
+  const [nodes, setNodes] = useState([
+    { id: "n1", position: { x: 0, y: 0 }, data: { label: "Node 1" } }
+  ]);
+  const [edges, setEdges] = useState([]);
+  const [nodeCount, setNodeCount] = useState(2);
+  const [componentSelection, setComponentSelection] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [models, setModels] = useState({});
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
 
   useEffect(() => {
     axios.get("http://localhost:4000/api/hello")
-      .then(res => setMsg(res.data.message))
-      .catch(err => console.error(err));
+      .then((res) => setMsg(res.data.message))
+      .catch(console.error);
   }, []);
 
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState(initialEdges);
- 
-  const onNodesChange = useCallback(
-    (changes) => setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    [],
-  );
-  const onEdgesChange = useCallback(
-    (changes) => setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    [],
-  );
-  const onConnect = useCallback(
-    (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
-    [],
-  );
 
-
+  const selectedForm = selectedNodeId && models[selectedNodeId]
+    ? renderNodeForm(models[selectedNodeId], setModels)
+    : null;
 
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <h1>ITS Simulator</h1>
-      <p>Backend says: {msg}</p>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        fitView
-      >
-        <Background/>
-        <Panel position="top-left">
-          <Button onClick={toggleDrawer}>Agregar Componente</Button>
-        </Panel>
-      </ReactFlow>
-      <Drawer
-        variant="temporary"
-        open={drawerOpen}
-        onClose={toggleDrawer}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        sx={{
-          "& .MuiDrawer-paper": {
-            minWidth: 300, // set your min width here
-          },
-        }}
-      >
-        <List>
-          <ListItem>
-            <ListItemText primary="Elegir Componente" />
-          </ListItem>
-          <ListItem>
-            <FormControl fullWidth>
-              <InputLabel id="demo-select-label">Tipo de Componente</InputLabel>
-              <Select
-                value={componentSelection}
-                onChange={(e) => setComponentSelection(e.target.value)}
-              >
-                <MenuItem value="Generador">Generador</MenuItem>
-                <MenuItem value="Fila">Fila</MenuItem>
-                <MenuItem value="Seleccionador">Seleccionador</MenuItem>
-                <MenuItem value="Transportador">Transportador</MenuItem>
-                <MenuItem value="Consumidor/Transformador">Consumidor/Transformador</MenuItem>
-                <MenuItem value="Salida">Salida</MenuItem>
+    <div style={{ display: "flex", height: "100vh", width: "100vw" }}>
+      {/* Left side: Canvas */}
+      <div style={{ flex: 1, position: "relative" }}>
+        <h1>ITS Simulator</h1>
+        <p>Backend says: {msg}</p>
+        <FlowCanvas
+          nodes={nodes}
+          setNodes={setNodes}
+          edges={edges}
+          setEdges={setEdges}
+          onToggleDrawer={() => setDrawerOpen(true)}
+          setSelectedNodeId={setSelectedNodeId}
+        />
+        <ComponentDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          componentSelection={componentSelection}
+          setComponentSelection={setComponentSelection}
+          nodeCount={nodeCount}
+          setNodeCount={setNodeCount}
+          setModels={setModels}
+          setNodes={setNodes}
+          setSelectedNodeId={setSelectedNodeId}
+        />
+      </div>
 
-              </Select>
-            </FormControl>
-          </ListItem>
-          <ListItem>
-            {(() => {
-              switch (componentSelection) {
-                case "Generador":
-                  return <ListItemText primary="Entonces renderear form de generador" />;
-                case "Fila":
-                  return <ListItemText primary="Entonces renderear form de fila" />;
-                default:
-                  return <ListItemText primary="etc" />;
-              }
-            })()}
-          </ListItem>
-        </List>
-      </Drawer>
+      {/* Right side of the flow canvas: Node form, need to add the additional forms */}
+      <div style={{
+        width: "300px",
+        borderLeft: "1px solid #ccc",
+        padding: "1rem",
+        overflowY: "auto"
+      }}>
+        {selectedForm || <p>Select a node to edit its properties</p>}
+      </div>
     </div>
   );
 }
-
-export default App;
-
