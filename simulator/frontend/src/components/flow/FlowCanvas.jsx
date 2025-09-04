@@ -1,12 +1,22 @@
 import { ReactFlow, Background, Panel, applyNodeChanges, applyEdgeChanges, addEdge } from "@xyflow/react";
 import { useCallback } from "react";
 import GeneratorNode from "../nodes/GeneratorNode";
+import QueueNode from "../nodes/QueueNode";
+import SelectorNode from "../nodes/SelectorNode";
+import TransporterNode from "../nodes/TransporterNode";
+import ConsumerTransformerNode from "../nodes/ConsumerTransformerNode";
+import OutputNode from "../nodes/OutputNode";
 
 
 
 export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
   const nodeTypes = {
-    Generator: GeneratorNode
+    Generator: GeneratorNode,
+    Queue: QueueNode,
+    Selector: SelectorNode,
+    Transporter: TransporterNode,
+    "Consumer/Transformer": ConsumerTransformerNode,
+    Output: OutputNode,
   };
 
   const onNodesChange = useCallback(

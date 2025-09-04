@@ -11,6 +11,26 @@ export default function ConsumerTransformerForm({model, setModels, setNodes }){
         ...m,
         [model.id]: updatedModel,
         }));
+
+        // Update node data for React Flow
+        setNodes((nds) =>
+            nds.map((n) => {
+                if (n.id !== model.id) return n;
+                return {
+                ...n,
+                data: {
+                    ...n.data,
+                    inputs: updatedModel.inputs,
+                    outputs: updatedModel.outputs,
+                    output_element: updatedModel.output_element,
+                    time_distribution: updatedModel.time_distribution,
+                    name: updatedModel.name,
+                },
+                // force React Flow to detect a change
+                // by providing a new object reference
+                };
+            })
+        );
     };
 
     return(
@@ -37,24 +57,24 @@ export default function ConsumerTransformerForm({model, setModels, setNodes }){
             value={model.time_distribution}
             onChange={(e) => handleChange("time_distribution", e.target.value)}
         >
-            <option value="uniform">Uniform</option>
-            <option value="exponential">Exponential</option>
-            <option value="normal">Normal</option>
-            <option value="fixed">Fixed</option>
+            <option value="Uniform">Uniform</option>
+            <option value="Exponential">Exponential</option>
+            <option value="Normal">Normal</option>
+            <option value="Fixed">Fixed</option>
         </select>
 
         <InputLabel>Inputs</InputLabel>
         <input
             type="number"
             value={model.inputs}
-            onChange={(e) => handleChange("inputs", e.target.value)}
+            onChange={(e) => handleChange("inputs", parseInt(e.target.value))}
         />
 
         <InputLabel>Outputs</InputLabel>
         <input
             type="number"
             value={model.outputs}
-            onChange={(e) => handleChange("outputs", e.target.value)}
+            onChange={(e) => handleChange("outputs", parseInt(e.target.value))}
         />
         </div>
     );

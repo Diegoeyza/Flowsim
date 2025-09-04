@@ -6,7 +6,8 @@ export default class Queue extends BaseComponent{
     this.inputs = 1;
     this.outputs = 1;
     this.strategy = "FIFO";
-    this.capacity = Infinity;
+    this.capacity = 0;
+    this.limited = false;
     this.name = this.type;
   }
 }

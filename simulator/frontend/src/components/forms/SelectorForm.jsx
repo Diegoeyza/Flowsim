@@ -11,6 +11,26 @@ export default function SelectorForm({model, setModels, setNodes }){
         ...m,
         [model.id]: updatedModel,
         }));
+    
+    // Update node data for React Flow
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            strategy: updatedModel.strategy,
+            inputs: updatedModel.inputs,
+            outputs: updatedModel.outputs,
+            name: updatedModel.name,
+          },
+          // force React Flow to detect a change
+          // by providing a new object reference
+        };
+      })
+    );
+
     };
 
     return(
@@ -29,22 +49,22 @@ export default function SelectorForm({model, setModels, setNodes }){
             value={model.strategy}
             onChange={(e) => handleChange("strategy", e.target.value)}
         >
-            <option value="priority">Priority</option>
-            <option value="order">Order</option>
+            <option value="Priority">Priority</option>
+            <option value="Order">Order</option>
         </select>
 
         <InputLabel>Inputs</InputLabel>
         <input
             type="number"
             value={model.inputs}
-            onChange={(e) => handleChange("inputs", e.target.value)}
+            onChange={(e) => handleChange("inputs", parseInt(e.target.value))}
         />
 
         <InputLabel>Outputs</InputLabel>
         <input
             type="number"
             value={model.outputs}
-            onChange={(e) => handleChange("outputs", e.target.value)}
+            onChange={(e) => handleChange("outputs", parseInt(e.target.value))}
         />
         </div>
     );

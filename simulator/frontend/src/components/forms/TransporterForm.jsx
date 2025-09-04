@@ -11,6 +11,25 @@ export default function TransporterForm({model, setModels, setNodes }){
         ...m,
         [model.id]: updatedModel,
         }));
+    
+    // Update node data for React Flow
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            mode: updatedModel.mode,
+            travel_time_distribution: updatedModel.travel_time_distribution,
+            name: updatedModel.name,
+          },
+          // force React Flow to detect a change
+          // by providing a new object reference
+        };
+      })
+    );
+
     };
 
     return(
@@ -29,10 +48,10 @@ export default function TransporterForm({model, setModels, setNodes }){
         value={model.travel_time_distribution}
         onChange={(e) => handleChange("travel_time_distribution", e.target.value)}
         >
-        <option value="uniform">Uniform</option>
-        <option value="exponential">Exponential</option>
-        <option value="normal">Normal</option>
-        <option value="fixed">Fixed</option>
+        <option value="Uniform">Uniform</option>
+        <option value="Exponential">Exponential</option>
+        <option value="Normal">Normal</option>
+        <option value="Fixed">Fixed</option>
         </select>
 
         <InputLabel>Mode</InputLabel>
@@ -50,7 +69,7 @@ export default function TransporterForm({model, setModels, setNodes }){
                 <input
                     type="number"
                     value={model.continuous_max_time}
-                    onChange={(e) => handleChange("continuous_max_time", e.target.value)}
+                    onChange={(e) => handleChange("continuous_max_time", parseInt(e.target.value))}
                 />
             </>
         )}
@@ -61,13 +80,13 @@ export default function TransporterForm({model, setModels, setNodes }){
                 <input
                     type="number"
                     value={model.mobile_max_capacity}
-                    onChange={(e) => handleChange("mobile_max_capacity", e.target.value)}
+                    onChange={(e) => handleChange("mobile_max_capacity", parseInt(e.target.value))}
                 />
                 <InputLabel>Time before transport</InputLabel>
                 <input
                     type="number"
                     value={model.mobile_max_time}
-                    onChange={(e) => handleChange("mobile_max_time", e.target.value)}
+                    onChange={(e) => handleChange("mobile_max_time", parseInt(e.target.value))}
                 />
             </>
         )}

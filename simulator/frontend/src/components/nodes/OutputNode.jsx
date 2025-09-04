@@ -1,0 +1,33 @@
+import { Handle, Position } from "@xyflow/react";
+import {useUpdateNodeInternals } from '@xyflow/react';
+import { useEffect } from 'react';
+
+export default function OutputNode({id, data, style }) {
+  // data should have element and ammountDisplay
+  const inputs = data.inputs;
+
+  const updateNodeInternals = useUpdateNodeInternals();
+
+  useEffect(() => {
+    updateNodeInternals(id);
+  }, [data.inputs, data.outputs, id, updateNodeInternals]);
+
+  return (
+    <div style={style}>
+      <strong>{data.name}</strong>
+
+      {/* output only */}
+      {Array.from({ length: inputs }, (_, i) => (
+        <Handle
+          key={`in-${i}`}
+          type="target"
+          position={Position.Left}
+          id={`in-${i}`}
+          //style={{ background: "#555" }}
+          style={{ top: `${(i + 1) / (inputs + 1) * 100}%` }}
+          />
+      ))
+      }
+    </div>
+  );
+}

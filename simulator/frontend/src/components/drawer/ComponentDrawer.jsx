@@ -12,24 +12,60 @@ export default function ComponentDrawer({
     const id = `n${nodeCount}`;
 
     let instance;
+    let nodeData;
     switch (componentSelection) {
       case "Generator":
         instance = new Generator(id);
+        nodeData = {
+          element: instance.element,
+          amount: instance.amount,
+          limited: instance.limited,
+        }
         break;
       case "Queue":
         instance = new Queue(id);
+        nodeData = {
+          inputs: instance.inputs,
+          outputs: instance.outputs,
+          capacity: instance.capacity,
+          strategy: instance.strategy,
+          limited: instance.limited,
+          name: instance.name,
+        }
         break;
       case "Selector":
         instance = new Selector(id);
+        nodeData = {
+          inputs: instance.inputs,
+          outputs: instance.outputs,
+          strategy: instance.strategy,
+          name: instance.name,
+        }
         break;
       case "Transporter":
         instance = new Transporter(id);
+        nodeData = {
+          mode: instance.mode,
+          travel_time_distribution: instance.travel_time_distribution,
+          name: instance.name,
+        }
         break;
       case "Consumer/Transformer":
         instance = new ConsumerTransformer(id);
+        nodeData = {
+          inputs: instance.inputs,
+          outputs: instance.outputs,
+          output_element: instance.output_element,
+          time_distribution: instance.time_distribution,
+          name: instance.name,
+        }
         break;
       case "Output":
         instance = new Output(id);
+        nodeData = {
+          inputs: instance.inputs,
+          name: instance.name,
+        }
         break;
       default:
         instance = { id, type: componentSelection };
@@ -41,14 +77,10 @@ export default function ComponentDrawer({
       ...nds,
       {
         id,
-        type: "Generator",              
+        type: componentSelection,              
         position: { x: 100, y: 100 },
-        data: {
-          element: instance.element,
-          amount: instance.amount,
-          limited: instance.limited
-        },
-        style: nodeStyle("Generator")
+        data: nodeData,
+        style: nodeStyle(componentSelection)
       }
     ]);
 
