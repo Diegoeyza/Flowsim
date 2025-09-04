@@ -4,6 +4,12 @@ import FlowCanvas from "./components/flow/FlowCanvas";
 import ComponentDrawer from "./components/drawer/ComponentDrawer";
 import GeneratorForm from "./components/forms/GeneratorForm";
 import QueueForm from "./components/forms/QueueForm";
+import SelectorForm from "./components/forms/SelectorForm";
+import TransporterForm from "./components/forms/TransporterForm";
+import ConsumerTransformerForm from "./components/forms/ConsumerTransformerForm";
+import OutputForm from "./components/forms/OutputForm";
+
+
 import { Generator, Queue } from "./components/models/componentsMap";
 
 
@@ -13,6 +19,14 @@ function renderNodeForm(model, setModels, setNodes) {
       return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Queue":
       return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Selector":
+      return <SelectorForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Transporter":
+      return <TransporterForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "ConsumerTransformer":
+      return <ConsumerTransformerForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Output":
+      return <OutputForm model={model} setModels={setModels} setNodes={setNodes} />;
     default:
       return null;
   }

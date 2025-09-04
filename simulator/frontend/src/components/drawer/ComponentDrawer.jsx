@@ -1,6 +1,6 @@
 import { Drawer, List, ListItem, FormControl, InputLabel, Select, MenuItem, Button } from "@mui/material";
 import { nodeStyle } from "../flow/nodeStyle";
-import { Generator, Queue } from "../models/componentsMap";
+import { Generator, Queue, Selector, Transporter, ConsumerTransformer, Output } from "../models/componentsMap";
 
 export default function ComponentDrawer({
   open, onClose, componentSelection, setComponentSelection,
@@ -18,6 +18,18 @@ export default function ComponentDrawer({
         break;
       case "Queue":
         instance = new Queue(id);
+        break;
+      case "Selector":
+        instance = new Selector(id);
+        break;
+      case "Transporter":
+        instance = new Transporter(id);
+        break;
+      case "Consumer/Transformer":
+        instance = new ConsumerTransformer(id);
+        break;
+      case "Output":
+        instance = new Output(id);
         break;
       default:
         instance = { id, type: componentSelection };

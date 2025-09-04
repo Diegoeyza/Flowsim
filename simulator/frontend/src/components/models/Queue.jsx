@@ -1,8 +1,12 @@
-export default class Queue {
+import BaseComponent from './BaseComponent';
+
+export default class Queue extends BaseComponent{
   constructor(id) {
-    this.id = id;
-    this.type = "Queue";
+    super(id, "Queue");
+    this.inputs = 1;
+    this.outputs = 1;
     this.strategy = "FIFO";
     this.capacity = Infinity;
+    this.name = this.type;
   }
 }
