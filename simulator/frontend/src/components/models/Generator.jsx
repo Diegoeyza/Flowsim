@@ -7,6 +7,7 @@ export default class Generator extends BaseComponent{
     this.limited = false
     this.ammount = 1000;
     this.distribution = "uniform";
-    this.name = this.type
+    this.name = this.type;
+    this.outputs = 1;
   }
 }

@@ -8,6 +8,9 @@ import SelectorForm from "./components/forms/SelectorForm";
 import TransporterForm from "./components/forms/TransporterForm";
 import ConsumerTransformerForm from "./components/forms/ConsumerTransformerForm";
 import OutputForm from "./components/forms/OutputForm";
+import CounterForm from "./components/forms/CounterForm";
+import FlowForm from "./components/forms/FlowForm";
+import FailForm from "./components/forms/FailForm";
 
 
 import { Generator, Queue } from "./components/models/componentsMap";
@@ -32,6 +35,21 @@ function renderNodeForm(model, setModels, setNodes) {
   }
 }
 
+function renderSensorForm(sensor, setModels){
+  switch (sensor.type) {
+    case "Counter":
+      return <CounterForm sensor={sensor} setModels={setModels}/>;
+    case "Flow":
+      return <FlowForm sensor={sensor} setModels={setModels}/>;
+    default:
+      return null;
+  }
+}
+
+function renderFailForm(sensor, setModels){
+  return <FailForm sensor={sensor} setModels={setModels}/>;
+}
+
 export default function App() {
   const [msg, setMsg] = useState("");
   const [nodes, setNodes] = useState([
@@ -54,6 +72,9 @@ export default function App() {
   const selectedForm = selectedNodeId && models[selectedNodeId]
     ? renderNodeForm(models[selectedNodeId], setModels, setNodes)
     : null;
+
+  const selectedNodeSensors = models[selectedNodeId] ? models[selectedNodeId].sensors : null;
+  const selectedNodeFails = models[selectedNodeId] ? models[selectedNodeId].fails : null;
 
   return (
     <div style={{ display: "flex", height: "100vh", width: "100vw" }}>
@@ -90,6 +111,8 @@ export default function App() {
         overflowY: "auto"
       }}>
         {selectedForm || <p>Select a node to edit its properties</p>}
+        {selectedNodeSensors && selectedNodeSensors.map(sensor => renderSensorForm(sensor, setModels))}
+        {selectedNodeFails && selectedNodeFails.map(sensor => renderFailForm(sensor, setModels))}
       </div>
     </div>
   );
