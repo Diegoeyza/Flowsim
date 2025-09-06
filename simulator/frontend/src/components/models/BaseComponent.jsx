@@ -4,5 +4,7 @@ export default class BaseComponent {
     this.type = type;
     this.sensors = [];
     this.fails = [];
+    this.inputs = 0;
+    this.outputs = 0;
   }
 }

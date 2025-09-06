@@ -88,7 +88,6 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
         {[
           { value: "Counter", label: "Counter" },
           { value: "Flow", label: "Flow measure" },
-          { value: "Min/max", label: "Min / max" },
           { value: "OnPercentage", label: "On percentage" },
           { value: "FunctioningPercentage", label: "Functioning percentage" },
         ]
@@ -107,7 +106,7 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
           const newSensorsArray = [...model.sensors, newSensor]; 
           handleChange("sensors", newSensorsArray); 
 
-          const remainingSensors = ["Counter", "Flow", "Min/max", "OnPercentage", "FunctioningPercentage"]
+          const remainingSensors = ["Counter", "Flow", "OnPercentage", "FunctioningPercentage"]
             .filter((s) => !newSensorsArray.map((s) => s.type).includes(s));
           setSensorSelection(remainingSensors[0] || "");
         }}

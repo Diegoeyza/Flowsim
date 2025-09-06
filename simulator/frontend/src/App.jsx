@@ -8,10 +8,14 @@ import SelectorForm from "./components/forms/SelectorForm";
 import TransporterForm from "./components/forms/TransporterForm";
 import ConsumerTransformerForm from "./components/forms/ConsumerTransformerForm";
 import OutputForm from "./components/forms/OutputForm";
+
 import CounterForm from "./components/forms/CounterForm";
 import FlowForm from "./components/forms/FlowForm";
-import FailForm from "./components/forms/FailForm";
+import MinMaxForm from "./components/forms/MinMaxForm";
+import OnPercentageForm from "./components/forms/OnPercentageForm";
+import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 
+import FailForm from "./components/forms/FailForm";
 
 import { Generator, Queue } from "./components/models/componentsMap";
 
@@ -35,19 +39,25 @@ function renderNodeForm(model, setModels, setNodes) {
   }
 }
 
-function renderSensorForm(sensor, setModels){
+function renderSensorForm(sensor, model, setModels){
   switch (sensor.type) {
     case "Counter":
-      return <CounterForm sensor={sensor} setModels={setModels}/>;
+      return <CounterForm sensor={sensor} model={model} setModels={setModels}/>;
     case "Flow":
-      return <FlowForm sensor={sensor} setModels={setModels}/>;
+      return <FlowForm sensor={sensor} model={model} setModels={setModels}/>;
+    case "MinMax":
+      return <MinMaxForm sensor={sensor} model={model} setModels={setModels}/>;
+    case "OnPercentage":
+      return <OnPercentageForm sensor={sensor} model={model} setModels={setModels}/>;
+    case "FunctioningPercentage":
+      return <FunctioningPercentageForm sensor={sensor} model={model} setModels={setModels}/>;
     default:
       return null;
   }
 }
 
-function renderFailForm(sensor, setModels){
-  return <FailForm sensor={sensor} setModels={setModels}/>;
+function renderFailForm(fail, model, setModels){
+  return <FailForm fail={fail} model={model} setModels={setModels}/>;
 }
 
 export default function App() {
@@ -73,8 +83,8 @@ export default function App() {
     ? renderNodeForm(models[selectedNodeId], setModels, setNodes)
     : null;
 
-  const selectedNodeSensors = models[selectedNodeId] ? models[selectedNodeId].sensors : null;
-  const selectedNodeFails = models[selectedNodeId] ? models[selectedNodeId].fails : null;
+  const selectedNodeSensors = models[selectedNodeId] ? {model: models[selectedNodeId], sensors: models[selectedNodeId].sensors} : null;
+  const selectedNodeFails = models[selectedNodeId] ? {model: models[selectedNodeId], fails: models[selectedNodeId].fails} : null;
 
   return (
     <div style={{ display: "flex", height: "100vh", width: "100vw" }}>
@@ -111,8 +121,8 @@ export default function App() {
         overflowY: "auto"
       }}>
         {selectedForm || <p>Select a node to edit its properties</p>}
-        {selectedNodeSensors && selectedNodeSensors.map(sensor => renderSensorForm(sensor, setModels))}
-        {selectedNodeFails && selectedNodeFails.map(sensor => renderFailForm(sensor, setModels))}
+        {selectedNodeSensors && selectedNodeSensors.sensors.map(sensor => renderSensorForm(sensor, selectedNodeSensors.model, setModels))}
+        {selectedNodeFails && selectedNodeFails.fails.map(fail => renderFailForm(fail, selectedNodeFails.model, setModels))}
       </div>
     </div>
   );

@@ -30,8 +30,24 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   );
 
   const onConnect = useCallback(
-    (params) => setEdges((eds) => addEdge(params, eds)),
-    [setEdges]
+    (params) => {
+      
+      const sourceTaken = edges.some(
+        (e) => e.source === params.source && e.sourceHandle === params.sourceHandle
+      );
+
+      const targetTaken = edges.some(
+        (e) => e.target === params.target && e.targetHandle === params.targetHandle
+      );
+
+      if (sourceTaken || targetTaken) {
+        //console.log("Handle already in use");
+        return;
+      }
+
+      setEdges((eds) => addEdge(params, eds));
+    },
+    [edges, setEdges]
   );
 
   const onNodeClick = useCallback(

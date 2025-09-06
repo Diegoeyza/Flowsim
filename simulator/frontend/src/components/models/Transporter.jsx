@@ -9,5 +9,7 @@ export default class Transporter extends BaseComponent{
     this.mobile_max_capacity = null;
     this.mobile_max_time = null;
     this.name = this.type;
+    this.inputs = 1;
+    this.outputs = 1;
   }
 }
