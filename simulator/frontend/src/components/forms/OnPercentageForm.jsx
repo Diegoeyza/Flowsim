@@ -1,7 +1,7 @@
 import { InputLabel, Button } from "@mui/material";
 import { useState } from "react";
 
-export default function OnPercentageForm({ sensor, model, setModels }) {
+export default function OnPercentageForm({ sensor, model, setModels, setNodes }) {
   
   const handleRemove = () => {
     const updatedSensors = model.sensors.filter((s) => s.id !== sensor.id);
@@ -12,6 +12,22 @@ export default function OnPercentageForm({ sensor, model, setModels }) {
       ...m,
       [model.id]: updatedModel,
     }));
+
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            sensors: updatedModel.sensors,
+          },
+          // force React Flow to detect a change
+          // by providing a new object reference
+        };
+      })
+    );
+
   };
 
   return (

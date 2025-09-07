@@ -61,6 +61,20 @@ export default function TransporterForm({model, setModels, setNodes }){
         <option value="Fixed">Fixed</option>
         </select>
 
+        {model.travel_time_distribution == "Fixed" && (
+            <>
+                <InputLabel>Travel time</InputLabel>
+                <input
+                type="number"
+                min="0"
+                value={model.fixed_time ?? ""}
+                onChange={(e) =>
+                    handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+            </>
+        )}
+
         <InputLabel>Mode</InputLabel>
         <select
             value={model.mode}
@@ -75,8 +89,9 @@ export default function TransporterForm({model, setModels, setNodes }){
                 <InputLabel>Min time between elements</InputLabel>
                 <input
                     type="number"
+                    min="0"
                     value={model.continuous_max_time}
-                    onChange={(e) => handleChange("continuous_max_time", parseInt(e.target.value))}
+                    onChange={(e) => handleChange("continuous_max_time", e.target.value === "" ? 0 : parseInt(e.target.value))}
                 />
             </>
         )}
@@ -86,14 +101,16 @@ export default function TransporterForm({model, setModels, setNodes }){
                 <InputLabel>Max capacity</InputLabel>
                 <input
                     type="number"
+                    min="0"
                     value={model.mobile_max_capacity}
-                    onChange={(e) => handleChange("mobile_max_capacity", parseInt(e.target.value))}
+                    onChange={(e) => handleChange("mobile_max_capacity", e.target.value === "" ? 0 : parseInt(e.target.value))}
                 />
                 <InputLabel>Time before transport</InputLabel>
                 <input
                     type="number"
+                    min="0"
                     value={model.mobile_max_time}
-                    onChange={(e) => handleChange("mobile_max_time", parseInt(e.target.value))}
+                    onChange={(e) => handleChange("mobile_max_time", e.target.value === "" ? 0 : parseInt(e.target.value))}
                 />
             </>
         )}

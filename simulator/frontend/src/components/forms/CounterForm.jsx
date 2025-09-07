@@ -1,7 +1,7 @@
 import { InputLabel, Button } from "@mui/material";
 import { useState } from "react";
 
-export default function CounterForm({ sensor, model, setModels }) {
+export default function CounterForm({ sensor, model, setModels, setNodes }) {
 
   const [inputSelection, setInputSelection] = useState("");
   const [outputSelection, setOutputSelection] = useState("");
@@ -17,6 +17,22 @@ export default function CounterForm({ sensor, model, setModels }) {
       ...m,
       [model.id]: updatedModel,
     }));
+
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            sensors: updatedModel.sensors,
+          },
+          // force React Flow to detect a change
+          // by providing a new object reference
+        };
+      })
+    );
+
   };
 
   const handleRemoveTrack = (key) => {

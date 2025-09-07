@@ -110,11 +110,25 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
         value={model.distribution}
         onChange={(e) => handleChange("distribution", e.target.value)}
       >
-        <option value="uniform">Uniform</option>
-        <option value="exponential">Exponential</option>
-        <option value="normal">Normal</option>
-        <option value="fixed">Fixed</option>
+        <option value="Uniform">Uniform</option>
+        <option value="Exponential">Exponential</option>
+        <option value="Normal">Normal</option>
+        <option value="Fixed">Fixed</option>
       </select>
+
+      {model.distribution == "Fixed" && (
+          <>
+              <InputLabel>Time</InputLabel>
+              <input
+              type="number"
+              min="0"
+              value={model.fixed_time ?? ""}
+              onChange={(e) =>
+                  handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
 
       <InputLabel>Attributes</InputLabel>
       <div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as sf from "../models/sensorsFailsMap";
 
 export default function QueueForm({ model, setModels, setNodes }) {
+
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   
   const [sensorSelection, setSensorSelection] = useState("Counter");
@@ -77,8 +78,9 @@ export default function QueueForm({ model, setModels, setNodes }) {
           <InputLabel>Capacity</InputLabel>
           <input
             type="number"
+            min="0"
             value={model.capacity === Infinity ? "" : model.capacity}
-            onChange={(e) => handleChange("capacity", e.target.value)}
+            onChange={(e) => handleChange("capacity", e.target.value === "" ? 0 : parseInt(e.target.value))}
           />
         </>
       )}
@@ -86,15 +88,17 @@ export default function QueueForm({ model, setModels, setNodes }) {
       <InputLabel>Inputs</InputLabel>
       <input
         type="number"
+        min="1"
         value={model.inputs}
-        onChange={(e) => handleChange("inputs", parseInt(e.target.value))}
+        onChange={(e) => handleChange("inputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
       />
 
       <InputLabel>Outputs</InputLabel>
       <input
         type="number"
+        min="1"
         value={model.outputs}
-        onChange={(e) => handleChange("outputs", parseInt(e.target.value))}
+        onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
       />
 
       <InputLabel>Sensors</InputLabel>

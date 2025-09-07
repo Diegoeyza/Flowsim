@@ -71,18 +71,34 @@ export default function ConsumerTransformerForm({model, setModels, setNodes }){
             <option value="Fixed">Fixed</option>
         </select>
 
+        {model.time_distribution == "Fixed" && (
+            <>
+                <InputLabel>Time</InputLabel>
+                <input
+                type="number"
+                min="0"
+                value={model.fixed_time ?? ""}
+                onChange={(e) =>
+                    handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+            </>
+        )}
+
         <InputLabel>Inputs</InputLabel>
         <input
             type="number"
+            min="1"
             value={model.inputs}
-            onChange={(e) => handleChange("inputs", parseInt(e.target.value))}
+            onChange={(e) => handleChange("inputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
         />
 
         <InputLabel>Outputs</InputLabel>
         <input
             type="number"
+            min="1"
             value={model.outputs}
-            onChange={(e) => handleChange("outputs", parseInt(e.target.value))}
+            onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
         />
 
         <InputLabel>Sensors</InputLabel>

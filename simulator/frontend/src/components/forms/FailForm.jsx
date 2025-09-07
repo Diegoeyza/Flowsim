@@ -1,7 +1,7 @@
 import { InputLabel, Button } from "@mui/material";
 import { useState } from "react";
 
-export default function FailForm({ fail, model, setModels }) {
+export default function FailForm({ fail, model, setModels, setNodes }) {
 
   const handleRemove = () => {
     const updatedFails = model.fails.filter((s) => s.id !== fail.id);
@@ -12,6 +12,22 @@ export default function FailForm({ fail, model, setModels }) {
       ...m,
       [model.id]: updatedModel,
     }));
+
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            fails: updatedModel.fails,
+          },
+          // force React Flow to detect a change
+          // by providing a new object reference
+        };
+      })
+    );
+
   };
 
   const handleChange = (type, val) => {

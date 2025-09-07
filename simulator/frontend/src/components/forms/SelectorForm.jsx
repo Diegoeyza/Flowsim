@@ -63,15 +63,17 @@ export default function SelectorForm({model, setModels, setNodes }){
         <InputLabel>Inputs</InputLabel>
         <input
             type="number"
+            min="1"
             value={model.inputs}
-            onChange={(e) => handleChange("inputs", parseInt(e.target.value))}
+            onChange={(e) => handleChange("inputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
         />
 
         <InputLabel>Outputs</InputLabel>
         <input
             type="number"
+            min="1"
             value={model.outputs}
-            onChange={(e) => handleChange("outputs", parseInt(e.target.value))}
+            onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
         />
 
         <InputLabel>Sensors</InputLabel>

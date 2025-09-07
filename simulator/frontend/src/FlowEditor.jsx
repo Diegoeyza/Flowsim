@@ -30,13 +30,13 @@ function renderNodeForm(model, setModels, setNodes) {
   }
 }
 
-function renderSensorForm(sensor, model, setModels) {
+function renderSensorForm(sensor, model, setModels, setNodes, key) {
   switch (sensor.type) {
-    case "Counter": return <CounterForm sensor={sensor} model={model} setModels={setModels} />;
-    case "Flow": return <FlowForm sensor={sensor} model={model} setModels={setModels} />;
-    case "MinMax": return <MinMaxForm sensor={sensor} model={model} setModels={setModels} />;
-    case "OnPercentage": return <OnPercentageForm sensor={sensor} model={model} setModels={setModels} />;
-    case "FunctioningPercentage": return <FunctioningPercentageForm sensor={sensor} model={model} setModels={setModels} />;
+    case "Counter": return <div key={key}><CounterForm sensor={sensor} model={model} setModels={setModels} setNodes={setNodes}/></div>;
+    case "Flow": return <div key={key}><FlowForm sensor={sensor} model={model} setModels={setModels} setNodes={setNodes} /></div>;
+    case "MinMax": return <div key={key}><MinMaxForm sensor={sensor} model={model} setModels={setModels} setNodes={setNodes}/></div>;
+    case "OnPercentage": return <div key={key}><OnPercentageForm sensor={sensor} model={model} setModels={setModels} setNodes={setNodes}/></div>;
+    case "FunctioningPercentage": return <div key={key}><FunctioningPercentageForm sensor={sensor} model={model} setModels={setModels} setNodes={setNodes}/></div>;
     default: return null;
   }
 }
@@ -45,9 +45,6 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
   const newestEdge = edges[edges.length - 1];
   // for (let i = 0; i < edges.length; i++) {
   for (let i = 0; i < 1; i++) {
-
-
-
 
     setNodes((prevNodes) =>
       prevNodes.map((n) => {
@@ -98,8 +95,8 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
 
 
 
-function renderFailForm(fail, model, setModels) {
-  return <FailForm fail={fail} model={model} setModels={setModels} />;
+function renderFailForm(fail, model, setModels, setNodes, key) {
+  return <div key={key}><FailForm fail={fail} model={model} setModels={setModels} setNodes={setNodes}/></div>;
 }
 
 export default function FlowEditor() {
@@ -178,11 +175,11 @@ export default function FlowEditor() {
               {selectedForm || <p>Select a node to edit its properties</p>}
               {selectedNodeSensors &&
                 selectedNodeSensors.sensors.map(sensor =>
-                  renderSensorForm(sensor, selectedNodeSensors.model, setModels)
+                  renderSensorForm(sensor, selectedNodeSensors.model, setModels, setNodes, sensor.id)
                 )}
               {selectedNodeFails &&
                 selectedNodeFails.fails.map(fail =>
-                  renderFailForm(fail, selectedNodeFails.model, setModels)
+                  renderFailForm(fail, selectedNodeFails.model, setModels, setNodes, fail.id)
                 )}
             </>
           )}
