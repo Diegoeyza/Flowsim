@@ -9,5 +9,6 @@ export default class Generator extends BaseComponent{
     this.distribution = "uniform";
     this.name = this.type;
     this.outputs = 1;
+    this.attrs = {};
   }
 }
