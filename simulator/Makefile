@@ -1,12 +1,12 @@
-.PHONY: start-backend start-frontend start
+.PHONY: backend frontend start
 
 start:
-	$(MAKE) start-backend &
-	$(MAKE) start-frontend
+	$(MAKE) backend &
+	$(MAKE) frontend
 
-start-backend:
+backend:
 	cd backend && npm start
 
-start-frontend:
+frontend:
 	cd frontend && npm run dev
 
