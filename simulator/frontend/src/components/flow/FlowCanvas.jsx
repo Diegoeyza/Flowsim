@@ -21,7 +21,7 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
 
   const onNodesChange = useCallback(
     (changes) => setNodes((nds) => {
-      console.log(changes)
+      // console.log(changes)
       return applyNodeChanges(changes, nds)}),
     [setNodes]
   );
@@ -43,63 +43,88 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         );
 
         if (sourceTaken || targetTaken) {
-          //console.log("Handle already in use");
-          return nds;
+          return nds; // prevent duplicate handles
         }
-        console.log(params)
+
         const sourceNode = nds.find((n) => n.id === params.source);
         const targetNode = nds.find((n) => n.id === params.target);
 
-        if (!sourceNode) return nds;
-        
-        const sourceType = sourceNode.data?.name == "ConsumerTransformer" ? sourceNode.data.element_output_type : sourceNode.data.element_type;
+        if (!sourceNode || !targetNode) return nds;
+
+        // Count incoming edges to the target
+        const incomingEdges = edges.filter((e) => e.target === params.target);
+
+        const sourceType =
+          sourceNode.data?.name === "ConsumerTransformer"
+            ? sourceNode.data.element_output_type
+            : sourceNode.data.element_type;
+
         const targetType = targetNode?.data?.element_type;
 
-        // source has type, target doesnt, propagate
-        if ((sourceType && targetType === null) || (sourceType != targetType && targetNode.data.name == "ConsumerTransformer")) {
-          const updatedNodes = [...nds];
+        // // source has type, target doesn't, propagate
+        // if (
+        //   (sourceType && targetType === null) ||
+        //   (sourceType !== targetType && targetNode.data.name === "ConsumerTransformer")
+        // ) {
+        //   const updatedNodes = [...nds];
 
-          const updateChain = (nodeId, type) => {
-            for (const edge of edges) {
-              if (edge.source === nodeId) {
-                const nextNode = updatedNodes.find((n) => n.id === edge.target);
-                if (!nextNode) continue;
 
-                if (nextNode.data?.name == "ConsumerTransformer") {
-                  continue;
-                }
+        //   //REDUNDANT
+        //   const updateChain = (nodeId, type) => {
+        //     for (const edge of edges) {
+        //       if (edge.source === nodeId) {
+        //         const nextNode = updatedNodes.find((n) => n.id === edge.target);
+        //         if (!nextNode) continue;
 
-                if (nextNode.data?.element_type === null) {
-                  nextNode.data = { ...nextNode.data, element_type: type };
-                  updateChain(nextNode.id, type);
-                }
-              }
-            }
-          };
+        //         if (nextNode.data?.name === "ConsumerTransformer") continue;
 
-          const tIndex = updatedNodes.findIndex((n) => n.id === targetNode.id);
-          updatedNodes[tIndex] = {
-            ...targetNode,
-            data: { ...targetNode.data, element_type: sourceType },
-          };
+        //         if (nextNode.data?.element_type === null) {
+        //           nextNode.data = { ...nextNode.data, element_type: type };
+        //           updateChain(nextNode.id, type);
+        //         }
+        //       }
+        //     }
+        //   };
 
-          updateChain(targetNode.id, sourceType);
+        //   const tIndex = updatedNodes.findIndex((n) => n.id === targetNode.id);
 
-          setEdges((eds) => addEdge(params, eds));
-          console.log("case 1")
-          return updatedNodes;
-        }
+        //   //REDUNDANT
+        //   updatedNodes[tIndex] = {
+        //     ...targetNode,
+        //     data: { ...targetNode.data, element_type: sourceType },
+        //   };
+
+        //   updateChain(targetNode.id, sourceType);
+
+        //   setEdges((eds) => addEdge(params, eds));
+        //   return updatedNodes;
+        // }
 
         // different types, block connection
-        if (sourceType && targetType && sourceType !== targetType) {
-          console.warn("Connection blocked: mismatched element_type");
-          return nds;
+        if (
+          sourceType &&
+          targetType &&
+          sourceType !== targetType
+        ) {
+          if (targetNode.type === "Queue" || targetNode.type === "Selector" || targetNode.type === "Transporter" || targetNode.type === "Output") {
+            if (incomingEdges.length >= 1){
+              console.warn(`Queue node ${targetNode.id} must have the same element for every connection.`);
+              return nds;
+            }
+            setEdges((eds) => addEdge(params, eds));
+            return nds;
+          }  
+
+          else { //case of consumer transformer
+            console.warn("Connection blocked: mismatched element_type");
+            return nds;
+          }
         }
 
         // no restrictions, just connect
         setEdges((eds) => addEdge(params, eds));
         return nds;
-      })
+      });
     },
     [edges, setEdges]
   );
@@ -120,7 +145,7 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={onNodeClick}
-        nodeTypes={nodeTypes}  // <--- Add this
+        nodeTypes={nodeTypes}  
         fitView
       >
         <Background />

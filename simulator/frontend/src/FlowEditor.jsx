@@ -41,11 +41,68 @@ function renderSensorForm(sensor, model, setModels) {
   }
 }
 
+function checkConditions(nodes, edges, setNodes, setEdges) {
+  const newestEdge = edges[edges.length - 1];
+  // for (let i = 0; i < edges.length; i++) {
+  for (let i = 0; i < 1; i++) {
+
+
+
+
+    setNodes((prevNodes) =>
+      prevNodes.map((n) => {
+        if (["Queue", "Selector", "Transporter", "Output"].includes(n.type)) {
+          const incomingEdges = edges.filter((e) => e.target === n.id);
+
+          if (incomingEdges.length > 0) {
+            const elements = incomingEdges
+              .map((e) => prevNodes.find((node) => node.id === e.source)?.data?.element)
+              .filter(Boolean);
+
+            const allSame = elements.every((el) => el === elements[0]);
+
+            if (allSame && elements.length > 0) {
+              return {
+                ...n,
+                data: {
+                  ...n.data,
+                  element: elements[0],
+                  element_type: elements[0],
+                },
+              };
+            } else {
+              console.warn(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
+
+              // Remove newest edge that caused the problem
+              setEdges((eds) =>
+                eds.filter((e) => !(e.source === newestEdge.source && e.target === newestEdge.target))
+              );
+
+              return {
+                ...n,
+                data: {
+                  ...n.data,
+                  element: null,
+                  error: "Mismatched elements",
+                },
+              };
+            }
+          }
+        }
+
+        return n;
+      })
+    );
+  }
+}
+
+
+
 function renderFailForm(fail, model, setModels) {
   return <FailForm fail={fail} model={model} setModels={setModels} />;
 }
 
-export default function App() {
+export default function FlowEditor() {
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
 
@@ -58,6 +115,12 @@ export default function App() {
   const [models, setModels] = useState({});
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [menuOpen, setMenuOpen] = useState(true);
+
+
+
+  useEffect(() => {
+    checkConditions(nodes,edges, setNodes, setEdges)
+  }, [edges]);
 
   useEffect(() => {
     axios.get("http://localhost:4000/api/hello")
