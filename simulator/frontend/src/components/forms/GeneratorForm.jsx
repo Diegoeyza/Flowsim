@@ -26,6 +26,7 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
           data: {
             ...n.data,
             element: updatedModel.element,
+            element_type: updatedModel.element,
             ammountDisplay:
               updatedModel.limited === false ? "∞" : updatedModel.ammount ?? 0,
           },

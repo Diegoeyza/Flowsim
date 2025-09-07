@@ -15,6 +15,8 @@ export default function ConsumerTransformerNode({id, data, style }) {
 
   return (
     <div style={style}>
+      <strong>Element: {data.element_type}</strong><br/>
+      <strong>Output: {data.element_output_type}</strong><br/>
       <strong>{data.name}</strong><br/>
       <strong>{data.output_element}</strong>
       <div style={{ fontSize: "0.8rem", color: "#333"}}>

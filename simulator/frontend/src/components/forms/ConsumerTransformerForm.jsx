@@ -28,6 +28,7 @@ export default function ConsumerTransformerForm({model, setModels, setNodes }){
                     inputs: updatedModel.inputs,
                     outputs: updatedModel.outputs,
                     output_element: updatedModel.output_element,
+                    element_output_type: updatedModel.output_element,
                     time_distribution: updatedModel.time_distribution,
                     name: updatedModel.name,
                 },

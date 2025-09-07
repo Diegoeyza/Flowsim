@@ -20,7 +20,9 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   };
 
   const onNodesChange = useCallback(
-    (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
+    (changes) => setNodes((nds) => {
+      console.log(changes)
+      return applyNodeChanges(changes, nds)}),
     [setNodes]
   );
 
@@ -31,21 +33,73 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
 
   const onConnect = useCallback(
     (params) => {
-      
-      const sourceTaken = edges.some(
-        (e) => e.source === params.source && e.sourceHandle === params.sourceHandle
-      );
+      setNodes((nds) => {
+        const sourceTaken = edges.some(
+          (e) => e.source === params.source && e.sourceHandle === params.sourceHandle
+        );
 
-      const targetTaken = edges.some(
-        (e) => e.target === params.target && e.targetHandle === params.targetHandle
-      );
+        const targetTaken = edges.some(
+          (e) => e.target === params.target && e.targetHandle === params.targetHandle
+        );
 
-      if (sourceTaken || targetTaken) {
-        //console.log("Handle already in use");
-        return;
-      }
+        if (sourceTaken || targetTaken) {
+          //console.log("Handle already in use");
+          return nds;
+        }
+        console.log(params)
+        const sourceNode = nds.find((n) => n.id === params.source);
+        const targetNode = nds.find((n) => n.id === params.target);
 
-      setEdges((eds) => addEdge(params, eds));
+        if (!sourceNode) return nds;
+        
+        const sourceType = sourceNode.data?.name == "ConsumerTransformer" ? sourceNode.data.element_output_type : sourceNode.data.element_type;
+        const targetType = targetNode?.data?.element_type;
+
+        // source has type, target doesnt, propagate
+        if ((sourceType && targetType === null) || (sourceType != targetType && targetNode.data.name == "ConsumerTransformer")) {
+          const updatedNodes = [...nds];
+
+          const updateChain = (nodeId, type) => {
+            for (const edge of edges) {
+              if (edge.source === nodeId) {
+                const nextNode = updatedNodes.find((n) => n.id === edge.target);
+                if (!nextNode) continue;
+
+                if (nextNode.data?.name == "ConsumerTransformer") {
+                  continue;
+                }
+
+                if (nextNode.data?.element_type === null) {
+                  nextNode.data = { ...nextNode.data, element_type: type };
+                  updateChain(nextNode.id, type);
+                }
+              }
+            }
+          };
+
+          const tIndex = updatedNodes.findIndex((n) => n.id === targetNode.id);
+          updatedNodes[tIndex] = {
+            ...targetNode,
+            data: { ...targetNode.data, element_type: sourceType },
+          };
+
+          updateChain(targetNode.id, sourceType);
+
+          setEdges((eds) => addEdge(params, eds));
+          console.log("case 1")
+          return updatedNodes;
+        }
+
+        // different types, block connection
+        if (sourceType && targetType && sourceType !== targetType) {
+          console.warn("Connection blocked: mismatched element_type");
+          return nds;
+        }
+
+        // no restrictions, just connect
+        setEdges((eds) => addEdge(params, eds));
+        return nds;
+      })
     },
     [edges, setEdges]
   );

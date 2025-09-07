@@ -15,6 +15,7 @@ export default function SelectorNode({id, data, style }) {
 
   return (
     <div style={style}>
+      <strong>Element: {data.element_type}</strong><br/>
       <strong>{data.name}</strong>
       <div style={{ fontSize: "0.6rem", color: "#333"}}>
         {data.strategy}

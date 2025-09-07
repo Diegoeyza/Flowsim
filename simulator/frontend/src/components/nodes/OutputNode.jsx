@@ -14,6 +14,7 @@ export default function OutputNode({id, data, style }) {
 
   return (
     <div style={style}>
+      <strong>Element: {data.element_type}</strong><br/>
       <strong>{data.name}</strong>
 
       {/* output only */}
