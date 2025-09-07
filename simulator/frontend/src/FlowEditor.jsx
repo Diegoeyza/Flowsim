@@ -116,6 +116,7 @@ export default function FlowEditor() {
 
 
   useEffect(() => {
+    // console.log(nodes)
     checkConditions(nodes,edges, setNodes, setEdges)
   }, [edges]);
 

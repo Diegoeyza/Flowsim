@@ -1,7 +1,7 @@
 import { Handle, Position } from "@xyflow/react";
 
 export default function GeneratorNode({ data }) {
-  console.log(data)
+  // console.log(data)
   const element = data.element || "Void";
   const distribution = data.distribution || "uniform";
   const ammountDisplay = data.ammountDisplay ?? "∞";

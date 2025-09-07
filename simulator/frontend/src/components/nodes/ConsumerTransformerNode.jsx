@@ -32,6 +32,7 @@ export default function ConsumerTransformerNode({ id, data, style }) {
       }}
     >
       <strong style={{ fontSize: "1rem", marginBottom: "4px" }}>{data.name}</strong>
+      <strong style={{ fontSize: "1rem", marginBottom: "4px" }}>Variant: {data.variant}</strong>
 
       <div
         style={{

@@ -1,151 +1,284 @@
 import { InputLabel, Button } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as sf from "../models/sensorsFailsMap";
 
-export default function ConsumerTransformerForm({model, setModels, setNodes }){
-    const currentSensors = model.sensors.map((sensor) => sensor.type);
+export default function ConsumerTransformerForm({ model, setModels, setNodes }) {
+  const currentSensors = model.sensors.map((sensor) => sensor.type);
 
-    const [sensorSelection, setSensorSelection] = useState("Counter");
+  const [sensorSelection, setSensorSelection] = useState("Counter");
 
-    const handleChange = (field, value) => {
-        // Create updated model
-        const updatedModel = { ...model, [field]: value };
+  // Local editable copy of input_elements (kept in sync with model.input_elements)
+  const defaultFirstInput = { element: "Void", attribute: "", variants: [["", "Uniform", null]] };
+  const [editingInputs, setEditingInputs] = useState(
+    (model.input_elements && model.input_elements.length > 0) ? model.input_elements : [defaultFirstInput]
+  );
 
-        // Update internal model
-        setModels((m) => ({
-        ...m,
-        [model.id]: updatedModel,
-        }));
+  // Keep editingInputs synced if model.input_elements changes externally
+  useEffect(() => {
+    if (Array.isArray(model.input_elements) && model.input_elements.length > 0) {
+      setEditingInputs(model.input_elements);
+    } else {
+      // if model has no input_elements, ensure there's at least one
+      setEditingInputs([defaultFirstInput]);
+    }
+  }, [model.input_elements]);
 
-        // Update node data for React Flow
-        setNodes((nds) =>
-            nds.map((n) => {
-                if (n.id !== model.id) return n;
-                return {
-                ...n,
-                data: {
-                    ...n.data,
-                    inputs: updatedModel.inputs,
-                    outputs: updatedModel.outputs,
-                    output_element: updatedModel.output_element,
-                    element_output_type: updatedModel.output_element,
-                    time_distribution: updatedModel.time_distribution,
-                    name: updatedModel.name,
-                    sensors: updatedModel.sensors, 
-                    fails: updatedModel.fails,     
-                },
-                // force React Flow to detect a change
-                // by providing a new object reference
-                };
-            })
-        );
-    };
+  // Helper to update model + React Flow node in one place
+  const updateModel = (updates) => {
+    const updatedModel = { ...model, ...updates };
 
-    return(
-        <div style={{ padding: 8, border: "1px solid #ddd" }}>
-        <h3>Consumer/Transformer Settings</h3>
-        <InputLabel>Name</InputLabel>
-        <input
-            type="text"
-            value={model.name}
-            onChange={(e) => handleChange("name", e.target.value)
+    // ensure inputs >= 1
+    if (typeof updatedModel.inputs !== "number" || updatedModel.inputs < 1) {
+      updatedModel.inputs = Math.max(1, (updatedModel.input_elements?.length ?? 1));
+    }
+
+    setModels((m) => ({
+      ...m,
+      [model.id]: updatedModel,
+    }));
+
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === model.id
+          ? {
+              ...n,
+              data: {
+                ...n.data,
+                inputs: updatedModel.inputs,
+                outputs: updatedModel.outputs,
+                output_element: updatedModel.output_element,
+                element_output_type: updatedModel.output_element,
+                time_distribution: updatedModel.time_distribution,
+                name: updatedModel.name,
+                variant: updatedModel.variant,
+                sensors: updatedModel.sensors,
+                fails: updatedModel.fails,
+                input_elements: updatedModel.input_elements,
+              },
             }
-        />
-
-        <InputLabel>Output element</InputLabel>
-        <input
-            type="text"
-            value={model.output_element}
-            onChange={(e) => handleChange("output_element", e.target.value)
-            }
-        />
-
-        <InputLabel>Distribution</InputLabel>
-        <select
-            value={model.time_distribution}
-            onChange={(e) => handleChange("time_distribution", e.target.value)}
-        >
-            <option value="Uniform">Uniform</option>
-            <option value="Exponential">Exponential</option>
-            <option value="Normal">Normal</option>
-            <option value="Fixed">Fixed</option>
-        </select>
-
-        {model.time_distribution == "Fixed" && (
-            <>
-                <InputLabel>Time</InputLabel>
-                <input
-                type="number"
-                min="0"
-                value={model.fixed_time ?? ""}
-                onChange={(e) =>
-                    handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-                }
-                />
-            </>
-        )}
-
-        <InputLabel>Inputs</InputLabel>
-        <input
-            type="number"
-            min="1"
-            value={model.inputs}
-            onChange={(e) => handleChange("inputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
-        />
-
-        <InputLabel>Outputs</InputLabel>
-        <input
-            type="number"
-            min="1"
-            value={model.outputs}
-            onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
-        />
-
-        <InputLabel>Sensors</InputLabel>
-        <select
-        value={sensorSelection}
-        onChange={(e) => setSensorSelection(e.target.value)}
-        >
-        {[
-            { value: "Counter", label: "Counter" },
-            { value: "Flow", label: "Flow measure" },
-            { value: "OnPercentage", label: "On percentage" },
-            { value: "FunctioningPercentage", label: "Functioning percentage" },
-        ]
-            .filter((opt) => !currentSensors.includes(opt.value))
-            .map((opt) => (
-            <option key={opt.value} value={opt.value}>
-                {opt.label}
-            </option>
-            ))}
-        </select>
-        <Button
-        onClick={() => {
-            if (!sensorSelection) return; // safety check
-
-            const newSensor = new sf[sensorSelection](model.id, model); 
-            const newSensorsArray = [...model.sensors, newSensor]; 
-            handleChange("sensors", newSensorsArray); 
-
-            const remainingSensors = ["Counter", "Flow", "OnPercentage", "FunctioningPercentage"]
-            .filter((s) => !newSensorsArray.map((s) => s.type).includes(s));
-            setSensorSelection(remainingSensors[0] || "");
-        }}
-        >
-        Add
-        </Button>
-
-        <InputLabel>Fails</InputLabel>
-        <Button
-        onClick={() => {
-            const newFail = new sf["Fail"](model.id, model); 
-            const newFailsArray = [...model.fails, newFail]; 
-            handleChange("fails", newFailsArray); 
-        }}
-        >
-        Add
-        </Button>
-
-        </div>
+          : n
+      )
     );
+  };
+
+
+  const handleChange = (field, value) => updateModel({ [field]: value });
+
+  // Ensure model has at least 1 input element on mount (if missing)
+  useEffect(() => {
+    if (!Array.isArray(model.input_elements) || model.input_elements.length === 0) {
+      updateModel({ input_elements: editingInputs, inputs: Math.max(1, editingInputs.length) });
+    }
+  }, []);
+
+  // === Input elements handlers ===
+  const handleAddInput = () => {
+    const newInput = { element: "", attribute: "", variants: [["", "Uniform", null]] };
+    const updated = [...editingInputs, newInput];
+    setEditingInputs(updated);
+    updateModel({ input_elements: updated, inputs: (model.inputs ?? 1) + 1 });
+  };
+
+  const handleRemoveInput = (index) => {
+    // Protect the case where there's only one input left — never remove below 1
+    if (editingInputs.length <= 1) return;
+
+    const updated = editingInputs.filter((_, i) => i !== index);
+    setEditingInputs(updated);
+    updateModel({ input_elements: updated, inputs: Math.max(1, (model.inputs ?? 1) - 1) });
+  };
+
+  const handleInputChange = (index, field, value) => {
+    const updated = editingInputs.map((it, i) => (i === index ? { ...it, [field]: value } : it));
+    setEditingInputs(updated);
+    updateModel({ input_elements: updated });
+  };
+
+  const handleAddVariant = (index) => {
+    const updated = [...editingInputs];
+    updated[index] = {
+      ...updated[index],
+      variants: [...(updated[index].variants || []), ["", "Uniform", null]],
+    };
+    setEditingInputs(updated);
+    updateModel({ input_elements: updated });
+  };
+
+  const handleVariantChange = (inputIndex, variantIndex, field, value) => {
+    const updated = [...editingInputs];
+    const v = [...(updated[inputIndex].variants || [])];
+    let [val, dist, fixed] = v[variantIndex] ?? ["", "Uniform", null];
+
+    if (field === "value") val = value;
+    if (field === "distribution") {
+      dist = value;
+      if (value !== "Fixed") fixed = null;
+    }
+    if (field === "fixed") {
+      fixed = value === "" ? null : parseInt(value) || 0;
+    }
+
+    v[variantIndex] = [val, dist, fixed];
+    updated[inputIndex] = { ...updated[inputIndex], variants: v };
+
+    setEditingInputs(updated);
+    updateModel({ input_elements: updated });
+  };
+
+  // === Sensors & Fails add/remove use existing pattern ===
+  const addSensor = () => {
+    if (!sensorSelection) return;
+    const newSensor = new sf[sensorSelection](model.id, model);
+    const newSensorsArray = [...(model.sensors || []), newSensor];
+    updateModel({ sensors: newSensorsArray });
+    const remainingSensors = ["Counter", "Flow", "OnPercentage", "FunctioningPercentage"].filter(
+      (s) => !newSensorsArray.map((s) => s.type).includes(s)
+    );
+    setSensorSelection(remainingSensors[0] || "");
+  };
+
+  const addFail = () => {
+    const newFail = new sf["Fail"](model.id, model);
+    const newFailsArray = [...(model.fails || []), newFail];
+    updateModel({ fails: newFailsArray });
+  };
+
+  return (
+    <div style={{ padding: 8, border: "1px solid #ddd" }}>
+      <h3>Consumer/Transformer Settings</h3>
+
+      <InputLabel>Name</InputLabel>
+      <input type="text" value={model.name} onChange={(e) => handleChange("name", e.target.value)} />
+
+      <InputLabel>Variant</InputLabel>
+      <select value={model.variant} onChange={(e) => handleChange("variant", e.target.value)}>
+        <option value="Consumer">Consumer</option>
+        <option value="Transformer">Transformer</option>
+      </select>
+
+      <InputLabel>Output element</InputLabel>
+      <input
+        type="text"
+        value={model.output_element}
+        onChange={(e) => handleChange("output_element", e.target.value)}
+      />
+
+      <InputLabel>Distribution</InputLabel>
+      <select value={model.time_distribution} onChange={(e) => handleChange("time_distribution", e.target.value)}>
+        <option value="Uniform">Uniform</option>
+        <option value="Exponential">Exponential</option>
+        <option value="Normal">Normal</option>
+        <option value="Fixed">Fixed</option>
+      </select>
+
+      {model.time_distribution === "Fixed" && (
+        <>
+          <InputLabel>Time</InputLabel>
+          <input
+            type="number"
+            min="0"
+            value={model.fixed_time ?? ""}
+            onChange={(e) => handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))}
+          />
+        </>
+      )}
+
+      {/* === Dynamic Inputs Section === */}
+      <h4>Input Elements</h4>
+      <div style={{ marginBottom: 8 }}>
+        <Button onClick={handleAddInput}>+ Add Input Element</Button>
+      </div>
+
+      {editingInputs.map((input, i) => (
+        <div key={i} style={{ margin: "1rem 0", padding: "0.5rem", border: "1px solid #ccc" }}>
+          <InputLabel>Element</InputLabel>
+          <input
+            type="text"
+            value={input.element}
+            onChange={(e) => handleInputChange(i, "element", e.target.value)}
+          />
+
+          <InputLabel>Attribute</InputLabel>
+          <input
+            type="text"
+            value={input.attribute}
+            onChange={(e) => handleInputChange(i, "attribute", e.target.value)}
+          />
+
+          <InputLabel>Variants</InputLabel>
+          {input.variants?.map((variant, j) => (
+            <div key={j} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem", alignItems: "center" }}>
+              <input
+                type="text"
+                placeholder="Value"
+                value={variant[0]}
+                onChange={(e) => handleVariantChange(i, j, "value", e.target.value)}
+              />
+              <select
+                value={variant[1]}
+                onChange={(e) => handleVariantChange(i, j, "distribution", e.target.value)}
+              >
+                <option value="Uniform">Uniform</option>
+                <option value="Normal">Normal</option>
+                <option value="Exponential">Exponential</option>
+                <option value="Fixed">Fixed</option>
+              </select>
+
+              {variant[1] === "Fixed" && (
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Fixed time"
+                  value={variant[2] ?? ""}
+                  onChange={(e) => handleVariantChange(i, j, "fixed", e.target.value)}
+                />
+              )}
+            </div>
+          ))}
+
+          <div style={{ marginTop: 6 }}>
+            <Button onClick={() => handleAddVariant(i)}>+ Add Variant</Button>
+
+            {/* Show Remove button only when there's more than one element */}
+            {editingInputs.length > 1 && (
+              <Button style={{ marginLeft: 12, color: "red" }} onClick={() => handleRemoveInput(i)}>
+                Remove Input
+              </Button>
+            )}
+          </div>
+        </div>
+      ))}
+
+      {/* === Outputs (left as a simple number) === */}
+      <InputLabel>Outputs</InputLabel>
+      <input
+        type="number"
+        min="1"
+        value={model.outputs}
+        onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
+      />
+
+      {/* === Sensors === */}
+      <InputLabel>Sensors</InputLabel>
+      <select value={sensorSelection} onChange={(e) => setSensorSelection(e.target.value)}>
+        {[
+          { value: "Counter", label: "Counter" },
+          { value: "Flow", label: "Flow measure" },
+          { value: "OnPercentage", label: "On percentage" },
+          { value: "FunctioningPercentage", label: "Functioning percentage" },
+        ]
+          .filter((opt) => !currentSensors.includes(opt.value))
+          .map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+      </select>
+      <Button onClick={addSensor}>Add</Button>
+
+      {/* === Fails === */}
+      <InputLabel>Fails</InputLabel>
+      <Button onClick={addFail}>Add</Button>
+    </div>
+  );
 }

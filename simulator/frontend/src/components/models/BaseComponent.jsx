@@ -6,5 +6,6 @@ export default class BaseComponent {
     this.fails = [];
     this.inputs = 0;
     this.outputs = 0;
+    this.element_list = []  //a list with the objects produced by or stored by the component, this objects will have the element and their atribute, they will be a class
   }
 }
