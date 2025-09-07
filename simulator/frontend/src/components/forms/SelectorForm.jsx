@@ -29,6 +29,8 @@ export default function SelectorForm({model, setModels, setNodes }){
             inputs: updatedModel.inputs,
             outputs: updatedModel.outputs,
             name: updatedModel.name,
+            sensors: updatedModel.sensors, 
+            fails: updatedModel.fails,     
           },
           // force React Flow to detect a change
           // by providing a new object reference

@@ -31,6 +31,8 @@ export default function QueueForm({ model, setModels, setNodes }) {
             strategy: updatedModel.strategy,
             limited: updatedModel.limited,
             name: updatedModel.name,
+            sensors: updatedModel.sensors, 
+            fails: updatedModel.fails,     
           },
           // force React Flow to detect a change
           // by providing a new object reference

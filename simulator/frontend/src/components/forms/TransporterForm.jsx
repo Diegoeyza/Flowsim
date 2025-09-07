@@ -28,6 +28,8 @@ export default function TransporterForm({model, setModels, setNodes }){
             mode: updatedModel.mode,
             travel_time_distribution: updatedModel.travel_time_distribution,
             name: updatedModel.name,
+            sensors: updatedModel.sensors, 
+            fails: updatedModel.fails,     
           },
           // force React Flow to detect a change
           // by providing a new object reference

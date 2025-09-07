@@ -122,7 +122,26 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         }
 
         // no restrictions, just connect
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) =>
+          addEdge(
+            {
+              ...params,
+              animated: true, 
+              style: {
+                stroke: '#09ff11ff',      
+                strokeWidth: 3,         
+                strokeDasharray: '5 5', 
+              },
+              markerEnd: {
+                type: 'arrow',   
+                width: 10,
+                height: 10,
+                color: '#09ff11ff',
+              },
+            },
+            eds
+          )
+        );
         return nds;
       });
     },

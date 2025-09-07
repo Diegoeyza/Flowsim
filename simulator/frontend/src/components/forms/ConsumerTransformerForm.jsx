@@ -31,6 +31,8 @@ export default function ConsumerTransformerForm({model, setModels, setNodes }){
                     element_output_type: updatedModel.output_element,
                     time_distribution: updatedModel.time_distribution,
                     name: updatedModel.name,
+                    sensors: updatedModel.sensors, 
+                    fails: updatedModel.fails,     
                 },
                 // force React Flow to detect a change
                 // by providing a new object reference

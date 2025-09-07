@@ -6,7 +6,7 @@ import { useState } from "react";
 export default function GeneratorForm({ model, setModels, setNodes }) {
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   const [editingAttrs, setEditingAttrs] = useState({});
-  console.log(model)
+  // console.log(model)
   const [sensorSelection, setSensorSelection] = useState("Counter");
   const [attrValue, setAttrValue] = useState("")
 
@@ -62,12 +62,14 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
             element_type: updatedModel.element,
             ammountDisplay:
               updatedModel.limited === false ? "∞" : updatedModel.ammount ?? 0,
+            sensors: updatedModel.sensors, 
+            fails: updatedModel.fails,     
+            distribution: updatedModel.distribution,
           },
-          // force React Flow to detect a change
-          // by providing a new object reference
         };
       })
     );
+
   };
 
   return (

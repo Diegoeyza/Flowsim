@@ -27,6 +27,8 @@ export default function OutputForm({ model, setModels, setNodes }) {
             ...n.data,
             inputs: updatedModel.inputs,
             name: updatedModel.name,
+            sensors: updatedModel.sensors, 
+            fails: updatedModel.fails,     
           },
           // force React Flow to detect a change
           // by providing a new object reference
