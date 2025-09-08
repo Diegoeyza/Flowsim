@@ -54,53 +54,27 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         // Count incoming edges to the target
         const incomingEdges = edges.filter((e) => e.target === params.target);
 
-        const sourceType =
-          sourceNode.data?.name === "ConsumerTransformer"
-            ? sourceNode.data.element_output_type
-            : sourceNode.data.element_type;
+        // const sourceType =
+        //   sourceNode.data?.type === "ConsumerTransformer"
+        //     ? sourceNode.data.element_output_type
+        //     : sourceNode.data.element_type;
+
+              // determine sourceType
+        let sourceType;
+        if (sourceNode.type === "Consumer/Transformer") {
+          // find which output this handle corresponds to based on the position
+          const handleIndex = parseInt(params.sourceHandle.split("-").pop(), 10); 
+          sourceType = sourceNode.data.output_elements?.[handleIndex]?.element;
+          // console.log(sourceType)
+        } else {
+          sourceType = sourceNode.data.element_type;
+        }
+
 
         const targetType = targetNode?.data?.element_type;
 
-        // // source has type, target doesn't, propagate
-        // if (
-        //   (sourceType && targetType === null) ||
-        //   (sourceType !== targetType && targetNode.data.name === "ConsumerTransformer")
-        // ) {
-        //   const updatedNodes = [...nds];
-
-
-        //   //REDUNDANT
-        //   const updateChain = (nodeId, type) => {
-        //     for (const edge of edges) {
-        //       if (edge.source === nodeId) {
-        //         const nextNode = updatedNodes.find((n) => n.id === edge.target);
-        //         if (!nextNode) continue;
-
-        //         if (nextNode.data?.name === "ConsumerTransformer") continue;
-
-        //         if (nextNode.data?.element_type === null) {
-        //           nextNode.data = { ...nextNode.data, element_type: type };
-        //           updateChain(nextNode.id, type);
-        //         }
-        //       }
-        //     }
-        //   };
-
-        //   const tIndex = updatedNodes.findIndex((n) => n.id === targetNode.id);
-
-        //   //REDUNDANT
-        //   updatedNodes[tIndex] = {
-        //     ...targetNode,
-        //     data: { ...targetNode.data, element_type: sourceType },
-        //   };
-
-        //   updateChain(targetNode.id, sourceType);
-
-        //   setEdges((eds) => addEdge(params, eds));
-        //   return updatedNodes;
-        // }
-
         // different types, block connection
+        // console.log (`source: ${sourceType} target: ${targetType}`)
         if (
           sourceType &&
           targetType &&
@@ -114,6 +88,10 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
             setEdges((eds) => addEdge(params, eds));
             return nds;
           }  
+
+          else if (targetNode.type === "ConsumerTransformer"){
+
+          }
 
           else { //case of consumer transformer
             console.warn("Connection blocked: mismatched element_type");

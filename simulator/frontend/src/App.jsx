@@ -1,33 +1,46 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { subscribeToAuthChanges } from "./firebase";
 
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import CreateProjectPage from "./pages/CreateProjectPage";
 import FlowEditorPage from "./FlowEditor";
 
+import Navbar from "./components/Navbar"; // adjust path
+import "./Test.css";
+
+
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    console.log("loggedIn changed:", loggedIn);
-  }, [loggedIn]);
+    const unsubscribe = subscribeToAuthChanges((firebaseUser) => {
+      if (firebaseUser) {
+        console.log("User logged in:", firebaseUser);
+        setUser(firebaseUser);
+        console.log(user)
+      } else {
+        console.log("User logged out");
+        setUser(null);
+      }
+    });
 
-  const handleLoginSuccess = () => {
-    setLoggedIn(true);
-  };
+    return () => unsubscribe();
+  }, []);
 
   return (
     <BrowserRouter>
+      <div>{ user && <Navbar user={user} />}</div>
       <Routes>
         {/* login */}
         <Route
           path="/"
           element={
-            loggedIn ? (
+            user ? (
               <Navigate to="/home" replace />
             ) : (
-              <LoginPage onSuccess={handleLoginSuccess} />
+              <LoginPage onSuccess={setUser} />
             )
           }
         />
@@ -35,28 +48,26 @@ export default function App() {
         {/* home */}
         <Route
           path="/home"
-          element={loggedIn ? <HomePage /> : <Navigate to="/" replace />}
+          element={user ? <HomePage user={user} /> : <Navigate to="/" replace />}
         />
 
         {/* create project */}
         <Route
           path="/create-project"
-          element={
-            loggedIn ? <CreateProjectPage /> : <Navigate to="/" replace />
-          }
+          element={user ? <CreateProjectPage user={user} /> : <Navigate to="/" replace />}
         />
 
         {/* flow editor */}
         <Route
           path="/editor"
-          element={loggedIn ? <FlowEditorPage /> : <Navigate to="/" replace />}
+          element={user ? <FlowEditorPage user={user} /> : <Navigate to="/" replace />}
         />
 
         {/* load project placeholder */}
         <Route
           path="/load-project"
           element={
-            loggedIn ? (
+            user ? (
               <div>Load Project Coming Soon...</div>
             ) : (
               <Navigate to="/" replace />

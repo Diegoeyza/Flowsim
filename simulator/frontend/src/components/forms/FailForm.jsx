@@ -101,7 +101,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
         </div>
       )}
 
-      <Button onClick={handleRemove}>Remove sensor</Button>
+      <Button onClick={handleRemove}>Remove fail</Button>
       {console.log(fail)}
     </div>
   );
