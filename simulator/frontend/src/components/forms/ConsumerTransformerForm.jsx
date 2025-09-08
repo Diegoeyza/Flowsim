@@ -8,7 +8,7 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
   const [sensorSelection, setSensorSelection] = useState("Counter");
 
   // Local editable copy of input_elements (kept in sync with model.input_elements)
-  const defaultFirstInput = { element: "Void", attribute: "", variants: [["", "Uniform", null]] };
+  const defaultFirstInput = { element: "", attribute: "", variants: [["", "Uniform", null]] };
   const [editingInputs, setEditingInputs] = useState(
     (model.input_elements && model.input_elements.length > 0) ? model.input_elements : [defaultFirstInput]
   );
@@ -25,7 +25,7 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
 
   // Helper to update model + React Flow node in one place
   const updateModel = (updates) => {
-    console.log(model)
+
     const updatedModel = { ...model, ...updates };
 
     // ensure inputs >= 1
