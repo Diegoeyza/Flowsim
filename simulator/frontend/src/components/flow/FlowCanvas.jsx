@@ -61,45 +61,6 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
 
         const targetType = targetNode?.data?.element_type;
 
-        // // source has type, target doesn't, propagate
-        // if (
-        //   (sourceType && targetType === null) ||
-        //   (sourceType !== targetType && targetNode.data.name === "ConsumerTransformer")
-        // ) {
-        //   const updatedNodes = [...nds];
-
-
-        //   //REDUNDANT
-        //   const updateChain = (nodeId, type) => {
-        //     for (const edge of edges) {
-        //       if (edge.source === nodeId) {
-        //         const nextNode = updatedNodes.find((n) => n.id === edge.target);
-        //         if (!nextNode) continue;
-
-        //         if (nextNode.data?.name === "ConsumerTransformer") continue;
-
-        //         if (nextNode.data?.element_type === null) {
-        //           nextNode.data = { ...nextNode.data, element_type: type };
-        //           updateChain(nextNode.id, type);
-        //         }
-        //       }
-        //     }
-        //   };
-
-        //   const tIndex = updatedNodes.findIndex((n) => n.id === targetNode.id);
-
-        //   //REDUNDANT
-        //   updatedNodes[tIndex] = {
-        //     ...targetNode,
-        //     data: { ...targetNode.data, element_type: sourceType },
-        //   };
-
-        //   updateChain(targetNode.id, sourceType);
-
-        //   setEdges((eds) => addEdge(params, eds));
-        //   return updatedNodes;
-        // }
-
         // different types, block connection
         if (
           sourceType &&

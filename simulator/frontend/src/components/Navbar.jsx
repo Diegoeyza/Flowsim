@@ -25,10 +25,7 @@ export default function Navbar({ user }) {
         <Link to="/create-project" className="navbar-link">
           Create Project
         </Link>
-        <Link to="/editor" className="navbar-link">
-          Flow Editor
-        </Link>
-        <Link to="/load-project" className="navbar-link">
+        <Link to="/" className="navbar-link">
           Load Project
         </Link>
       </div>
