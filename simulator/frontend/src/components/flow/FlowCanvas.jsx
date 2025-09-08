@@ -54,14 +54,27 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         // Count incoming edges to the target
         const incomingEdges = edges.filter((e) => e.target === params.target);
 
-        const sourceType =
-          sourceNode.data?.name === "ConsumerTransformer"
-            ? sourceNode.data.element_output_type
-            : sourceNode.data.element_type;
+        // const sourceType =
+        //   sourceNode.data?.type === "ConsumerTransformer"
+        //     ? sourceNode.data.element_output_type
+        //     : sourceNode.data.element_type;
+
+              // determine sourceType
+        let sourceType;
+        if (sourceNode.type === "Consumer/Transformer") {
+          // find which output this handle corresponds to based on the position
+          const handleIndex = parseInt(params.sourceHandle.split("-").pop(), 10); 
+          sourceType = sourceNode.data.output_elements?.[handleIndex]?.element;
+          // console.log(sourceType)
+        } else {
+          sourceType = sourceNode.data.element_type;
+        }
+
 
         const targetType = targetNode?.data?.element_type;
 
         // different types, block connection
+        // console.log (`source: ${sourceType} target: ${targetType}`)
         if (
           sourceType &&
           targetType &&
@@ -75,6 +88,10 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
             setEdges((eds) => addEdge(params, eds));
             return nds;
           }  
+
+          else if (targetNode.type === "ConsumerTransformer"){
+
+          }
 
           else { //case of consumer transformer
             console.warn("Connection blocked: mismatched element_type");

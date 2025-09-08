@@ -51,40 +51,137 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
         if (["Queue", "Selector", "Transporter", "Output"].includes(n.type)) {
           const incomingEdges = edges.filter((e) => e.target === n.id);
 
-          if (incomingEdges.length > 0) {
-            const elements = incomingEdges
-              .map((e) => prevNodes.find((node) => node.id === e.source)?.data?.element)
-              .filter(Boolean);
+          const nodeTypes=incomingEdges
+              .map((e) => prevNodes.find((node) => node.id === e.source)?.type);
+          if (nodeTypes.includes("Consumer/Transformer")) {
 
-            const allSame = elements.every((el) => el === elements[0]);
+            //------------------------------------------------------------------------------
+            incomingEdges.forEach((e) => {
+            const sourceNode = prevNodes.find((node) => node.id === e.source);
+            const targetType = n.data.element;
 
-            if (allSame && elements.length > 0) {
-              return {
-                ...n,
-                data: {
-                  ...n.data,
-                  element: elements[0],
-                  element_type: elements[0],
-                },
-              };
-            } else {
-              console.warn(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
+            if (sourceNode.type === "Consumer/Transformer") {
+              // Find which output this handle corresponds to in the cons trans exits
+              const handleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
+              const sourceElement = sourceNode.data.output_elements?.[handleIndex]?.element;
+              // console.log(`source: ${sourceElement} target: ${targetType}`)
 
-              // Remove newest edge that caused the problem
-              setEdges((eds) =>
-                eds.filter((e) => !(e.source === newestEdge.source && e.target === newestEdge.target))
-              );
+              // Check if the source element matches the target node element
+              if (targetType && sourceElement && sourceElement !== targetType && incomingEdges.length!=1) {  //Added the length restriction so that it does not reject the connection if it has no connections 
+                console.log(incomingEdges.length)
+                console.warn(
+                  `Mismatched element from Consumer/Transformer ${sourceNode.id} output ${handleIndex} to ${n.type} ${n.id}`
+                );
 
-              return {
-                ...n,
-                data: {
+                // Optionally remove this edge
+                setEdges((eds) =>
+                  eds.filter(
+                    (edge) => !(edge.source === e.source && edge.target === e.target)
+                  )
+                );
+
+                // Mark the node as invalid
+                n.data = {
                   ...n.data,
                   element: null,
-                  error: "Mismatched elements",
-                },
-              };
+                  error: "Mismatched element from Consumer/Transformer",
+                };
+              } else if (!targetType && sourceElement  || (incomingEdges.length==1 && sourceElement)) {
+                
+                // If the target doesn't have an element yet, assign it automatically
+                n.data = {
+                  ...n.data,
+                  element: sourceElement,
+                  element_type: sourceElement,
+                  error: null,
+                };
+              }
+            }
+          });
+
+            
+
+            
+          }
+
+          else{
+
+
+            if (incomingEdges.length > 0) {
+              const elements = incomingEdges
+                .map((e) => prevNodes.find((node) => node.id === e.source)?.data?.element)
+                .filter(Boolean);
+
+              const allSame = elements.every((el) => el === elements[0]);
+
+              if (allSame && elements.length > 0) {
+                return {
+                  ...n,
+                  data: {
+                    ...n.data,
+                    element: elements[0],
+                    element_type: elements[0],
+                  },
+                };
+              } 
+              else {
+                console.warn(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
+
+                // Remove newest edge that caused the problem
+                setEdges((eds) =>
+                  eds.filter((e) => !(e.source === newestEdge.source && e.target === newestEdge.target))
+                );
+
+                return {
+                  ...n,
+                  data: {
+                    ...n.data,
+                    element: null,
+                    error: "Mismatched elements",
+                  },
+                };
+              }
             }
           }
+        }
+
+        else if (n.type === "Consumer/Transformer") {
+          const incomingEdgesCT = edges.filter((e) => e.target === n.id);
+
+          incomingEdgesCT.forEach((e) => {
+            const sourceNode = prevNodes.find((node) => node.id === e.source);
+            const handleIndex = parseInt(e.targetHandle.split("-").pop(), 10); // which input of CT
+            let expectedElement = n.data.input_elements?.[handleIndex]?.element;
+
+            let sourceElement = sourceNode.data.element_type;
+            if (sourceNode.type=="Consumer/Transformer"){
+              console.log("in exception")
+            }
+
+
+            // If both exist and mismatch, remove edge and mark error
+            if (expectedElement && sourceElement && expectedElement !== sourceElement) {
+              console.warn(
+                `Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`
+              );
+              setEdges((eds) =>
+                eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+              );
+              n.data = {
+                ...n.data,
+                error: "Mismatched element for input",
+              };
+            } 
+            // If CT input is empty or undefined, assign source element
+            else if (!expectedElement && sourceElement) {
+              if (!n.data.input_elements) n.data.input_elements = [];
+              n.data.input_elements[handleIndex] = { element: sourceElement };
+              n.data.error = null;
+
+              // Optional: update expectedElement to keep it consistent in this iteration
+              expectedElement = sourceElement;
+            }
+          });
         }
 
         return n;
@@ -116,7 +213,6 @@ export default function FlowEditor() {
 
 
   useEffect(() => {
-    // console.log(nodes)
     checkConditions(nodes,edges, setNodes, setEdges)
   }, [edges]);
 
