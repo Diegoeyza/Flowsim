@@ -7,6 +7,10 @@ import HomePage from "./pages/HomePage";
 import CreateProjectPage from "./pages/CreateProjectPage";
 import FlowEditorPage from "./FlowEditor";
 
+import Navbar from "./components/Navbar"; // adjust path
+import "./Test.css";
+
+
 export default function App() {
   const [user, setUser] = useState(null);
 
@@ -27,6 +31,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <div>{ user && <Navbar user={user} />}</div>
       <Routes>
         {/* login */}
         <Route

@@ -2,10 +2,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: calc(100vh - 63px);
   width: 100vw;
-  background-color: #1e1e1e; 
-  padding: 2rem;
+  background-color: #1e1e1e;
 }
 
 .project-card {
