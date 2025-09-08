@@ -6,7 +6,42 @@ import SelectorNode from "../nodes/SelectorNode";
 import TransporterNode from "../nodes/TransporterNode";
 import ConsumerTransformerNode from "../nodes/ConsumerTransformerNode";
 import OutputNode from "../nodes/OutputNode";
+import dagre from "dagre";
 
+function autoLayoutNodes(nodes, edges) {
+  const dagreGraph = new dagre.graphlib.Graph();
+  dagreGraph.setDefaultEdgeLabel(() => ({}));
+
+  const nodeWidth = 180;
+  const nodeHeight = 100;
+
+  dagreGraph.setGraph({ rankdir: "LR" }); // LR = left to right layout
+
+  nodes.forEach((node) => {
+    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+  });
+
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(dagreGraph);
+
+  const updatedNodes = nodes.map((node) => {
+    const nodeWithPos = dagreGraph.node(node.id);
+    return {
+      ...node,
+      position: {
+        x: nodeWithPos.x - nodeWidth / 2,
+        y: nodeWithPos.y - nodeHeight / 2,
+      },
+      // optionally set positionAbsolute if using react-flow v11+
+      positionAbsolute: { x: nodeWithPos.x - nodeWidth / 2, y: nodeWithPos.y - nodeHeight / 2 },
+    };
+  });
+
+  return updatedNodes;
+}
 
 
 export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
@@ -146,8 +181,19 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         fitView
       >
         <Background />
+
+        {/* Top-left panel for buttons */}
         <Panel position="top-left">
           <button onClick={onToggleDrawer}>Add Component</button>
+          <button
+            style={{ marginLeft: "8px" }}
+            onClick={() => {
+              const newNodes = autoLayoutNodes(nodes, edges);
+              setNodes(newNodes);
+            }}
+          >
+            Auto Layout
+          </button>
         </Panel>
       </ReactFlow>
     </div>

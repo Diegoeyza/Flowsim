@@ -15,8 +15,9 @@ import MinMaxForm from "./components/forms/MinMaxForm";
 import OnPercentageForm from "./components/forms/OnPercentageForm";
 import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 import FailForm from "./components/forms/FailForm";
-
 import "./CSSstyles/FlowEditor.css";
+
+
 
 function renderNodeForm(model, setModels, setNodes) {
   switch (model.type) {
