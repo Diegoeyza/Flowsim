@@ -44,6 +44,22 @@ function renderSensorForm(sensor, model, setModels, setNodes, key) {
 
 function checkConditions(nodes, edges, setNodes, setEdges) {
   if (edges.length === 0) return;
+  let hasDuplicate = false;
+  nodes.forEach((n) => {
+    if (n.type === "Consumer/Transformer") {
+      const expectedElements =
+        n.data.input_elements?.map((input) => input?.element).filter(Boolean) || [];
+
+      const seen = new Set();
+      for (const el of expectedElements) {
+        if (seen.has(el)) {
+          hasDuplicate = true;
+          break;
+        }
+        seen.add(el);
+      }
+    }
+  });
 
   for (let i = 0; i < edges.length; i++) {
 
@@ -118,13 +134,32 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
           return { ...n, data: newData };
         }
 
-        // Case 2: Node is a Consumer/Transformer
+        // Case 2: target Node is a Consumer/Transformer
         else if (n.type === "Consumer/Transformer") {
           incomingEdges.forEach((e) => {
             const sourceNode = prevNodes.find((node) => node.id === e.source);
             if (!sourceNode) return;
 
             const handleIndex = parseInt(e.targetHandle.split("-").pop(), 10);
+            const expectedElements = newData.input_elements
+              ?.map((input) => input?.element)
+              .filter(Boolean) || [];
+
+            // Check for duplicates just once
+            const seen = new Set();
+
+            for (const el of expectedElements) {
+              if (seen.has(el)) {
+                hasDuplicate = true;
+                setEdges((eds) =>
+                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+                );
+                break;
+              }
+              seen.add(el);
+            }
+
+
 
             // Get expected input element for this CT input
             let expectedElement = newData.input_elements?.[handleIndex]?.element;
@@ -162,6 +197,10 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
         return n;
       })
     );
+  }
+  console.log(hasDuplicate)
+  if (hasDuplicate) {
+    alert("⚠️ Warning: This Consumer/Transformer has duplicate input elements!");
   }
 }
 
