@@ -9,6 +9,7 @@ export default class ConsumerTransformer extends BaseComponent{
     this.input_elements = [] //this list will have the elements, its atributes and the distribution asociated with that atribute
     this.outputs = 1;
     this.output_element = "Void";
+    this.output_elements = [];
     this.time_distribution = "Uniform";
     this.fixed_time = 0;
     this.name = this.type;

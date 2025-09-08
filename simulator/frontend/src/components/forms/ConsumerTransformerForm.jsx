@@ -125,6 +125,111 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
     updateModel({ input_elements: updated });
   };
 
+  // -----------------------------------------------------------------------------------------------------------
+
+  const defaultFirstOutput = {
+    element: "",
+    attribute: "",
+    requirements: editingInputs.map(() => 0),
+    variants: [["", "Uniform", null]],
+  };
+  const [editingOutputs, setEditingOutputs] = useState(
+    (model.output_elements && model.output_elements.length > 0)
+      ? model.output_elements
+      : [defaultFirstOutput]
+  );
+
+  const handleAddOutput = () => {
+    const newOutput = { element: "", requirements: editingInputs.map(() => 0) };
+    const updated = [...editingOutputs, newOutput];
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+
+  const handleRemoveOutput = (index) => {
+    if (editingOutputs.length <= 1) return;
+    const updated = editingOutputs.filter((_, i) => i !== index);
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+
+  const handleOutputChange = (index, field, value) => {
+    const updated = editingOutputs.map((it, i) =>
+      i === index ? { ...it, [field]: value } : it
+    );
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+
+  const handleRequirementChange = (outputIndex, inputIndex, value) => {
+    const updated = [...editingOutputs];
+    const reqs = [...updated[outputIndex].requirements];
+    reqs[inputIndex] = value;
+    updated[outputIndex] = { ...updated[outputIndex], requirements: reqs };
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+
+  const handleAddOutputVariant = (outputIndex) => {
+    const updated = [...editingOutputs];
+    updated[outputIndex] = {
+      ...updated[outputIndex],
+      variants: [...(updated[outputIndex].variants || []), ["", "Uniform", null]],
+    };
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+
+  const handleOutputVariantChange = (outputIndex, variantIndex, field, value) => {
+    const updated = [...editingOutputs];
+    const v = [...(updated[outputIndex].variants || [])];
+    let [val, dist, fixed] = v[variantIndex] ?? ["", "Uniform", null];
+
+    if (field === "value") val = value;
+    if (field === "distribution") {
+      dist = value;
+      if (value !== "Fixed") fixed = null;
+    }
+    if (field === "fixed") {
+      fixed = value === "" ? null : parseInt(value) || 0;
+    }
+
+    v[variantIndex] = [val, dist, fixed];
+    updated[outputIndex] = { ...updated[outputIndex], variants: v };
+
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  };
+  
+
+  useEffect(() => {
+    if (Array.isArray(model.output_elements) && model.output_elements.length > 0) {
+      setEditingOutputs(model.output_elements);
+    } else {
+      setEditingOutputs([defaultFirstOutput]);
+    }
+  }, [model.output_elements]);
+
+  useEffect(() => {
+    setEditingOutputs((prev) =>
+      prev.map((out) => {
+        let reqs = [...out.requirements];
+
+        // If inputs were added, extend requirements with zeros
+        if (editingInputs.length > reqs.length) {
+          reqs = [...reqs, ...Array(editingInputs.length - reqs.length).fill(0)];
+        }
+
+        // If inputs were removed, trim requirements
+        if (editingInputs.length < reqs.length) {
+          reqs = reqs.slice(0, editingInputs.length);
+        }
+
+        return { ...out, requirements: reqs };
+      })
+    );
+  }, [editingInputs]);
+
   // === Sensors & Fails add/remove use existing pattern ===
   const addSensor = () => {
     if (!sensorSelection) return;
@@ -250,13 +355,87 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
       ))}
 
       {/* === Outputs (left as a simple number) === */}
-      <InputLabel>Outputs</InputLabel>
-      <input
-        type="number"
-        min="1"
-        value={model.outputs}
-        onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
-      />
+      <h4>Output Elements</h4>
+      <div style={{ marginBottom: 8 }}>
+        <Button onClick={handleAddOutput}>+ Add Output Element</Button>
+      </div>
+
+      {editingOutputs.map((output, i) => (
+        <div key={i} style={{ margin: "1rem 0", padding: "0.5rem", border: "1px solid #ccc" }}>
+          <InputLabel>Output Element</InputLabel>
+          <input
+            type="text"
+            value={output.element}
+            onChange={(e) => handleOutputChange(i, "element", e.target.value)}
+          />
+
+          <InputLabel>Attribute</InputLabel>
+          <input
+            type="text"
+            value={output.attribute}
+            onChange={(e) => handleOutputChange(i, "attribute", e.target.value)}
+          />
+
+          <InputLabel>Variants</InputLabel>
+          {output.variants?.map((variant, j) => (
+            <div
+              key={j}
+              style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem", alignItems: "center" }}
+            >
+              <input
+                type="text"
+                placeholder="Value"
+                value={variant[0]}
+                onChange={(e) => handleOutputVariantChange(i, j, "value", e.target.value)}
+              />
+              <select
+                value={variant[1]}
+                onChange={(e) => handleOutputVariantChange(i, j, "distribution", e.target.value)}
+              >
+                <option value="Uniform">Uniform</option>
+                <option value="Normal">Normal</option>
+                <option value="Exponential">Exponential</option>
+                <option value="Fixed">Fixed</option>
+              </select>
+              {variant[1] === "Fixed" && (
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Fixed time"
+                  value={variant[2] ?? ""}
+                  onChange={(e) => handleOutputVariantChange(i, j, "fixed", e.target.value)}
+                />
+              )}
+            </div>
+          ))}
+
+          <div style={{ marginTop: 6 }}>
+            <Button onClick={() => handleAddOutputVariant(i)}>+ Add Variant</Button>
+            {editingOutputs.length > 1 && (
+              <Button
+                style={{ marginLeft: 12, color: "red" }}
+                onClick={() => handleRemoveOutput(i)}
+              >
+                Remove Output
+              </Button>
+            )}
+          </div>
+          <InputLabel>Requirements</InputLabel>
+          {editingInputs.map((inp, j) => (
+            <div key={j} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <span>{inp.element || `Input ${j + 1}`}</span>
+              <input
+                type="number"
+                min="0"
+                value={output.requirements[j] ?? 0}
+                onChange={(e) =>
+                  handleRequirementChange(i, j, parseInt(e.target.value) || 0)
+                }
+              />
+            </div>
+          ))}
+        </div>
+))}
 
       {/* === Sensors === */}
       <InputLabel>Sensors</InputLabel>
