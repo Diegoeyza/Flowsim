@@ -7,9 +7,16 @@ export default function CreateProjectPage() {
   const [description, setDescription] = useState("");
   const navigate = useNavigate();
 
+  /*
   const handleSubmit = (e) => {
     e.preventDefault();
     navigate("/editor", { state: { name, description } });
+  };
+  */
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate("/processes", { state: { name, description } });
   };
 
   return (

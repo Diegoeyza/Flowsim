@@ -5,4 +5,6 @@ import Transporter from "./Transporter";
 import ConsumerTransformer from "./ConsumerTransformer";
 import Output from "./Output";
 
-export { Generator, Queue, Selector, Transporter, ConsumerTransformer, Output};
+import Element from "./Element";
+
+export { Generator, Queue, Selector, Transporter, ConsumerTransformer, Output, Element};

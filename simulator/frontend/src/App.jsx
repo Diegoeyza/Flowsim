@@ -6,6 +6,8 @@ import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import CreateProjectPage from "./pages/CreateProjectPage";
 import FlowEditorPage from "./FlowEditor";
+import Processes from "./pages/ProcessesPage";
+import Elements from "./pages/ElementsPage";
 
 import Navbar from "./components/Navbar"; // adjust path
 import "./Test.css";
@@ -73,6 +75,18 @@ export default function App() {
               <Navigate to="/" replace />
             )
           }
+        />
+
+        {/* create/load processes */}
+        <Route
+          path="/processes"
+          element={user ? <Processes user={user} /> : <Navigate to="/" replace />}
+        />
+
+        {/* see and create elements */}
+        <Route
+          path="/elements"
+          element={user ? <Elements user={user} /> : <Navigate to="/" replace />}
         />
       </Routes>
     </BrowserRouter>

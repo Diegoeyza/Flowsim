@@ -210,6 +210,7 @@ function renderFailForm(fail, model, setModels, setNodes, key) {
   return <div key={key}><FailForm fail={fail} model={model} setModels={setModels} setNodes={setNodes}/></div>;
 }
 
+// Deberia conocer los elementos, luego agregar como argumento
 export default function FlowEditor() {
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
