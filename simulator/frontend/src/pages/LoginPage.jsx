@@ -5,13 +5,27 @@ import { signInWithGoogle } from "../firebase";
 export default function LoginPage({ onSuccess }) {
   const handleGoogleLogin = async () => {
     try {
-      const user = await signInWithGoogle();
-      console.log("Google login success:", user);
-      onSuccess(user);
+      const fbUser = await signInWithGoogle();
+
+      // Save user in backend
+      const res = await fetch("http://localhost:4000/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firebase_uid: fbUser.uid,
+          email: fbUser.email,
+          name: fbUser.displayName
+        }),
+      });
+      const backendUser = await res.json();
+
+      onSuccess(backendUser); //passing the user id
+
     } catch (err) {
       console.error("Login failed", err);
     }
   };
+
 
   return (
     <div className="login-page">

@@ -9,7 +9,7 @@ import FlowEditorPage from "./FlowEditor";
 import Processes from "./pages/ProcessesPage";
 import Elements from "./pages/ElementsPage";
 
-import Navbar from "./components/Navbar"; // adjust path
+import Navbar from "./components/Navbar";
 import "./Test.css";
 
 

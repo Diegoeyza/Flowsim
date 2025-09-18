@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../CSSstyles/CreateProjectPage.css";
 
-export default function CreateProjectPage() {
+export default function CreateProjectPage({ user }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const navigate = useNavigate();
@@ -14,9 +14,30 @@ export default function CreateProjectPage() {
   };
   */
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/processes", { state: { name, description } });
+
+    try {
+      if (!user) throw new Error("User not logged in");
+
+      const res = await fetch("http://localhost:4000/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: user.id,
+          name,
+          description
+        }),
+      });
+
+      const project = await res.json();
+
+      // Navigate to processes page with the created project info
+      navigate("/processes", { state: { project } });
+
+    } catch (err) {
+      console.error("Failed to create project:", err);
+    }
   };
 
   return (
