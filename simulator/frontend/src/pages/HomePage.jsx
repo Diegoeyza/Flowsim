@@ -1,24 +1,40 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../CSSstyles/HomePage.css";
 
 export default function HomePage({ user }) {
   const navigate = useNavigate();
+  const [projects, setProjects] = useState([]);
+  const [search, setSearch] = useState("");
 
-  // Mock recent projects
-  const recentProjects = [
-    { name: "Project Alpha", id: 1 },
-    { name: "Project Beta", id: 2 },
-    { name: "Project Gamma", id: 3 },
-  ];
+  // Fetch projects for this user
+  useEffect(() => {
+    console.log(user)
+    const fetchProjects = async () => {
+      try {
+        const res = await fetch(`http://localhost:4000/api/projects?user_id=${user.id}`);
+        if (!res.ok) throw new Error("Failed to fetch projects");
+        const data = await res.json();
+        setProjects(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    if (user) fetchProjects();
+  }, [user]);
+
+  // Filtered projects
+  const filteredProjects = projects.filter(p =>
+    p.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="home-container">
       <div className="home-card">
-        {/* Welcome section */}
-        <h1 className="home-title">Welcome, {user?.displayName || "User"}!</h1>
-        <p className="home-subtitle">Start by creating or loading a project</p>
+        <h1 className="home-title">Welcome, {user?.name || "User"}!</h1>
+        <p className="home-subtitle">Start by creating a project</p>
 
-        {/* Action buttons */}
         <div className="home-buttons">
           <button 
             className="home-button create-btn"
@@ -26,23 +42,44 @@ export default function HomePage({ user }) {
           >
             Create New Project
           </button>
-          <button 
-            className="home-button load-btn"
-            onClick={() => navigate("/load-project")}
-          >
-            Load Project
-          </button>
         </div>
 
-        {/* Recent projects */}
-        <div className="recent-projects" style={{ width: "100%", textAlign: "center" }}>
-          <h2 style={{ color: "#fff", marginBottom: "1rem" }}>Recent Projects</h2>
-          {recentProjects.length ? (
+        {/* Search field */}
+        <input
+          type="text"
+          placeholder="Search projects..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            padding: "0.5rem 1rem",
+            borderRadius: "10px",
+            border: "none",
+            marginTop: "1rem",
+            width: "100%",
+            boxSizing: "border-box",
+          }}
+        />
+
+        {/* Projects list */}
+        <div
+          className="recent-projects"
+          style={{
+            width: "100%",
+            marginTop: "1rem",
+            maxHeight: "200px",   
+            minHeight: "100px",   
+            overflowY: "auto",
+            padding: "0.5rem",
+            backgroundColor: "#2a2a2a",
+            borderRadius: "12px",
+          }}
+        >
+          {filteredProjects.length ? (
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {recentProjects.map((project) => (
+              {filteredProjects.map((project) => (
                 <li
                   key={project.id}
-                  onClick={() => navigate("/load-project")}
+                  onClick={() => navigate(`/processes/${project.id}`, { state: { project } })}
                   style={{
                     padding: "0.5rem 1rem",
                     marginBottom: "0.5rem",
@@ -65,11 +102,10 @@ export default function HomePage({ user }) {
               ))}
             </ul>
           ) : (
-            <p style={{ color: "#aaa" }}>No recent projects</p>
+            <p style={{ color: "#aaa" }}>No projects found</p>
           )}
         </div>
 
-        {/* Footer tip */}
         <p style={{ color: "#aaa", marginTop: "1.5rem", fontSize: "0.85rem" }}>
           Tip: Click "Create New Project" to start designing your workflow!
         </p>

@@ -17,13 +17,17 @@ export default function App() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAuthChanges((firebaseUser) => {
+    const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
       if (firebaseUser) {
-        console.log("User logged in:", firebaseUser);
-        setUser(firebaseUser);
-        console.log(user)
+        try {
+          // Fetch backend user by firebase_uid
+          const res = await fetch(`http://localhost:4000/api/users/${firebaseUser.uid}`);
+          const backendUser = await res.json();
+          setUser(backendUser);
+        } catch (err) {
+          console.error("Failed to fetch backend user:", err);
+        }
       } else {
-        console.log("User logged out");
         setUser(null);
       }
     });
@@ -79,7 +83,7 @@ export default function App() {
 
         {/* create/load processes */}
         <Route
-          path="/processes"
+          path="/processes/:projectId"
           element={user ? <Processes user={user} /> : <Navigate to="/" replace />}
         />
 

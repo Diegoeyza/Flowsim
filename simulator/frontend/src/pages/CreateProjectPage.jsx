@@ -33,7 +33,7 @@ export default function CreateProjectPage({ user }) {
       const project = await res.json();
 
       // Navigate to processes page with the created project info
-      navigate("/processes", { state: { project } });
+      navigate(`/processes/${project.id}`, { state: { project } });
 
     } catch (err) {
       console.error("Failed to create project:", err);
