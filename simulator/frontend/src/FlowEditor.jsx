@@ -20,9 +20,9 @@ import { API_URL } from "./config";
 
 
 
-function renderNodeForm(model, setModels, setNodes) {
+function renderNodeForm(model, setModels, setNodes, elements) {
   switch (model.type) {
-    case "Generator": return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Generator": return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} elements={elements} />;
     case "Queue": return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Selector": return <SelectorForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Transporter": return <TransporterForm model={model} setModels={setModels} setNodes={setNodes} />;
@@ -261,7 +261,7 @@ export default function FlowEditor( {user} ) {
   }, []);
 
   const selectedForm = selectedNodeId && models[selectedNodeId]
-    ? renderNodeForm(models[selectedNodeId], setModels, setNodes)
+    ? renderNodeForm(models[selectedNodeId], setModels, setNodes, elements)
     : null;
 
   const selectedNodeSensors = models[selectedNodeId]
