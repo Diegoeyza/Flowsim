@@ -16,6 +16,7 @@ import OnPercentageForm from "./components/forms/OnPercentageForm";
 import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 import FailForm from "./components/forms/FailForm";
 import "./CSSstyles/FlowEditor.css";
+import { API_URL } from "./config";
 
 
 
@@ -224,7 +225,28 @@ export default function FlowEditor( {user} ) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [models, setModels] = useState({});
   const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [elements, setElements] = useState([]);
   const [menuOpen, setMenuOpen] = useState(true);
+
+    //fetch elements
+    useEffect(() => {
+      const fetchElements = async () => {
+        try {
+          const response = await fetch(`${API_URL}/api/projects/${projectId}/elements`);
+          if (!response.ok) throw new Error("Failed to fetch elements");
+          const data = await response.json();
+          setElements(data);
+        } catch (err) {
+          console.error(err);
+          alert("Error fetching elements");
+        }
+      };
+      fetchElements();
+    }, [projectId]);
+
+  useEffect(()=> {
+    if (elements.length > 0) console.log(elements)
+  }, [elements])
 
 
 

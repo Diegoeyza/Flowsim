@@ -1,6 +1,7 @@
 import React from "react";
 import "../CSSstyles/LoginPage.css";
 import { signInWithGoogle } from "../firebase";
+import { API_URL } from "../config";
 
 export default function LoginPage({ onSuccess }) {
   const handleGoogleLogin = async () => {
@@ -8,7 +9,7 @@ export default function LoginPage({ onSuccess }) {
       const fbUser = await signInWithGoogle();
 
       // Save user in backend
-      const res = await fetch("http://localhost:4000/api/users", {
+      const res = await fetch(`${API_URL}/api/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

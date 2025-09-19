@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../CSSstyles/HomePage.css";
+import { API_URL } from "../config";
 
 export default function HomePage({ user }) {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ export default function HomePage({ user }) {
     console.log(user)
     const fetchProjects = async () => {
       try {
-        const res = await fetch(`http://localhost:4000/api/projects?user_id=${user.id}`);
+        const res = await fetch(`${API_URL}/api/projects?user_id=${user.id}`);
         if (!res.ok) throw new Error("Failed to fetch projects");
         const data = await res.json();
         setProjects(data);

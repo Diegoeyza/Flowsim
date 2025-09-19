@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../CSSstyles/ProcessesPage.css";
+import { API_URL } from "../config";
 
 export default function Processes({ user }) {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ export default function Processes({ user }) {
   useEffect(() => {
     const fetchProject = async () => {
       try {
-        const res = await fetch(`http://localhost:4000/api/projects/${projectId}`);
+        const res = await fetch(`${API_URL}/api/projects/${projectId}`);
         const data = await res.json();
         setProject(data);
       } catch (err) {

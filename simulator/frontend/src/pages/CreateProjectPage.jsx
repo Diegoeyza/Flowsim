@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../CSSstyles/CreateProjectPage.css";
+import { API_URL } from "../config";
 
 export default function CreateProjectPage({ user }) {
   const [name, setName] = useState("");
@@ -20,7 +21,7 @@ export default function CreateProjectPage({ user }) {
     try {
       if (!user) throw new Error("User not logged in");
 
-      const res = await fetch("http://localhost:4000/api/projects", {
+      const res = await fetch(`${API_URL}/api/projects`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
