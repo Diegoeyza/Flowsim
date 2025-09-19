@@ -16,16 +16,6 @@ app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
 
-let processes = []; // in-memory
-
-app.get("/api/processes", (req, res) => res.json(processes));
-
-app.post("/api/processes", (req, res) => {
-  const newProc = { id: Date.now(), ...req.body };
-  processes.push(newProc);
-  res.json(newProc);
-});
-
 
 
 // USERS
@@ -134,6 +124,155 @@ app.get("/api/projects/:id", async (req, res) => {
     res.json(result.rows[0]);
   } catch (err) {
     console.error("Error fetching project:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+
+// --------------------------------------------------------------------------
+
+// PROCESSES
+
+// Get all processes for a project
+app.get("/api/projects/:projectId/processes", async (req, res) => {
+  const { projectId } = req.params;
+  try {
+    const result = await pool.query(
+      "SELECT * FROM processes WHERE project_id = $1 ORDER BY created_at ASC",
+      [projectId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Error fetching processes:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Create a new process
+app.post("/api/processes", async (req, res) => {
+  const { project_id, name, config } = req.body;
+
+  if (!project_id || !name) {
+    return res.status(400).json({ error: "project_id and name are required" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO processes (project_id, name, config) 
+       VALUES ($1, $2, $3) 
+       RETURNING *`,
+      [project_id, name, config || {}]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("Error creating process:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Get a single process by ID
+app.get("/api/processes/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      "SELECT * FROM processes WHERE id = $1",
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Process not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error fetching process:", err);
+    res.status(500).json({ error: "Failed to fetch process" });
+  }
+});
+
+// Delete a process by ID
+app.delete("/api/processes/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query(
+      "DELETE FROM processes WHERE id = $1 RETURNING *",
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Process not found" });
+    }
+
+    res.json({ message: "Process deleted", process: result.rows[0] });
+  } catch (err) {
+    console.error("Error deleting process:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// -------------------------------------------------------------------------------------------
+
+// ELEMENTS
+
+// Create a new element
+app.post("/api/elements", async (req, res) => {
+  // console.log("Received element:", JSON.stringify(req.body, null, 2));
+  const { project_id, name, type, data } = req.body;
+
+  if (!project_id || !name) {
+    return res.status(400).json({ error: "project_id and name are required" });
+  }
+
+  try {
+    const jsonData = typeof data === "string" ? JSON.parse(data) : data;
+
+    const result = await pool.query(
+      `INSERT INTO elements (project_id, name, type, data) 
+      VALUES ($1, $2, $3, $4)
+      RETURNING *`,
+      [project_id, name, type || null, JSON.stringify(jsonData)]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("Error creating element:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+
+// Get all elements for a project
+app.get("/api/projects/:projectId/elements", async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    const result = await pool.query(
+      "SELECT * FROM elements WHERE project_id = $1 ORDER BY created_at DESC",
+      [projectId]
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Error fetching elements:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Delete an element
+app.delete("/api/elements/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const result = await pool.query(
+      "DELETE FROM elements WHERE id = $1 RETURNING *",
+      [id]
+    );
+
+    if (result.rows.length === 0) return res.status(404).json({ error: "Element not found" });
+
+    res.json({ message: "Element deleted", element: result.rows[0] });
+  } catch (err) {
+    console.error("Error deleting element:", err);
     res.status(500).json({ error: "Database error" });
   }
 });

@@ -65,7 +65,7 @@ export default function App() {
 
         {/* flow editor */}
         <Route
-          path="/editor"
+          path="/editor/:projectId"
           element={user ? <FlowEditorPage user={user} /> : <Navigate to="/" replace />}
         />
 
@@ -89,7 +89,7 @@ export default function App() {
 
         {/* see and create elements */}
         <Route
-          path="/elements"
+          path="/elements/:projectId"
           element={user ? <Elements user={user} /> : <Navigate to="/" replace />}
         />
       </Routes>

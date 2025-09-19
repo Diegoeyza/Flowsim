@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import axios from "axios";
 import FlowCanvas from "./components/flow/FlowCanvas";
 import ComponentDrawer from "./components/drawer/ComponentDrawer";
@@ -211,7 +211,8 @@ function renderFailForm(fail, model, setModels, setNodes, key) {
 }
 
 // Deberia conocer los elementos, luego agregar como argumento
-export default function FlowEditor() {
+export default function FlowEditor( {user} ) {
+  const { projectId } = useParams();
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
 
