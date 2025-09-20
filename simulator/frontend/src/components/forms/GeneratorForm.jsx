@@ -99,7 +99,6 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
     );
 
   };
-  console.log(model.element)
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
       <h3>Generator Settings</h3>

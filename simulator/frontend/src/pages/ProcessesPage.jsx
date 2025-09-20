@@ -29,7 +29,7 @@ export default function Processes({ user }) {
   useEffect(() => {
     const fetchProcesses = async () => {
       try {
-        const res = await fetch(`http://localhost:4000/api/projects/${projectId}/processes`);
+        const res = await fetch(`${API_URL}/api/projects/${projectId}/processes`);
         const data = await res.json();
         setProcesses(data);
       } catch (err) {
@@ -44,7 +44,7 @@ export default function Processes({ user }) {
     if (!newProcessName.trim()) return;
 
     try {
-      const res = await fetch("http://localhost:4000/api/processes", {
+      const res = await fetch(`${API_URL}/api/processes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project_id: projectId, name: newProcessName }),
@@ -115,7 +115,7 @@ export default function Processes({ user }) {
                 >
                     <span
                     onClick={() =>
-                        navigate(`/editor/${projectId}?process_id=${proc.id}`)
+                        navigate(`/editor/${projectId}/${proc.id}?process_id=${proc.id}`)
                     }
                     style={{ flexGrow: 1 }}
                     >

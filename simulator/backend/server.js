@@ -210,6 +210,52 @@ app.delete("/api/processes/:id", async (req, res) => {
   }
 });
 
+// Save/update process config
+app.put("/api/processes/:processId/config", async (req, res) => {
+  const { processId } = req.params;
+  const { config } = req.body; // expects { nodes, edges, models }
+
+  try {
+    const result = await pool.query(
+      `UPDATE processes
+       SET config = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [config, processId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Process not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error saving process config:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Get process config
+app.get("/api/processes/:processId/config", async (req, res) => {
+  const { processId } = req.params;
+
+  try {
+    const result = await pool.query(
+      "SELECT config FROM processes WHERE id = $1",
+      [processId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Process not found" });
+    }
+
+    res.json(result.rows[0].config);
+  } catch (err) {
+    console.error("Error fetching process config:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
 // -------------------------------------------------------------------------------------------
 
 // ELEMENTS

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { subscribeToAuthChanges } from "./firebase";
+import { API_URL } from "./config";
 
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
@@ -21,7 +22,7 @@ export default function App() {
       if (firebaseUser) {
         try {
           // Fetch backend user by firebase_uid
-          const res = await fetch(`http://localhost:4000/api/users/${firebaseUser.uid}`);
+          const res = await fetch(`${API_URL}/api/users/${firebaseUser.uid}`);
           const backendUser = await res.json();
           setUser(backendUser);
         } catch (err) {
@@ -65,7 +66,7 @@ export default function App() {
 
         {/* flow editor */}
         <Route
-          path="/editor/:projectId"
+          path="/editor/:projectId/:processId"
           element={user ? <FlowEditorPage user={user} /> : <Navigate to="/" replace />}
         />
 

@@ -47,6 +47,7 @@ async function resetDatabase() {
         name TEXT NOT NULL,
         config JSONB,
         created_at TIMESTAMP DEFAULT NOW()
+        updated_at TIMESTAMP DEFAULT NOW();
       );
     `);
 

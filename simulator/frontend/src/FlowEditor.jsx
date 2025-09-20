@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import axios from "axios";
 import FlowCanvas from "./components/flow/FlowCanvas";
@@ -207,13 +207,18 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
 
 
 
+
+
 function renderFailForm(fail, model, setModels, setNodes, key) {
   return <div key={key}><FailForm fail={fail} model={model} setModels={setModels} setNodes={setNodes}/></div>;
 }
 
-// Deberia conocer los elementos, luego agregar como argumento
+
+
+
+
 export default function FlowEditor( {user} ) {
-  const { projectId } = useParams();
+  const { projectId, processId } = useParams();
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
 
@@ -228,31 +233,101 @@ export default function FlowEditor( {user} ) {
   const [elements, setElements] = useState([]);
   const [menuOpen, setMenuOpen] = useState(true);
 
-    //fetch elements
-    useEffect(() => {
-      const fetchElements = async () => {
-        try {
-          const response = await fetch(`${API_URL}/api/projects/${projectId}/elements`);
-          if (!response.ok) throw new Error("Failed to fetch elements");
-          const data = await response.json();
-          setElements(data);
-        } catch (err) {
-          console.error(err);
-          alert("Error fetching elements");
-        }
-      };
-      fetchElements();
-    }, [projectId]);
 
-  useEffect(()=> {
-    if (elements.length > 0) console.log(elements)
-  }, [elements])
+
+
+  // AUTO SAVE -----------------------------------------------------------------------------------------------
+  const prevConfigRef = useRef(null);
+
+  // auto save alternative, idk if we should use this cz the cost of the backend would be huge
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const currentConfig = { nodes, edges, models };
+      const prevConfig = prevConfigRef.current;
+
+      //  save if something changed
+      if (JSON.stringify(currentConfig) !== JSON.stringify(prevConfig)) {
+        try {
+          checkConditions(nodes,edges, setNodes, setEdges)
+          await fetch(`${API_URL}/api/processes/${processId}/config`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ config: currentConfig }),
+          });
+          console.log("Auto-saved process");
+          prevConfigRef.current = currentConfig;
+        } catch (err) {
+          console.error("Error auto-saving process:", err);
+        }
+      }
+    }, 500);
+
+    return () => clearInterval(interval); // cleanup on unmount of it
+  }, [nodes, edges, models, processId]);
+
+  //--------------------------------------------------------------------------------------------------------
+
+
+  // uncomment this commented things+the button if you disable the auto save
+  // useEffect(() => {
+  //   checkConditions(nodes,edges, setNodes, setEdges)
+  // }, [edges]);
+
+  // async function handleSaveProcess() {
+  //   try {
+  //     const config = { nodes, edges, models };
+  //     await fetch(`${API_URL}/api/processes/${processId}/config`, {
+  //       method: "PUT",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ config }),
+  //     });
+  //     alert("Process saved successfully!");
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert("Error saving process");
+  //   }
+  // }
+
+
+  //fetch elements
+  useEffect(() => {
+    const fetchElements = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/projects/${projectId}/elements`);
+        if (!response.ok) throw new Error("Failed to fetch elements");
+        const data = await response.json();
+        setElements(data);
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching elements");
+      }
+    };
+    fetchElements();
+  }, [projectId]);
 
 
 
   useEffect(() => {
-    checkConditions(nodes,edges, setNodes, setEdges)
-  }, [edges]);
+    const fetchConfig = async () => {
+      console.log("processId:", processId);
+      try {
+        const res = await fetch(`${API_URL}/api/processes/${processId}/config`);
+        if (!res.ok) return; // might be first time, nothing saved yet
+        const config = await res.json();
+
+        if (config) {
+          setNodes(config.nodes || []);
+          setEdges(config.edges || []);
+          setModels(config.models || {});
+        }
+        setNodeCount(2+config.nodes.length)
+      } catch (err) {
+        console.error("Error loading process config:", err);
+      }
+    };
+    fetchConfig();
+  }, [processId]);
+
 
   useEffect(() => {
     axios.get("http://localhost:4000/api/hello")
@@ -278,6 +353,7 @@ export default function FlowEditor( {user} ) {
       <div className="canvas-container">
         <h1>{projectName}</h1>
         <p>Backend says: {msg}</p>
+        {/* <button onClick={handleSaveProcess}>Save Process</button> */}
         <FlowCanvas
           nodes={nodes}
           setNodes={setNodes}
