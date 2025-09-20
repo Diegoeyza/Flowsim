@@ -199,7 +199,6 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
       })
     );
   }
-  console.log(hasDuplicate)
   if (hasDuplicate) {
     alert("⚠️ Warning: This Consumer/Transformer has duplicate input elements!");
   }
