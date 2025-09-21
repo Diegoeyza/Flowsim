@@ -53,7 +53,7 @@ export default function TransporterForm({model, setModels, setNodes }){
         <InputLabel>Distribution</InputLabel>
         <select
         value={model.travel_time_distribution}
-        onChange={(e) => handleChange("travel_time_distribution", e.target.value)}
+        onChange={(e) => handleChange("distribution", e.target.value)}
         >
         <option value="Uniform">Uniform</option>
         <option value="Exponential">Exponential</option>
@@ -61,9 +61,66 @@ export default function TransporterForm({model, setModels, setNodes }){
         <option value="Fixed">Fixed</option>
         </select>
 
-        {model.travel_time_distribution == "Fixed" && (
+        {model.distribution == "Uniform" && (
             <>
-                <InputLabel>Travel time</InputLabel>
+                <InputLabel>Parameter a</InputLabel>
+                <input
+                type="number"
+                value={model.a ?? ""}
+                onChange={(e) =>
+                    handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+
+                <InputLabel>Parameter b</InputLabel>
+                <input
+                type="number"
+                value={model.b ?? ""}
+                onChange={(e) =>
+                    handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+            </>
+        )}
+
+        {model.distribution == "Exponential" && (
+            <>
+                <InputLabel>Parameter λ</InputLabel>
+                <input
+                type="number"
+                value={model.lambda ?? ""}
+                onChange={(e) =>
+                    handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+            </>
+        )}
+
+        {model.distribution == "Normal" && (
+            <>
+                <InputLabel>Parameter μ</InputLabel>
+                <input
+                type="number"
+                value={model.mu ?? ""}
+                onChange={(e) =>
+                    handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+
+                <InputLabel>Parameter σ</InputLabel>
+                <input
+                type="number"
+                value={model.sigma ?? ""}
+                onChange={(e) =>
+                    handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
+                />
+            </>
+        )}
+
+        {model.distribution == "Fixed" && (
+            <>
+                <InputLabel>Travel Time</InputLabel>
                 <input
                 type="number"
                 min="0"

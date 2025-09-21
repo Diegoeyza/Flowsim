@@ -3,46 +3,74 @@ import * as sf from "../models/sensorsFailsMap";
 import { useState } from "react";
 
 
-export default function GeneratorForm({ model, setModels, setNodes }) {
+export default function GeneratorForm({ model, setModels, setNodes, elements }) {
   const currentSensors = model.sensors.map((sensor) => sensor.type);
-  const [editingAttrs, setEditingAttrs] = useState({});
-  // console.log(model)
   const [sensorSelection, setSensorSelection] = useState("Counter");
-  const [attrValue, setAttrValue] = useState("")
+  
 
-  const handleAttrChange = (name) => {
-    const updatedAttrs = {
-      ...(model.attrs ?? {}),
-      [name]: { values: [] },
-    };
-    const updatedModel = { ...model, attrs: updatedAttrs };
+  const handleVariationChange = (idx, idx2, val) => {
+    let updatedVariations = model.attrs[idx].value.map((variation) => ({...variation}))
+    updatedVariations[idx2].prob = val
 
-    setModels((m) => ({
-      ...m,
-      [model.id]: updatedModel,
-    }));
-  };
+    let updatedAttrs = model.attrs.map((obj) => ({...obj}))
+    updatedAttrs[idx] = {...updatedAttrs[idx], value: updatedVariations}
 
-  const handleAddAttrValue = (attrName, value, prob) => {
-    const currentAttr = model.attrs[attrName] ?? { values: [] };
-    const newValues = [...currentAttr.values, { value, prob }];
-
-    const updatedAttrs = {
-      ...model.attrs,
-      [attrName]: { values: newValues },
-    };
-
-    const updatedModel = { ...model, attrs: updatedAttrs };
+    const updatedModel = { ...model, attrs: updatedAttrs }
 
     setModels((m) => ({
       ...m,
       [model.id]: updatedModel,
     }));
-  };
+    console.log(updatedModel)
+  }
+
+  const handleAttrChange = (idx, val) => {
+    let updatedAttrs = model.attrs.map((obj) => ({...obj}))
+    updatedAttrs[idx] = {...updatedAttrs[idx], value: val}
+
+    const updatedModel = { ...model, attrs: updatedAttrs}
+
+    setModels((m) => ({
+      ...m,
+      [model.id]: updatedModel,
+    }));
+    console.log(updatedModel)
+  }
+
+  const handleElementChange = (idx) => {
+    let updatedModel = {}
+
+    if (idx !== 0) {
+      const element = elements.find(element => element.id === idx)
+      updatedModel = { ...model, element_id: idx, element: element.name, attrs: element.data.map((obj) => ({...obj}))}
+      
+    } else {
+      updatedModel = { ...model, element_id: 0, element: '', attrs: []}
+    }
+    console.log(updatedModel)
+    setModels((m) => ({
+      ...m,
+      [model.id]: updatedModel,
+    }));
+
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (n.id !== model.id) return n;
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            element: updatedModel.element
+          },
+        };
+      })
+    );
+  }
 
   const handleChange = (field, value) => {
     // Create updated model
     const updatedModel = { ...model, [field]: value };
+    console.log(updatedModel)
 
     // Update internal model
     setModels((m) => ({
@@ -71,17 +99,22 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
     );
 
   };
-
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
       <h3>Generator Settings</h3>
 
       <InputLabel>Element</InputLabel>
-      <input
-        type="text"
-        value={model.element}
-        onChange={(e) => handleChange("element", e.target.value)}
-      />
+      <select
+        value={model.element_id}
+        onChange={(e) => {
+          handleElementChange(parseInt(e.target.value))
+        }}
+      >
+        <option value='0'> - Select - </option>
+        {elements.map((element, idx) => (
+          <option key={idx} value={element.id}> {element.name} </option>
+        ))}
+      </select>
 
       <InputLabel>Limited</InputLabel>
       <select
@@ -116,6 +149,63 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
         <option value="Fixed">Fixed</option>
       </select>
 
+      {model.distribution == "Uniform" && (
+          <>
+              <InputLabel>Parameter a</InputLabel>
+              <input
+              type="number"
+              value={model.a ?? ""}
+              onChange={(e) =>
+                  handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter b</InputLabel>
+              <input
+              type="number"
+              value={model.b ?? ""}
+              onChange={(e) =>
+                  handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {model.distribution == "Exponential" && (
+          <>
+              <InputLabel>Parameter λ</InputLabel>
+              <input
+              type="number"
+              value={model.lambda ?? ""}
+              onChange={(e) =>
+                  handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {model.distribution == "Normal" && (
+          <>
+              <InputLabel>Parameter μ</InputLabel>
+              <input
+              type="number"
+              value={model.mu ?? ""}
+              onChange={(e) =>
+                  handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter σ</InputLabel>
+              <input
+              type="number"
+              value={model.sigma ?? ""}
+              onChange={(e) =>
+                  handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
       {model.distribution == "Fixed" && (
           <>
               <InputLabel>Time</InputLabel>
@@ -131,118 +221,56 @@ export default function GeneratorForm({ model, setModels, setNodes }) {
       )}
 
       <InputLabel>Attributes</InputLabel>
-      <div>
-        <input
-          type="text"
-          value={attrValue}
-          onChange={(e) => {setAttrValue(e.target.value)}}
-        />
-        <Button
-          onClick={() => {handleAttrChange(attrValue)}}
-        >
-          Add
-        </Button>
-      </div>
 
       <hr />
 
-      {Object.entries(model.attrs).map(([key, attr]) => {
-        const editing = editingAttrs[key] ?? attr; // either temporary edits or current data
-        const totalProb = editing.values.reduce((sum, v) => sum + v.prob, 0);
+      {model.attrs.map((attr, idx) => {
+        if (attr.type == 'bool') {
+          return (
+            <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+              <p> {attr.name} </p>
+              <select
+                value={model.attrs[idx].value}
+                onChange={(e) => handleAttrChange(idx, e.target.value == true)}
+              >
+                <option value={true}> True </option>
+                <option value={false}> False </option>
+              </select>
+            </div>
+          )
+        }
 
-        return (
-          <div key={key} style={{ marginBottom: "1rem", padding: "0.5rem", border: "1px solid #ccc" }}>
-            <strong>{key}</strong>
+        if (attr.type == 'number') {
+          return (
+            <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+              <p> {attr.name} </p>
+              <input
+                type='number'
+                value={model.attrs[idx].value}
+                onChange={(e) => handleAttrChange(idx, parseFloat(e.target.value))}
+              />
+            </div>
+          )
+        }
 
-            {editing.values.map((v, i) => (
-              <div key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        if (attr.type == 'text') {
+          return (
+            <>
+            <p> {attr.name} </p>
+            {attr.value.map((variation, idx2) => (
+              <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+                <p> {variation.option} </p>
                 <input
-                  type="text"
-                  value={v.value}
-                  onChange={(e) => {
-                    const newValues = editing.values.map((x, idx) =>
-                      idx === i ? { ...x, value: e.target.value } : x
-                    );
-                    setEditingAttrs({
-                      ...editingAttrs,
-                      [key]: { ...editing, values: newValues },
-                    });
-                  }}
+                  type='number'
+                  step="0.01"
+                  value={model.attrs[idx].value[idx2].prob}
+                  onChange={(e) => handleVariationChange(idx, idx2, parseFloat(e.target.value), attr.type)}
                 />
-                <input
-                  type="number"
-                  value={v.prob}
-                  onChange={(e) => {
-                    const prob = parseInt(e.target.value) || 0;
-                    const newValues = editing.values.map((x, idx) =>
-                      idx === i ? { ...x, prob } : x
-                    );
-                    setEditingAttrs({
-                      ...editingAttrs,
-                      [key]: { ...editing, values: newValues },
-                    });
-                  }}
-                />
-                %
               </div>
             ))}
-
-            {/* Add new value row */}
-            <Button
-              onClick={() => {
-                const newValues = [...editing.values, { value: "", prob: 0 }];
-                setEditingAttrs({
-                  ...editingAttrs,
-                  [key]: { ...editing, values: newValues },
-                });
-              }}
-            >
-              + Add Value
-            </Button>
-
-            {/* Prob sum check */}
-            <p style={{ color: totalProb === 100 ? "green" : "red" }}>
-              Total probability: {totalProb}%
-            </p>
-
-            {/* Apply changes */}
-            <Button
-              disabled={totalProb !== 100}
-              onClick={() => {
-                const updatedAttrs = {
-                  ...model.attrs,
-                  [key]: editing,
-                };
-                const updatedModel = { ...model, attrs: updatedAttrs };
-                setModels((m) => ({
-                  ...m,
-                  [model.id]: updatedModel,
-                }));
-                // clear temp edits after applying
-                setEditingAttrs((prev) => {
-                  const copy = { ...prev };
-                  delete copy[key];
-                  return copy;
-                });
-              }}
-            >
-              Apply
-            </Button>
-
-            <Button
-              disabled={editing.values.length === 0}
-              onClick={() => {
-                const newValues = editing.values.slice(0, -1); // drop the last one
-                setEditingAttrs({
-                  ...editingAttrs,
-                  [key]: { ...editing, values: newValues },
-                });
-              }}
-            >
-              - Remove Last
-            </Button>
-          </div>
-        );
+            </>
+          )
+        }
       })}
 
       <hr />

@@ -56,49 +56,169 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
       <div>
         <InputLabel>Activation Distribution</InputLabel>
         <select
-          value={fail.activation_dist}
-          onChange={(e) => handleChange("activation_dist", e.target.value)}
+          value={fail.activation_distribution}
+          onChange={(e) => handleChange("activation_distribution", e.target.value)}
         >
-          <option value="uniform">Uniform</option>
-          <option value="exponential">Exponential</option>
-          <option value="normal">Normal</option>
-          <option value="fixed">Fixed</option>
+          <option value="Uniform">Uniform</option>
+          <option value="Exponential">Exponential</option>
+          <option value="Normal">Normal</option>
+          <option value="Fixed">Fixed</option>
         </select>
       </div>
 
-      {fail.activation_dist == "fixed" && (
-        <div>
-          <InputLabel>Activation Time</InputLabel>
-          <input
-            type="text"
-            value={fail.activation}
-            onChange={(e) => handleChange("activation", e.target.value)}
-          />
-        </div>
+      {fail.activation_distribution == "Uniform" && (
+          <>
+              <InputLabel>Parameter a</InputLabel>
+              <input
+              type="number"
+              value={model.activation_a ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_a", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter b</InputLabel>
+              <input
+              type="number"
+              value={model.activation_b ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_b", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.activation_distribution == "Exponential" && (
+          <>
+              <InputLabel>Parameter λ</InputLabel>
+              <input
+              type="number"
+              value={model.activation_lambda ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.activation_distribution == "Normal" && (
+          <>
+              <InputLabel>Parameter μ</InputLabel>
+              <input
+              type="number"
+              value={model.activation_mu ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter σ</InputLabel>
+              <input
+              type="number"
+              value={model.activation_sigma ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.activation_distribution == "Fixed" && (
+          <>
+              <InputLabel>Time</InputLabel>
+              <input
+              type="number"
+              min="0"
+              value={model.activation_fixed_time ?? ""}
+              onChange={(e) =>
+                  handleChange("activation_fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
       )}
 
       <div>
         <InputLabel>Duration Distribution</InputLabel>
         <select
-          value={fail.duration_dist}
-          onChange={(e) => handleChange("duration_dist", e.target.value)}
+          value={fail.duration_distribution}
+          onChange={(e) => handleChange("duration_distribution", e.target.value)}
         >
-          <option value="uniform">Uniform</option>
-          <option value="exponential">Exponential</option>
-          <option value="normal">Normal</option>
-          <option value="fixed">Fixed</option>
+          <option value="Uniform">Uniform</option>
+          <option value="Exponential">Exponential</option>
+          <option value="Normal">Normal</option>
+          <option value="Fixed">Fixed</option>
         </select>
       </div>
 
-      {fail.duration_dist == "fixed" && (
-        <div>
-          <InputLabel>Duration Time</InputLabel>
-          <input
-            type="text"
-            value={fail.duration}
-            onChange={(e) => handleChange("duration", e.target.value)}
-          />
-        </div>
+      {fail.duration_distribution == "Uniform" && (
+          <>
+              <InputLabel>Parameter a</InputLabel>
+              <input
+              type="number"
+              value={model.duration_a ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_a", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter b</InputLabel>
+              <input
+              type="number"
+              value={model.duration_b ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_b", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.duration_distribution == "Exponential" && (
+          <>
+              <InputLabel>Parameter λ</InputLabel>
+              <input
+              type="number"
+              value={model.duration_lambda ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.duration_distribution == "Normal" && (
+          <>
+              <InputLabel>Parameter μ</InputLabel>
+              <input
+              type="number"
+              value={model.duration_mu ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+
+              <InputLabel>Parameter σ</InputLabel>
+              <input
+              type="number"
+              value={model.duration_sigma ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
+      )}
+
+      {fail.duration_distribution == "Fixed" && (
+          <>
+              <InputLabel>Time</InputLabel>
+              <input
+              type="number"
+              min="0"
+              value={model.duration_fixed_time ?? ""}
+              onChange={(e) =>
+                  handleChange("duration_fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+              }
+              />
+          </>
       )}
 
       <Button onClick={handleRemove}>Remove fail</Button>

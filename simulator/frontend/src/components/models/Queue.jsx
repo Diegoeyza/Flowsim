@@ -9,5 +9,8 @@ export default class Queue extends BaseComponent{
     this.capacity = 0;
     this.limited = false;
     this.name = this.type;
+    this.priority = [""];
+    this.priority_field = "";
+    this.order = "Descending";
   }
 }

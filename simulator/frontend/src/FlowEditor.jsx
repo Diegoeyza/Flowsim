@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import axios from "axios";
 import FlowCanvas from "./components/flow/FlowCanvas";
 import ComponentDrawer from "./components/drawer/ComponentDrawer";
@@ -15,12 +15,14 @@ import MinMaxForm from "./components/forms/MinMaxForm";
 import OnPercentageForm from "./components/forms/OnPercentageForm";
 import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 import FailForm from "./components/forms/FailForm";
-
 import "./CSSstyles/FlowEditor.css";
+import { API_URL } from "./config";
 
-function renderNodeForm(model, setModels, setNodes) {
+
+
+function renderNodeForm(model, setModels, setNodes, elements) {
   switch (model.type) {
-    case "Generator": return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Generator": return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} elements={elements} />;
     case "Queue": return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Selector": return <SelectorForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Transporter": return <TransporterForm model={model} setModels={setModels} setNodes={setNodes} />;
@@ -43,6 +45,22 @@ function renderSensorForm(sensor, model, setModels, setNodes, key) {
 
 function checkConditions(nodes, edges, setNodes, setEdges) {
   if (edges.length === 0) return;
+  let hasDuplicate = false;
+  nodes.forEach((n) => {
+    if (n.type === "Consumer/Transformer") {
+      const expectedElements =
+        n.data.input_elements?.map((input) => input?.element).filter(Boolean) || [];
+
+      const seen = new Set();
+      for (const el of expectedElements) {
+        if (seen.has(el)) {
+          hasDuplicate = true;
+          break;
+        }
+        seen.add(el);
+      }
+    }
+  });
 
   for (let i = 0; i < edges.length; i++) {
 
@@ -117,13 +135,32 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
           return { ...n, data: newData };
         }
 
-        // Case 2: Node is a Consumer/Transformer
+        // Case 2: target Node is a Consumer/Transformer
         else if (n.type === "Consumer/Transformer") {
           incomingEdges.forEach((e) => {
             const sourceNode = prevNodes.find((node) => node.id === e.source);
             if (!sourceNode) return;
 
             const handleIndex = parseInt(e.targetHandle.split("-").pop(), 10);
+            const expectedElements = newData.input_elements
+              ?.map((input) => input?.element)
+              .filter(Boolean) || [];
+
+            // Check for duplicates just once
+            const seen = new Set();
+
+            for (const el of expectedElements) {
+              if (seen.has(el)) {
+                hasDuplicate = true;
+                setEdges((eds) =>
+                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+                );
+                break;
+              }
+              seen.add(el);
+            }
+
+
 
             // Get expected input element for this CT input
             let expectedElement = newData.input_elements?.[handleIndex]?.element;
@@ -162,7 +199,12 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
       })
     );
   }
+  if (hasDuplicate) {
+    alert("⚠️ Warning: This Consumer/Transformer has duplicate input elements!");
+  }
 }
+
+
 
 
 
@@ -170,7 +212,12 @@ function renderFailForm(fail, model, setModels, setNodes, key) {
   return <div key={key}><FailForm fail={fail} model={model} setModels={setModels} setNodes={setNodes}/></div>;
 }
 
-export default function FlowEditor() {
+
+
+
+
+export default function FlowEditor( {user} ) {
+  const { projectId, processId } = useParams();
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
 
@@ -182,13 +229,104 @@ export default function FlowEditor() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [models, setModels] = useState({});
   const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [elements, setElements] = useState([]);
   const [menuOpen, setMenuOpen] = useState(true);
 
 
 
+
+  // AUTO SAVE -----------------------------------------------------------------------------------------------
+  const prevConfigRef = useRef(null);
+
+  // auto save alternative, idk if we should use this cz the cost of the backend would be huge
   useEffect(() => {
-    checkConditions(nodes,edges, setNodes, setEdges)
-  }, [edges]);
+    const interval = setInterval(async () => {
+      const currentConfig = { nodes, edges, models };
+      const prevConfig = prevConfigRef.current;
+
+      //  save if something changed
+      if (JSON.stringify(currentConfig) !== JSON.stringify(prevConfig)) {
+        try {
+          checkConditions(nodes,edges, setNodes, setEdges)
+          await fetch(`${API_URL}/api/processes/${processId}/config`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ config: currentConfig }),
+          });
+          console.log("Auto-saved process");
+          prevConfigRef.current = currentConfig;
+        } catch (err) {
+          console.error("Error auto-saving process:", err);
+        }
+      }
+    }, 500);
+
+    return () => clearInterval(interval); // cleanup on unmount of it
+  }, [nodes, edges, models, processId]);
+
+  //--------------------------------------------------------------------------------------------------------
+
+
+  // uncomment this commented things+the button if you disable the auto save
+  // useEffect(() => {
+  //   checkConditions(nodes,edges, setNodes, setEdges)
+  // }, [edges]);
+
+  // async function handleSaveProcess() {
+  //   try {
+  //     const config = { nodes, edges, models };
+  //     await fetch(`${API_URL}/api/processes/${processId}/config`, {
+  //       method: "PUT",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ config }),
+  //     });
+  //     alert("Process saved successfully!");
+  //   } catch (err) {
+  //     console.error(err);
+  //     alert("Error saving process");
+  //   }
+  // }
+
+
+  //fetch elements
+  useEffect(() => {
+    const fetchElements = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/projects/${projectId}/elements`);
+        if (!response.ok) throw new Error("Failed to fetch elements");
+        const data = await response.json();
+        setElements(data);
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching elements");
+      }
+    };
+    fetchElements();
+  }, [projectId]);
+
+
+
+  useEffect(() => {
+    const fetchConfig = async () => {
+      console.log("processId:", processId);
+      try {
+        const res = await fetch(`${API_URL}/api/processes/${processId}/config`);
+        if (!res.ok) return; // might be first time, nothing saved yet
+        const config = await res.json();
+
+        if (config) {
+          setNodes(config.nodes || []);
+          setEdges(config.edges || []);
+          setModels(config.models || {});
+        }
+        setNodeCount(2+config.nodes.length)
+      } catch (err) {
+        console.error("Error loading process config:", err);
+      }
+    };
+    fetchConfig();
+  }, [processId]);
+
 
   useEffect(() => {
     axios.get("http://localhost:4000/api/hello")
@@ -197,7 +335,7 @@ export default function FlowEditor() {
   }, []);
 
   const selectedForm = selectedNodeId && models[selectedNodeId]
-    ? renderNodeForm(models[selectedNodeId], setModels, setNodes)
+    ? renderNodeForm(models[selectedNodeId], setModels, setNodes, elements)
     : null;
 
   const selectedNodeSensors = models[selectedNodeId]
@@ -214,6 +352,7 @@ export default function FlowEditor() {
       <div className="canvas-container">
         <h1>{projectName}</h1>
         <p>Backend says: {msg}</p>
+        {/* <button onClick={handleSaveProcess}>Save Process</button> */}
         <FlowCanvas
           nodes={nodes}
           setNodes={setNodes}

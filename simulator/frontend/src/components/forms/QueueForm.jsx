@@ -4,6 +4,8 @@ import * as sf from "../models/sensorsFailsMap";
 
 export default function QueueForm({ model, setModels, setNodes }) {
 
+  const priority = model.priority || [];
+
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   
   const [sensorSelection, setSensorSelection] = useState("Counter");
@@ -42,6 +44,16 @@ export default function QueueForm({ model, setModels, setNodes }) {
     );
   };
 
+  const handlePriorityChange = (idx, value) => {
+    const newPriority = [...priority];
+    newPriority[idx] = value;
+    handleChange("priority", newPriority);
+  };
+
+  const addPriorityField = () => {
+    handleChange("priority", [...priority, ""]);
+  };
+
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
       <h3>Queue Settings</h3>
@@ -60,9 +72,43 @@ export default function QueueForm({ model, setModels, setNodes }) {
       >
         <option value="FIFO">FIFO</option>
         <option value="LIFO">LIFO</option>
-        <option value="random">Random</option>
-        <option value="priority">Priority</option>
+        <option value="Random">Random</option>
+        <option value="Priority">Priority</option>
       </select>
+
+      {model.strategy === "Priority" && (
+        <>
+          <InputLabel>Priority for</InputLabel>
+          <input
+           type="text"
+           value={model.priority_field} 
+           onChange={(e) => handleChange("priority_field", e.target.value)}
+           placeholder={"Attribute"}
+          />
+          {priority.map((p, idx) => (
+            <div key={idx} style={{ marginBottom: 4 }}>
+              <input
+                type="text"
+                value={p}
+                onChange={(e) => handlePriorityChange(idx, e.target.value)}
+                placeholder={`Priority ${idx + 1}`}
+              />
+            </div>
+          ))}
+          <Button onClick={addPriorityField} variant="outlined" size="small">
+            Add field
+          </Button>
+          
+          <InputLabel>Ordered by</InputLabel>
+          <select
+            value={model.order}
+            onChange={(e) => handleChange("order", e.target.value)}
+          >
+            <option value="Ascending">Ascending</option>
+            <option value="Descending">Descending</option>
+          </select>
+        </>
+      )}
       
       <InputLabel>Limited</InputLabel>
       <select

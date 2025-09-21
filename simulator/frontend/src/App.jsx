@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { subscribeToAuthChanges } from "./firebase";
+import { API_URL } from "./config";
 
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import CreateProjectPage from "./pages/CreateProjectPage";
 import FlowEditorPage from "./FlowEditor";
+import Processes from "./pages/ProcessesPage";
+import Elements from "./pages/ElementsPage";
 
-import Navbar from "./components/Navbar"; // adjust path
+import Navbar from "./components/Navbar";
 import "./Test.css";
 
 
@@ -15,13 +18,17 @@ export default function App() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAuthChanges((firebaseUser) => {
+    const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
       if (firebaseUser) {
-        console.log("User logged in:", firebaseUser);
-        setUser(firebaseUser);
-        console.log(user)
+        try {
+          // Fetch backend user by firebase_uid
+          const res = await fetch(`${API_URL}/api/users/${firebaseUser.uid}`);
+          const backendUser = await res.json();
+          setUser(backendUser);
+        } catch (err) {
+          console.error("Failed to fetch backend user:", err);
+        }
       } else {
-        console.log("User logged out");
         setUser(null);
       }
     });
@@ -59,7 +66,7 @@ export default function App() {
 
         {/* flow editor */}
         <Route
-          path="/editor"
+          path="/editor/:projectId/:processId"
           element={user ? <FlowEditorPage user={user} /> : <Navigate to="/" replace />}
         />
 
@@ -73,6 +80,18 @@ export default function App() {
               <Navigate to="/" replace />
             )
           }
+        />
+
+        {/* create/load processes */}
+        <Route
+          path="/processes/:projectId"
+          element={user ? <Processes user={user} /> : <Navigate to="/" replace />}
+        />
+
+        {/* see and create elements */}
+        <Route
+          path="/elements/:projectId"
+          element={user ? <Elements user={user} /> : <Navigate to="/" replace />}
         />
       </Routes>
     </BrowserRouter>
