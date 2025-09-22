@@ -17,6 +17,7 @@ import FunctioningPercentageForm from "./components/forms/FunctioningPercentageF
 import FailForm from "./components/forms/FailForm";
 import "./CSSstyles/FlowEditor.css";
 import { API_URL } from "./config";
+import { CurrencyYenTwoTone } from "@mui/icons-material";
 
 
 
@@ -319,7 +320,13 @@ export default function FlowEditor( {user} ) {
           setEdges(config.edges || []);
           setModels(config.models || {});
         }
-        setNodeCount(2+config.nodes.length)
+        try{
+          setNodeCount(2+(config.nodes.length))
+        }
+        catch{
+          console.log("No nodes yet, going with default config")
+          setNodeCount(2)
+        }
       } catch (err) {
         console.error("Error loading process config:", err);
       }

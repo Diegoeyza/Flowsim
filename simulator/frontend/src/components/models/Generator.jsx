@@ -4,6 +4,7 @@ export default class Generator extends BaseComponent{
   constructor(id) {
     super(id, "Generator");
     this.element = "";
+    this.on_demand = false
     this.element_id = 0;
     this.limited = false
     this.ammount = 1000;

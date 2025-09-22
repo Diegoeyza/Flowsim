@@ -1,5 +1,5 @@
 import { ReactFlow, Background, Panel, applyNodeChanges, applyEdgeChanges, addEdge } from "@xyflow/react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import GeneratorNode from "../nodes/GeneratorNode";
 import QueueNode from "../nodes/QueueNode";
 import SelectorNode from "../nodes/SelectorNode";
@@ -7,6 +7,9 @@ import TransporterNode from "../nodes/TransporterNode";
 import ConsumerTransformerNode from "../nodes/ConsumerTransformerNode";
 import OutputNode from "../nodes/OutputNode";
 import dagre from "dagre";
+import * as htmlToImage from "html-to-image";
+
+
 
 function autoLayoutNodes(nodes, edges) {
   const dagreGraph = new dagre.graphlib.Graph();
@@ -45,6 +48,7 @@ function autoLayoutNodes(nodes, edges) {
 
 
 export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
+  const flowRef = useRef(null);
   const nodeTypes = {
     Generator: GeneratorNode,
     Queue: QueueNode,
@@ -53,6 +57,21 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
     "Consumer/Transformer": ConsumerTransformerNode,
     Output: OutputNode,
   };
+
+  const handleSaveAsImage = useCallback(() => {
+    if (!flowRef.current) return;
+
+    htmlToImage.toPng(flowRef.current, { backgroundColor: "#1e1e1e" })
+      .then((dataUrl) => {
+        const link = document.createElement("a");
+        link.download = "flow-canvas.png";
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((err) => {
+        console.error("Error exporting flow:", err);
+      });
+  }, []);
 
   const onNodesChange = useCallback(
     (changes) => setNodes((nds) => {
@@ -169,7 +188,7 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   );
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div style={{ width: "100%", height: "100%" }} ref={flowRef}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -193,6 +212,13 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
             }}
           >
             Auto Layout
+          </button>
+
+          <button
+            style={{ marginLeft: "8px" }}
+            onClick={handleSaveAsImage}
+          >
+            Save as Image
           </button>
         </Panel>
       </ReactFlow>

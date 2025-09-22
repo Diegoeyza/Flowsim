@@ -16,7 +16,7 @@ export default function ComponentDrawer({
     switch (componentSelection) {
       case "Generator":
         instance = new Generator(id);
-        nodeData = { element: instance.element, amount: instance.amount, limited: instance.limited, name: instance.name, element_type: instance.element };
+        nodeData = { element: instance.element, amount: instance.amount, limited: instance.limited, on_demand: instance.on_demand, name: instance.name, element_type: instance.element };
         break;
       case "Queue":
         instance = new Queue(id);
