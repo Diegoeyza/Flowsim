@@ -57,7 +57,7 @@ export default function Processes({ user }) {
       setNewProcessName("");
       setShowInput(false);
 
-      navigate(`/editor/${projectId}?process_id=${newProcess.id}`);
+      navigate(`/editor/${projectId}/${newProcess.id}?process_id=${newProcess.id}`);
     } catch (err) {
       console.error("Error creating process:", err);
     }
@@ -131,7 +131,7 @@ export default function Processes({ user }) {
 
                             try {
                             const res = await fetch(
-                                `http://localhost:4000/api/processes/${proc.id}`,
+                                `${API_URL}/api/processes/${proc.id}`,
                                 { method: "DELETE" }
                             );
                             if (!res.ok) throw new Error("Failed to delete process");

@@ -80,13 +80,15 @@ export default function HomePage({ user }) {
               {filteredProjects.map((project) => (
                 <li
                   key={project.id}
-                  onClick={() => navigate(`/processes/${project.id}`, { state: { project } })}
                   style={{
                     padding: "0.5rem 1rem",
                     marginBottom: "0.5rem",
                     borderRadius: "10px",
                     backgroundColor: "#3a3a3a",
                     cursor: "pointer",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
                     transition: "all 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
@@ -98,9 +100,51 @@ export default function HomePage({ user }) {
                     e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
-                  {project.name}
+                  
+                  <span
+                    onClick={() =>
+                      navigate(`/processes/${project.id}`, { state: { project } })
+                    }
+                    style={{ flexGrow: 1 }}
+                  >
+                    {project.name}
+                  </span>
+
+                  <button
+                    onClick={async (e) => {
+                      e.stopPropagation(); // prevent triggering navigation
+                      const confirmDelete = window.confirm(
+                        `Are you sure you want to delete the project "${project.name}"?`
+                      );
+                      if (!confirmDelete) return;
+
+                      try {
+                        const res = await fetch(`${API_URL}/api/projects/${project.id}`, {
+                          method: "DELETE",
+                        });
+                        if (!res.ok) throw new Error("Failed to delete project");
+
+                        setProjects((prev) => prev.filter((p) => p.id !== project.id));
+                      } catch (err) {
+                        console.error("Error deleting project:", err);
+                        alert("Failed to delete project");
+                      }
+                    }}
+                    style={{
+                      marginLeft: "1rem",
+                      backgroundColor: "#a00",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "6px",
+                      padding: "0.25rem 0.5rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    X
+                  </button>
                 </li>
               ))}
+
             </ul>
           ) : (
             <p style={{ color: "#aaa" }}>No projects found</p>

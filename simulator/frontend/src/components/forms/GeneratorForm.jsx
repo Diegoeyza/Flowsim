@@ -91,6 +91,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
             ammountDisplay:
               updatedModel.limited === false ? "∞" : updatedModel.ammount ?? 0,
             sensors: updatedModel.sensors, 
+            on_demand: updatedModel.on_demand,
             fails: updatedModel.fails,     
             distribution: updatedModel.distribution,
           },
@@ -114,6 +115,15 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
         {elements.map((element, idx) => (
           <option key={idx} value={element.id}> {element.name} </option>
         ))}
+      </select>
+
+      <InputLabel>On Demand</InputLabel>
+      <select
+        value={model.on_demand ? "true" : "false"}
+        onChange={(e) => handleChange("on_demand", e.target.value === "true")}
+      >
+        <option value="true">True</option>
+        <option value="false">False</option>
       </select>
 
       <InputLabel>Limited</InputLabel>
