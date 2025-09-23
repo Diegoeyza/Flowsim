@@ -3,6 +3,8 @@ import { useLocation, useParams } from "react-router-dom";
 import axios from "axios";
 import FlowCanvas from "./components/flow/FlowCanvas";
 import ComponentDrawer from "./components/drawer/ComponentDrawer";
+import SimulationDrawer from "./components/drawer/SimulationDrawer";
+import SimulationForm from "./components/forms/SimulationForm";
 import GeneratorForm from "./components/forms/GeneratorForm";
 import QueueForm from "./components/forms/QueueForm";
 import SelectorForm from "./components/forms/SelectorForm";
@@ -17,7 +19,8 @@ import FunctioningPercentageForm from "./components/forms/FunctioningPercentageF
 import FailForm from "./components/forms/FailForm";
 import "./CSSstyles/FlowEditor.css";
 import { API_URL } from "./config";
-import { CurrencyYenTwoTone } from "@mui/icons-material";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 
 
 
@@ -206,6 +209,16 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
 }
 
 
+const handleStartSimulation = () => {
+  console.log("Simulation started");
+  // simulation logic tbi
+};
+
+const handleDownloadSimulation = () => {
+  console.log("Download simulation data");
+  // download logic to be implemented
+};
+
 
 
 
@@ -222,6 +235,9 @@ export default function FlowEditor( {user} ) {
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
 
+  const [processName, setprocessName] = useState("Untiteled Process");
+  const [simDrawerOpen, setSimDrawerOpen] = useState(false);
+  const [simFormOpen, setSimFormOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
@@ -232,6 +248,9 @@ export default function FlowEditor( {user} ) {
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [elements, setElements] = useState([]);
   const [menuOpen, setMenuOpen] = useState(true);
+
+  const handleOpenSimForm = () => setSimFormOpen(true);
+  const handleCloseSimForm = () => setSimFormOpen(false);
 
 
 
@@ -305,6 +324,21 @@ export default function FlowEditor( {user} ) {
     fetchElements();
   }, [projectId]);
 
+  useEffect(() => {
+    const fetchProcessName = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/processes/${processId}`);
+        if (!response.ok) throw new Error("Failed to fetch process name");
+        const data = await response.json();
+        setprocessName(data.name);
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching process name");
+      }
+    };
+    fetchProcessName();
+  }, []);
+
 
 
   useEffect(() => {
@@ -334,13 +368,6 @@ export default function FlowEditor( {user} ) {
     fetchConfig();
   }, [processId]);
 
-
-  useEffect(() => {
-    axios.get("http://localhost:4000/api/hello")
-      .then((res) => setMsg(res.data.message))
-      .catch(console.error);
-  }, []);
-
   const selectedForm = selectedNodeId && models[selectedNodeId]
     ? renderNodeForm(models[selectedNodeId], setModels, setNodes, elements)
     : null;
@@ -352,13 +379,14 @@ export default function FlowEditor( {user} ) {
   const selectedNodeFails = models[selectedNodeId]
     ? { model: models[selectedNodeId], fails: models[selectedNodeId].fails }
     : null;
+  
+  
 
   return (
     <div className="editor-container">
       {/* Left side: Canvas */}
       <div className="canvas-container">
-        <h1>{projectName}</h1>
-        <p>Backend says: {msg}</p>
+        <h1>{processName}</h1>
         {/* <button onClick={handleSaveProcess}>Save Process</button> */}
         <FlowCanvas
           nodes={nodes}
@@ -366,6 +394,7 @@ export default function FlowEditor( {user} ) {
           edges={edges}
           setEdges={setEdges}
           onToggleDrawer={() => setDrawerOpen(true)}
+          setSimDrawerOpen={setSimDrawerOpen}
           setSelectedNodeId={setSelectedNodeId}
         />
         <ComponentDrawer
@@ -378,6 +407,17 @@ export default function FlowEditor( {user} ) {
           setModels={setModels}
           setNodes={setNodes}
           setSelectedNodeId={setSelectedNodeId}
+        />
+        <SimulationDrawer
+          open={simDrawerOpen}
+          onClose={() => setSimDrawerOpen(false)}
+          elements={elements}
+          onStartSimulation={handleStartSimulation}
+          onDownloadSimulation={handleDownloadSimulation}
+          onConfigureSimulation={() => {
+            handleOpenSimForm();
+            setSimDrawerOpen(false);
+          }}
         />
       </div>
 
@@ -402,6 +442,46 @@ export default function FlowEditor( {user} ) {
           )}
         </div>
       </div>
+      <Dialog
+        open={simFormOpen}
+        onClose={handleCloseSimForm}
+        maxWidth={false} 
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              width: "60%",       
+              maxWidth: "700px",
+              minWidth: "400px",
+              backgroundColor: "#2c2c2c",
+              color: "#f5f5f5",
+              borderRadius: "16px",
+              padding: "1.5rem",
+            },
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff",}}>
+          Configure Simulation
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseSimForm}
+            sx={{
+              position: "absolute",
+              right: 8,
+              top: 8,
+              color: (theme) => theme.palette.grey[500],
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <SimulationForm elements={elements} />
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }

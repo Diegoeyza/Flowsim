@@ -1,0 +1,89 @@
+import { useState } from "react";
+import "./SimulationForm.css";
+
+export default function SimulationForm({ elements = [] }) {
+  const [timeStepUnit, setTimeStepUnit] = useState("seconds");
+  const [periodType, setPeriodType] = useState("time");
+  const [simulationTime, setSimulationTime] = useState("");
+  const [condition, setCondition] = useState({ element: "", amount: "" });
+
+  return (
+    <div className="sim-card">
+      <h2 className="sim-title">Simulation</h2>
+
+      <div className="sim-section">
+        <label className="sim-label">Time Step</label>
+        <select
+          value={timeStepUnit}
+          onChange={(e) => setTimeStepUnit(e.target.value)}
+          className="sim-input"
+        >
+          <option value="milliseconds">Milliseconds</option>
+          <option value="seconds">Seconds</option>
+          <option value="hours">Hours</option>
+          <option value="days">Days</option>
+        </select>
+      </div>
+
+      <div className="sim-section">
+        <label className="sim-label">Simulation Period</label>
+        <select
+          value={periodType}
+          onChange={(e) => setPeriodType(e.target.value)}
+          className="sim-input"
+        >
+          <option value="time">Time</option>
+          <option value="condition">Condition</option>
+        </select>
+
+        {periodType === "time" && (
+          <div className="sim-subsection">
+            <label className="sim-label">Simulation Time</label>
+            <input
+              type="number"
+              value={simulationTime}
+              onChange={(e) => setSimulationTime(e.target.value)}
+              className="sim-input"
+              placeholder="Enter duration"
+            />
+          </div>
+        )}
+
+        {periodType === "condition" && (
+          <div className="sim-subsection">
+            <label className="sim-label">Element</label>
+            <select
+              value={condition.element}
+              onChange={(e) =>
+                setCondition((prev) => ({ ...prev, element: e.target.value }))
+              }
+              className="sim-input"
+            >
+              <option value="">Select an element</option>
+              {elements.map((el) => (
+                <option key={el.id} value={el.name}>
+                  {el.name}
+                </option>
+              ))}
+            </select>
+
+            <label className="sim-label">Amount</label>
+            <input
+              type="number"
+              value={condition.amount}
+              onChange={(e) =>
+                setCondition((prev) => ({ ...prev, amount: e.target.value }))
+              }
+              className="sim-input"
+              placeholder="Enter limit amount"
+            />
+          </div>
+        )}
+      </div>
+
+      <pre className="sim-debug">
+        {JSON.stringify({ timeStepUnit, periodType, simulationTime, condition }, null, 2)}
+      </pre>
+    </div>
+  );
+}

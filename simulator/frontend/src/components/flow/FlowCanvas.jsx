@@ -47,7 +47,7 @@ function autoLayoutNodes(nodes, edges) {
 }
 
 
-export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
+export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId, setSimDrawerOpen }) {
   const flowRef = useRef(null);
   const nodeTypes = {
     Generator: GeneratorNode,
@@ -108,12 +108,7 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         // Count incoming edges to the target
         const incomingEdges = edges.filter((e) => e.target === params.target);
 
-        // const sourceType =
-        //   sourceNode.data?.type === "ConsumerTransformer"
-        //     ? sourceNode.data.element_output_type
-        //     : sourceNode.data.element_type;
-
-              // determine sourceType
+        // determine sourceType
         let sourceType;
         if (sourceNode.type === "Consumer/Transformer") {
           // find which output this handle corresponds to based on the position
@@ -212,6 +207,13 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
             }}
           >
             Auto Layout
+          </button>
+
+          <button
+            style={{ marginLeft: "8px" }}
+            onClick={() => setSimDrawerOpen(true)}
+          >
+            Simulation
           </button>
 
           <button
