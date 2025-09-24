@@ -46,8 +46,8 @@ async function resetDatabase() {
         project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
         name TEXT NOT NULL,
         config JSONB,
-        created_at TIMESTAMP DEFAULT NOW()
-        updated_at TIMESTAMP DEFAULT NOW();
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
       );
     `);
 
