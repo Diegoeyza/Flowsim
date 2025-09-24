@@ -219,7 +219,7 @@ export default function Elements({ user }) {
                   {attribute.value?.map((variation, vIndex) => (
                     <div key={vIndex} style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
                       <input type="text" placeholder="Value" value={variation.option} onChange={(e) => handleVariationChange(index, vIndex, "option", e.target.value)} />
-                      <input type="number" step="0.01" placeholder="Probability" value={variation.prob !== NaN ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
+                      <input type="number" step="0.01" placeholder="Probability" value={!isNaN(variation.prob) ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
                     </div>
                   ))}
                   <button type="button" onClick={() => handleAddVariation(index)}>Add variation</button>
@@ -287,7 +287,7 @@ export default function Elements({ user }) {
                     {attribute.value?.map((variation, vIndex) => (
                       <div key={vIndex} style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
                         <input type="text" placeholder="Value" value={variation.option} onChange={(e) => handleVariationChange(index, vIndex, "option", e.target.value)} />
-                        <input type="number" step="0.01" placeholder="Probability" value={variation.prob !== NaN ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
+                        <input type="number" step="0.01" placeholder="Probability" value={!isNaN(variation.prob) ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
                       </div>
                     ))}
                     <button type="button" onClick={() => handleAddVariation(index)}>Add variation</button>
