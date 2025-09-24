@@ -148,86 +148,90 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
         </>
       )}
 
-      <InputLabel>Distribution</InputLabel>
-      <select
-        value={model.distribution}
-        onChange={(e) => handleChange("distribution", e.target.value)}
-      >
-        <option value="Uniform">Uniform</option>
-        <option value="Exponential">Exponential</option>
-        <option value="Normal">Normal</option>
-        <option value="Fixed">Fixed</option>
-      </select>
+      { model.on_demand === false && (
+        <>
+          <InputLabel>Distribution</InputLabel>
+          <select
+            value={model.distribution}
+            onChange={(e) => handleChange("distribution", e.target.value)}
+          >
+            <option value="Uniform">Uniform</option>
+            <option value="Exponential">Exponential</option>
+            <option value="Normal">Normal</option>
+            <option value="Fixed">Fixed</option>
+          </select>
 
-      {model.distribution == "Uniform" && (
-          <>
-              <InputLabel>Parameter a</InputLabel>
-              <input
-              type="number"
-              value={model.a ?? ""}
-              onChange={(e) =>
-                  handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+          {model.distribution == "Uniform" && (
+              <>
+                  <InputLabel>Parameter a</InputLabel>
+                  <input
+                  type="number"
+                  value={model.a ?? ""}
+                  onChange={(e) =>
+                      handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
 
-              <InputLabel>Parameter b</InputLabel>
-              <input
-              type="number"
-              value={model.b ?? ""}
-              onChange={(e) =>
-                  handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+                  <InputLabel>Parameter b</InputLabel>
+                  <input
+                  type="number"
+                  value={model.b ?? ""}
+                  onChange={(e) =>
+                      handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
 
-      {model.distribution == "Exponential" && (
-          <>
-              <InputLabel>Parameter λ</InputLabel>
-              <input
-              type="number"
-              value={model.lambda ?? ""}
-              onChange={(e) =>
-                  handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+          {model.distribution == "Exponential" && (
+              <>
+                  <InputLabel>Parameter λ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.lambda ?? ""}
+                  onChange={(e) =>
+                      handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
 
-      {model.distribution == "Normal" && (
-          <>
-              <InputLabel>Parameter μ</InputLabel>
-              <input
-              type="number"
-              value={model.mu ?? ""}
-              onChange={(e) =>
-                  handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+          {model.distribution == "Normal" && (
+              <>
+                  <InputLabel>Parameter μ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.mu ?? ""}
+                  onChange={(e) =>
+                      handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
 
-              <InputLabel>Parameter σ</InputLabel>
-              <input
-              type="number"
-              value={model.sigma ?? ""}
-              onChange={(e) =>
-                  handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+                  <InputLabel>Parameter σ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.sigma ?? ""}
+                  onChange={(e) =>
+                      handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
 
-      {model.distribution == "Fixed" && (
-          <>
-              <InputLabel>Time</InputLabel>
-              <input
-              type="number"
-              min="0"
-              value={model.fixed_time ?? ""}
-              onChange={(e) =>
-                  handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
+          {model.distribution == "Fixed" && (
+              <>
+                  <InputLabel>Time</InputLabel>
+                  <input
+                  type="number"
+                  min="0"
+                  value={model.fixed_time ?? ""}
+                  onChange={(e) =>
+                      handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
+        </>
       )}
 
       <InputLabel>Attributes</InputLabel>
