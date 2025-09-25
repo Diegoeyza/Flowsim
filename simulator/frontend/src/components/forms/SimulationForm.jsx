@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./SimulationForm.css";
 
-export default function SimulationForm({ elements = [] }) {
-  const [timeStepUnit, setTimeStepUnit] = useState("seconds");
-  const [periodType, setPeriodType] = useState("time");
-  const [simulationTime, setSimulationTime] = useState("");
-  const [condition, setCondition] = useState({ element: "", amount: "" });
+export default function SimulationForm({ elements = [], simConfig, setSimConfig }) {
+  const [timeStepUnit, setTimeStepUnit] = useState(simConfig.timeStepUnit || "seconds");
+  const [periodType, setPeriodType] = useState(simConfig.periodType || "time");
+  const [simulationTime, setSimulationTime] = useState(simConfig.simulationTime || "");
+  const [condition, setCondition] = useState(simConfig.condition || { element: "", amount: "" });
+
+  useEffect(() => {
+    setSimConfig({timeStepUnit, periodType, simulationTime, condition})
+  },
+  [timeStepUnit, periodType, simulationTime, condition])
+
+
 
   return (
     <div className="sim-card">

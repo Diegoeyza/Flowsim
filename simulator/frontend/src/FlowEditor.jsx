@@ -209,17 +209,6 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
 }
 
 
-const handleStartSimulation = () => {
-  console.log("Simulation started");
-  // simulation logic tbi
-};
-
-const handleDownloadSimulation = () => {
-  console.log("Download simulation data");
-  // download logic to be implemented
-};
-
-
 
 
 function renderFailForm(fail, model, setModels, setNodes, key) {
@@ -241,6 +230,7 @@ export default function FlowEditor( {user} ) {
   const [msg, setMsg] = useState("");
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [simConfig, setSimConfig] = useState({});
   const [nodeCount, setNodeCount] = useState(2);
   const [componentSelection, setComponentSelection] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -252,6 +242,32 @@ export default function FlowEditor( {user} ) {
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
 
+  console.log(simConfig)
+
+
+  const handleStartSimulation = () => {
+    console.log("Simulation started");
+    
+    const sendSim = async () => {
+      try {
+        checkConditions(nodes, edges, setNodes, setEdges)
+        await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ config: { nodes, edges, models, simConfig } }),
+        });
+      } catch (err) {
+        console.error("Error:", err);
+      }
+    }
+    sendSim();
+  };
+
+  const handleDownloadSimulation = () => {
+    console.log("Download simulation data");
+    // download logic to be implemented
+  };
+
 
 
 
@@ -261,7 +277,7 @@ export default function FlowEditor( {user} ) {
   // auto save alternative, idk if we should use this cz the cost of the backend would be huge
   useEffect(() => {
     const interval = setInterval(async () => {
-      const currentConfig = { nodes, edges, models };
+      const currentConfig = { nodes, edges, models, simConfig };
       const prevConfig = prevConfigRef.current;
 
       //  save if something changed
@@ -353,6 +369,7 @@ export default function FlowEditor( {user} ) {
           setNodes(config.nodes || []);
           setEdges(config.edges || []);
           setModels(config.models || {});
+          setSimConfig(config.simConfig || {});
         }
         try{
           setNodeCount(2+(config.nodes.length))
@@ -478,7 +495,7 @@ export default function FlowEditor( {user} ) {
         </DialogTitle>
 
         <DialogContent dividers>
-          <SimulationForm elements={elements} />
+          <SimulationForm elements={elements} simConfig={simConfig} setSimConfig={setSimConfig} />
         </DialogContent>
       </Dialog>
 

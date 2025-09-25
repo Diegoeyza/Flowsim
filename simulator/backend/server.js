@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
+const simulation = require('./simulation/sim');
 
 const app = express();
 app.use(cors());
@@ -274,6 +275,16 @@ app.get("/api/processes/:processId/config", async (req, res) => {
     console.error("Error fetching process config:", err);
     res.status(500).json({ error: "Database error" });
   }
+});
+
+// Process sim
+app.put("/api/processes/:processId/simulate", async (req, res) => {
+  const { processId } = req.params;
+  const { config } = req.body; // expects { nodes, edges, models }
+
+  console.log('HELLO RUFUS')
+  simulation(config)
+  
 });
 
 // -------------------------------------------------------------------------------------------

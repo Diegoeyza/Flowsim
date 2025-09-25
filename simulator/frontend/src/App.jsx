@@ -23,6 +23,7 @@ export default function App() {
         try {
           // Fetch backend user by firebase_uid
           const res = await fetch(`${API_URL}/api/users/${firebaseUser.uid}`);
+          console.log(API_URL, firebaseUser.uid)
           const backendUser = await res.json();
           setUser(backendUser);
         } catch (err) {
