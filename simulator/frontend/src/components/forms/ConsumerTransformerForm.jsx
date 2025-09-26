@@ -98,7 +98,7 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes, el
   const handleAddVariant = (output_index, attr_index) => {
     const updated = editingOutputs.map((output) => ({...output}))
     const updatedAttrs = updated[output_index].attrs.map((attr) => ({...attr}))
-    const updatedVariations = updatedAttrs[attr_index].values.map((variation) => ({...variation}))
+    let updatedVariations = updatedAttrs[attr_index].values.map((variation) => ({...variation}))
     updatedVariations = [...updatedVariations, {opt: '', prob: 0}]
 
     setEditingOutputs(updated);

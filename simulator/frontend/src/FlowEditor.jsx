@@ -100,7 +100,6 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
 
               const targetElement = newData.element;
 
-              console.log(`target ele ${targetElement}, source ele ${sourceElement}`)
 
               if (targetElement && sourceElement && targetElement !== sourceElement && incomingEdges.length !== 1) {
                 console.warn(
@@ -116,7 +115,6 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
                 newData.element_type = sourceElement;
                 newData.error = null;
               }
-              console.log("in else")
             });
           } else {
             // All sources are normal nodes
@@ -266,7 +264,6 @@ export default function FlowEditor( {user} ) {
   };
 
   const handleDownloadSimulation = () => {
-    console.log("Download simulation data");
     // download logic to be implemented
   };
 
@@ -291,7 +288,6 @@ export default function FlowEditor( {user} ) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ config: currentConfig }),
           });
-          console.log("Auto-saved process");
           prevConfigRef.current = currentConfig;
         } catch (err) {
           console.error("Error auto-saving process:", err);
@@ -361,7 +357,6 @@ export default function FlowEditor( {user} ) {
 
   useEffect(() => {
     const fetchConfig = async () => {
-      console.log("processId:", processId);
       try {
         const res = await fetch(`${API_URL}/api/processes/${processId}/config`);
         if (!res.ok) return; // might be first time, nothing saved yet
@@ -377,7 +372,6 @@ export default function FlowEditor( {user} ) {
           setNodeCount(2+(config.nodes.length))
         }
         catch{
-          console.log("No nodes yet, going with default config")
           setNodeCount(2)
         }
       } catch (err) {
