@@ -2,9 +2,9 @@ import { InputLabel, Button } from "@mui/material";
 import { useState, useEffect } from "react";
 import * as sf from "../models/sensorsFailsMap";
 
-export default function ConsumerTransformerForm({ model, setModels, setNodes }) {
+export default function ConsumerTransformerForm({ model, setModels, setNodes, elements }) {
   const currentSensors = model.sensors.map((sensor) => sensor.type);
-
+  //console.log(model)
   const [sensorSelection, setSensorSelection] = useState("Counter");
 
   // Local editable copy of input_elements (kept in sync with model.input_elements)
@@ -12,6 +12,10 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
   const [editingInputs, setEditingInputs] = useState(
     (model.input_elements && model.input_elements.length > 0) ? model.input_elements : [defaultFirstInput]
   );
+
+  //console.log('Input elements: ', model.input_elements)
+  //console.log('Editing inputs: ', editingInputs)
+  //console.log('Output: ', model.output_elements)
 
   // Keep editingInputs synced if model.input_elements changes externally
   useEffect(() => {
@@ -75,6 +79,7 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
 
   // === Input elements handlers ===
   const handleAddInput = () => {
+    //Aqui aniadir el que se ponga, sacando de elements su valor que va en updated
     const newInput = { element: "", attribute: "", variants: [["", "Uniform", null]] };
     const updated = [...editingInputs, newInput];
     setEditingInputs(updated);
@@ -90,49 +95,21 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
     updateModel({ input_elements: updated, inputs: Math.max(1, (model.inputs ?? 1) - 1) });
   };
 
-  const handleInputChange = (index, field, value) => {
-    const updated = editingInputs.map((it, i) => (i === index ? { ...it, [field]: value } : it));
-    setEditingInputs(updated);
-    updateModel({ input_elements: updated });
-  };
+  const handleAddVariant = (output_index, attr_index) => {
+    const updated = editingOutputs.map((output) => ({...output}))
+    const updatedAttrs = updated[output_index].attrs.map((attr) => ({...attr}))
+    const updatedVariations = updatedAttrs[attr_index].values.map((variation) => ({...variation}))
+    updatedVariations = [...updatedVariations, {opt: '', prob: 0}]
 
-  const handleAddVariant = (index) => {
-    const updated = [...editingInputs];
-    updated[index] = {
-      ...updated[index],
-      variants: [...(updated[index].variants || []), ["", "Uniform", null]],
-    };
-    setEditingInputs(updated);
-    updateModel({ input_elements: updated });
-  };
-
-  const handleVariantChange = (inputIndex, variantIndex, field, value) => {
-    const updated = [...editingInputs];
-    const v = [...(updated[inputIndex].variants || [])];
-    let [val, dist, fixed] = v[variantIndex] ?? ["", "Uniform", null];
-
-    if (field === "value") val = value;
-    if (field === "distribution") {
-      dist = value;
-      if (value !== "Fixed") fixed = null;
-    }
-    if (field === "fixed") {
-      fixed = value === "" ? null : parseInt(value) || 0;
-    }
-
-    v[variantIndex] = [val, dist, fixed];
-    updated[inputIndex] = { ...updated[inputIndex], variants: v };
-
-    setEditingInputs(updated);
-    updateModel({ input_elements: updated });
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
   };
 
 
   const defaultFirstOutput = {
     element: "",
-    attribute: "",
+    attrs: [],
     requirements: editingInputs.map(() => 0),
-    variants: [["", "Uniform", null]],
   };
   const [editingOutputs, setEditingOutputs] = useState(
     (model.output_elements && model.output_elements.length > 0)
@@ -141,13 +118,25 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
   );
 
 
-
+  /*
   const handleAddOutput = () => {
     const newOutput = {
       element: "",
       attribute: "",
       requirements: editingInputs.map(() => 0),
       variants: [["", "Uniform", null]],
+    };
+    const updated = [...editingOutputs, newOutput];
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated, outputs: (model.outputs ?? 0) + 1 });
+  };
+  */
+
+  const handleAddOutput = () => {
+    const newOutput = {
+      element: "",
+      attrs: [],
+      requirements: editingInputs.map(() => 0),
     };
     const updated = [...editingOutputs, newOutput];
     setEditingOutputs(updated);
@@ -164,23 +153,103 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
     });
   };
 
-  const handleOutputChange = (index, field, value) => {
-    const updated = editingOutputs.map((it, i) =>
-      i === index ? { ...it, [field]: value } : it
-    );
+  const handleOutputChange = (output_idx, attr_index, type, value) => {
+    //const updated = editingOutputs.map((it, i) =>
+    //  i === output_idx ? { ...it, [field]: value } : it
+    //);
+
+    const updated = editingOutputs.map((editingOutput) => ({...editingOutput}))
+    const updatedAttrs = updated[output_idx].attrs.map((attr) => ({...attr}))
+    
+    if (type === 'bool' || type === 'number'){
+      updatedAttrs[attr_index].value = value
+    }
+    if (type === 'name'){
+      updatedAttrs[attr_index].name = value
+    }
+    updated[output_idx].attrs = updatedAttrs
+
     setEditingOutputs(updated);
     updateModel({ output_elements: updated });
   };
+
+  const handleVariationChange = (output_idx, attr_index, variation_index, value, type) => {
+    const updated = editingOutputs.map((editingOutput) => ({...editingOutput}))
+    const updatedAttrs = updated[output_idx].attrs.map((attr) => ({...attr}))
+    const updatedVariations = updatedAttrs[attr_index].value.map((variation) => ({...variation}))
+
+
+    if (type === 'opt'){
+      updatedVariations[variation_index].opt = value
+    }
+    if (type === 'prob'){
+      updatedVariations[variation_index].prob = value
+    }
+    
+    updatedAttrs[attr_index].value = updatedVariations
+    updated[output_idx].attrs = updatedAttrs
+
+    setEditingOutputs(updated);
+    updateModel({ output_elements: updated });
+  }
 
   const handleRequirementChange = (outputIndex, inputIndex, value) => {
     const updated = [...editingOutputs];
-    const reqs = [...updated[outputIndex].requirements];
+    const reqs = [...updated[outputIndex]?.requirements || []];
+
     reqs[inputIndex] = value;
     updated[outputIndex] = { ...updated[outputIndex], requirements: reqs };
+
     setEditingOutputs(updated);
     updateModel({ output_elements: updated });
   };
 
+  const handleTransformerChange = (outputIndex, value) => {
+    const newElem = elements.find(obj => obj.name === value)
+    //console.log('Elements: ', elements)
+    //console.log('NewElem: ', newElem)
+    const updated = editingOutputs.map((output) => ({...output}))
+
+    updated[outputIndex] = { ...updated[outputIndex], element: newElem.name, attrs: newElem.data.map((attr) => ({...attr})), requirements: editingInputs.map(() => 0)}
+    setEditingOutputs(updated)
+    updateModel({ output_elements: updated})
+  }
+
+  
+  const handleDistributionChange = (distIndex, field, value) => {
+    const updatedDistributions = [...model.alt_distributions]
+    let updatedDist = {}
+    if (field == 'attr'){
+      updatedDist = {...updatedDistributions[distIndex], [field]: value, type: getAltDist(updatedDistributions[distIndex].element, value).type}
+    } else {
+      updatedDist = {...updatedDistributions[distIndex], [field]: value}
+    }
+    
+    updatedDistributions[distIndex] = updatedDist
+
+    updateModel({ alt_distributions: updatedDistributions })
+  }
+
+  const getAltDist = (elem, attr) => {
+    
+    const element = elements.find((e) => e.name === elem)
+    const _attr = element.data.find((a) => a.name === attr)
+    return _attr
+  }
+
+  const getAltDistVariations = (elem, attr) => {
+    const element = elements.find((e) => e.name === elem)
+    const _attr = element.data.find((a) => a.name === attr)
+    return _attr.values
+  }
+
+  const handleAddDistribution = () => {
+    const updatedDistributions = [...model.alt_distributions, {element: '', attr: '', type: '', value: '', distribution: 'Uniform'}]
+    updateModel({ alt_distributions: updatedDistributions })
+
+  }
+
+  //console.log(model)
 
 
 
@@ -334,6 +403,145 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
           </>
       )}
 
+      <button onClick={handleAddDistribution}> Add Alt </button>
+      <hr/>
+      {model.alt_distributions.map((distribution, idx) => (
+        <div key={idx}>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <InputLabel> From </InputLabel>
+            <select onChange={(e) => handleDistributionChange(idx, 'element', e.target.value)} value={distribution.element}>
+              <option value=''> - Element - </option>
+              { model.input_elements?.map((elem, idx2) => (
+                <option key={idx2} value={elem.element}> {elem.element} </option>
+              ))}
+            </select>
+          </div>
+          
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            {distribution.element && (
+              <select onChange={(e) => handleDistributionChange(idx, 'attr', e.target.value)} value={distribution.attr}>
+              <option value='' > - Attr - </option>
+              { elements.find((elem) => elem.name === model.alt_distributions[idx].element)?.data.map((attr, idx3) => (
+                <option key={idx3} value={attr.name}> {attr.name} </option>
+              )) }
+            </select>
+            )}
+            {distribution.attr && getAltDist(model.alt_distributions[idx].element, model.alt_distributions[idx].attr).type === 'bool' &&(
+              
+              <select value={model.alt_distributions[idx].value || 'true'} onChange={(e) => handleDistributionChange(idx, 'value', e.target.value)}>
+                <option value='true'> True </option>
+                <option value='false'> False </option>
+              </select>
+              
+            )}
+
+            {distribution.attr && getAltDist(model.alt_distributions[idx].element, model.alt_distributions[idx].attr).type === 'text' &&(
+              
+              <select value={model.alt_distributions[idx].value} onChange={(e) => handleDistributionChange(idx, 'value', e.target.value)}>
+                <option value=''> - Val - </option>
+                { getAltDist(model.alt_distributions[idx].element, model.alt_distributions[idx].attr).value.map((variation, idx4) => (
+                  <option key={idx4} value={variation.option}> {variation.option} </option>
+                )) }
+              </select>
+              
+            )}
+
+            {distribution.attr && getAltDist(model.alt_distributions[idx].element, model.alt_distributions[idx].attr).type === 'number' &&(
+              
+              <>
+                <select value={model.alt_distributions[idx].condition || '='} onChange={(e) => handleDistributionChange(idx, 'condition', e.target.value)}>
+                  <option value='='> = </option>
+                  <option value='>'> {'>'} </option>
+                  <option value='<'> {'<'} </option>
+                </select>
+
+                <input type='number' value={model.alt_distributions[idx].value || 0} onChange={(e) => handleDistributionChange(idx, 'value', parseInt(e.target.value))}/>
+              </>
+              
+            )}
+          </div>
+          <InputLabel> Distribution </InputLabel>
+          <select value={model.alt_distributions[idx].distribution || 'Uniform'} onChange={(e) => handleDistributionChange(idx, "distribution", e.target.value)}>
+            <option value="Uniform">Uniform</option>
+            <option value="Exponential">Exponential</option>
+            <option value="Normal">Normal</option>
+            <option value="Fixed">Fixed</option>
+          </select>
+
+          {model.alt_distributions[idx].distribution == "Uniform" && (
+              <>
+                  <InputLabel>Parameter a</InputLabel>
+                  <input
+                  type="number"
+                  value={model.alt_distributions[idx].a ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "a", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+
+                  <InputLabel>Parameter b</InputLabel>
+                  <input
+                  type="number"
+                  value={model.alt_distributions[idx].b ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "b", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
+
+          {model.alt_distributions[idx].distribution == "Exponential" && (
+              <>
+                  <InputLabel>Parameter λ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.alt_distributions[idx].lambda ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
+
+          {model.alt_distributions[idx].distribution == "Normal" && (
+              <>
+                  <InputLabel>Parameter μ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.alt_distributions[idx].mu ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+
+                  <InputLabel>Parameter σ</InputLabel>
+                  <input
+                  type="number"
+                  value={model.alt_distributions[idx].sigma ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
+
+          {model.alt_distributions[idx].distribution == "Fixed" && (
+              <>
+                  <InputLabel>Time</InputLabel>
+                  <input
+                  type="number"
+                  min="0"
+                  value={model.alt_distributions[idx].fixed_time ?? ""}
+                  onChange={(e) =>
+                      handleDistributionChange(idx, "fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  }
+                  />
+              </>
+          )}
+          <hr/>
+        </div>
+      ))}
+
       {/* === Dynamic Inputs Section === */}
       <h4>Input Elements</h4>
       <div style={{ marginBottom: 8 }}>
@@ -341,63 +549,14 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
       </div>
 
       {editingInputs.map((input, i) => (
+        <>
         <div key={i} style={{ margin: "1rem 0", padding: "0.5rem", border: "1px solid #ccc" }}>
-          <InputLabel>Element</InputLabel>
-          <input
-            type="text"
-            value={input.element}
-            onChange={(e) => handleInputChange(i, "element", e.target.value)}
-          />
-
-          <InputLabel>Attribute</InputLabel>
-          <input
-            type="text"
-            value={input.attribute}
-            onChange={(e) => handleInputChange(i, "attribute", e.target.value)}
-          />
-
-          <InputLabel>Variants</InputLabel>
-          {input.variants?.map((variant, j) => (
-            <div key={j} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem", alignItems: "center" }}>
-              <input
-                type="text"
-                placeholder="Value"
-                value={variant[0]}
-                onChange={(e) => handleVariantChange(i, j, "value", e.target.value)}
-              />
-              <select
-                value={variant[1]}
-                onChange={(e) => handleVariantChange(i, j, "distribution", e.target.value)}
-              >
-                <option value="Uniform">Uniform</option>
-                <option value="Normal">Normal</option>
-                <option value="Exponential">Exponential</option>
-                <option value="Fixed">Fixed</option>
-              </select>
-
-              {variant[1] === "Fixed" && (
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Fixed time"
-                  value={variant[2] ?? ""}
-                  onChange={(e) => handleVariantChange(i, j, "fixed", e.target.value)}
-                />
-              )}
-            </div>
-          ))}
-
-          <div style={{ marginTop: 6 }}>
-            <Button onClick={() => handleAddVariant(i)}>+ Add Variant</Button>
-
-            {/* Show Remove button only when there's more than one element */}
-            {editingInputs.length > 1 && (
-              <Button style={{ marginLeft: 12, color: "red" }} onClick={() => handleRemoveInput(i)}>
-                Remove Input
-              </Button>
-            )}
-          </div>
+          <p>Input {i+1}: {input.element}</p>
         </div>
+        <div style={{ marginBottom: 8 }}>
+          <Button onClick={() => handleRemoveInput(i)}>- Remove Input Element</Button>
+        </div>
+        </>
       ))}
 
       {/* Output section */}
@@ -406,47 +565,75 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
       <div style={{ marginBottom: 8 }}>
         <Button onClick={handleAddOutput}>+ Add Output Element</Button>
       </div>
-
-      {editingOutputs.map((output, i) => (
-        <div
-          key={i}
-          style={{ margin: "1rem 0", padding: "0.5rem", border: "1px solid #ccc" }}
-        >
-          <InputLabel>Output Element</InputLabel>
-          <input
-            type="text"
-            value={output.element}
-            onChange={(e) => handleOutputChange(i, "element", e.target.value)}
-          />
-
-          <InputLabel>Attribute</InputLabel>
-          <input
-            type="text"
-            value={output.attribute}
-            onChange={(e) => handleOutputChange(i, "attribute", e.target.value)}
-          />
-
-          <InputLabel>Variant</InputLabel>
-          {/* Always one single variant */}
-          <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem", alignItems: "center" }}>
-            <input
-              type="text"
-              placeholder="Value"
-              value={output.variants?.[0]?.[0] ?? ""}
-              onChange={(e) =>
-                handleOutputChange(i, "variants", [[e.target.value, output.variants?.[0]?.[1] || "Uniform", output.variants?.[0]?.[2] || null]])
-              }
-            />
+      
+        <>
+        <hr/>
+        {editingOutputs.map((output, index1) => (
+          <>
+          <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+            <p> {model.variant === 'Transformer' ? 'Transforming' : 'Consumer Output'} </p>
+            <select value={editingOutputs[index1].element} onChange={(e) => handleTransformerChange(index1, e.target.value)}>
+              <option value=''> - Select Input - </option>
+              { model.variant === 'Transformer' ? (
+                editingInputs.map((e, index2) => (
+                  <option key={index2} value={e.element}> {e.element} </option>
+                ))
+              ) : (
+                elements.map((e, index2) => (
+                  <option key={index2} value={e.name}> {e.name} </option>
+                ))
+              )}
+            </select>
           </div>
 
-          {editingOutputs.length > 1 && (
-            <Button
-              style={{ marginTop: 6, color: "red" }}
-              onClick={() => handleRemoveOutput(i)}
-            >
-              Remove Output
-            </Button>
-          )}
+          {output.attrs.map((attr, idx) => {
+            if (attr.type == 'bool') {
+              return (
+                <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+                  <p> {attr.name} </p>
+                  <select
+                    value={editingOutputs[index1].attrs[idx].value}
+                    onChange={(e) => handleOutputChange(index1, idx, 'bool', e.target.value === 'true')}
+                  >
+                    <option value={true}> True </option>
+                    <option value={false}> False </option>
+                  </select>
+                </div>
+              )
+            }
+
+            if (attr.type == 'number') {
+              return (
+                <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+                  <p> {attr.name} </p>
+                  <input
+                    type='number'
+                    value={editingOutputs[index1].attrs[idx].value}
+                    onChange={(e) => handleOutputChange(index1, idx, 'number', parseFloat(e.target.value))}
+                  />
+                </div>
+              )
+            }
+
+            if (attr.type == 'text') {
+              return (
+                <>
+                <p> {attr.name} </p>
+                {attr.value.map((variation, idx2) => (
+                  <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+                    <p> {variation.option} </p>
+                    <input
+                      type='number'
+                      step="0.01"
+                      value={editingOutputs[index1].attrs[idx].value[idx2].prob}
+                      onChange={(e) => handleVariationChange(index1, idx, idx2, parseFloat(e.target.value), 'prob')}
+                    />
+                  </div>
+                ))}
+                </>
+              )
+            }
+          })}
 
           <InputLabel>Requirements</InputLabel>
           {editingInputs.map((inp, j) => (
@@ -457,14 +644,26 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes }) 
                 min="0"
                 value={output.requirements[j] ?? 0}
                 onChange={(e) =>
-                  handleRequirementChange(i, j, parseInt(e.target.value) || 0)
+                  handleRequirementChange(index1, j, parseInt(e.target.value) || 0)
                 }
               />
             </div>
-          ))}
-        </div>
-      ))}
+            ))}
 
+            {editingOutputs.length > 1 && (
+              <Button
+                style={{ marginTop: 6, color: "red" }}
+                onClick={() => handleRemoveOutput(index1)}
+              >
+                Remove Output
+              </Button>
+            )}
+
+            <hr/>
+          </>
+        ))}
+      </>
+      
       {/* === Sensors === */}
       <InputLabel>Sensors</InputLabel>
       <select value={sensorSelection} onChange={(e) => setSensorSelection(e.target.value)}>

@@ -30,7 +30,7 @@ function renderNodeForm(model, setModels, setNodes, elements) {
     case "Queue": return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Selector": return <SelectorForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Transporter": return <TransporterForm model={model} setModels={setModels} setNodes={setNodes} />;
-    case "ConsumerTransformer": return <ConsumerTransformerForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "ConsumerTransformer": return <ConsumerTransformerForm model={model} setModels={setModels} setNodes={setNodes} elements={elements}/>;
     case "Output": return <OutputForm model={model} setModels={setModels} setNodes={setNodes} />;
     default: return null;
   }
@@ -241,17 +241,13 @@ export default function FlowEditor( {user} ) {
 
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
-
-  console.log(simConfig)
-
-
+  
   const handleStartSimulation = () => {
     console.log("Simulation started");
     
     const sendSim = async () => {
       try {
         checkConditions(nodes, edges, setNodes, setEdges)
-        console.log(edges)
         await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
