@@ -78,6 +78,7 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
         const incomingEdges = edges.filter((e) => e.target === n.id);
 
         // Case 1: Node is a normal component (Queue, Selector, Transporter, Output)
+        
         if (["Queue", "Selector", "Transporter", "Output"].includes(n.type)) {
           if (incomingEdges.length === 0) return n;
 
@@ -91,13 +92,15 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
               const sourceNode = prevNodes.find((node) => node.id === e.source);
               if (!sourceNode) return;
 
-              let sourceElement = sourceNode.data.element_type;
+              let sourceElement = sourceNode.data.element;
               if (sourceNode.type === "Consumer/Transformer") {
                 const handleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
                 sourceElement = sourceNode.data.output_elements?.[handleIndex]?.element;
               }
 
               const targetElement = newData.element;
+
+              console.log(`target ele ${targetElement}, source ele ${sourceElement}`)
 
               if (targetElement && sourceElement && targetElement !== sourceElement && incomingEdges.length !== 1) {
                 console.warn(
@@ -113,6 +116,7 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
                 newData.element_type = sourceElement;
                 newData.error = null;
               }
+              console.log("in else")
             });
           } else {
             // All sources are normal nodes
@@ -170,7 +174,7 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
             let expectedElement = newData.input_elements?.[handleIndex]?.element;
 
             // Determine the element from the source node
-            let sourceElement = sourceNode.data.element_type;
+            let sourceElement = sourceNode.data.element;
             if (sourceNode.type === "Consumer/Transformer") {
               const sourceHandleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
               sourceElement = sourceNode.data.output_elements?.[sourceHandleIndex]?.element;
@@ -194,6 +198,7 @@ function checkConditions(nodes, edges, setNodes, setEdges) {
               newData.error = null;
             }
           });
+
 
           return { ...n, data: newData };
         }
