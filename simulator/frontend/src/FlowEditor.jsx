@@ -251,6 +251,7 @@ export default function FlowEditor( {user} ) {
     const sendSim = async () => {
       try {
         checkConditions(nodes, edges, setNodes, setEdges)
+        console.log(edges)
         await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },

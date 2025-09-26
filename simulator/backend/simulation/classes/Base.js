@@ -1,0 +1,15 @@
+class Base{
+    constructor(model, sim) {
+        this.id = model.id;
+        this.type = model.type;
+        this.sim = sim;
+        this.a = model.a;
+        this.b = model.b;
+        this.sigma = model.sigma;
+        this.mu = model.mu;
+        this.lambda = model.lambda;
+        this.fixed_time = model.fixed_time;
+    }
+}
+
+module.exports = Base;

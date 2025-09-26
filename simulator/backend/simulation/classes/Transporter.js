@@ -1,0 +1,123 @@
+const Base = require('./Base')
+
+class Transporter extends Base{
+    constructor(model, sim){
+        super(model, sim);
+
+        this.mode = model.mode;
+        this.distribution = model.distribution;
+        this.continuous_max_time = model.continuous_max_time; // Should be named min time, but it's stuck that way for now
+        this.mobile_max_capacity = model.mobile_max_capacity;
+        this.mobile_max_time = model.mobile_max_time;
+
+        this.source_components = [];
+        this.target_components = [];
+        this.sim.elem_outputs_counter[this.id] = 0;
+
+        this.busy = false
+    }
+
+    // Demand element from source component
+    // Could change it so that it kicks of a schedule like the generator, check every 5 secs and if there's any components transport them
+    demand(){
+        if (this.busy) return
+        this.mode === 'Mobile' ? this.mobile() : this.continuous()
+
+    }
+
+    mobile(){
+        let elems = Array.from({length: this.mobile_max_capacity}).map((_, idx) => this.source_components[0].provide())
+
+        elems = elems.filter((elem) => elem != null);
+        if (!elems.length) {
+            console.log(`At time ${this.sim.time} - Transporter ${this.id} doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
+            return
+        }
+
+        console.log(`At time ${this.sim.time} - Transporter ${this.id} begins transporting ${elems.length} elements`)
+        //this.busy = true;
+
+        let transport_time;
+        switch(this.distribution){
+            case 'Uniform':
+                transport_time = this.a + (this.b - this.a) * Math.random();
+                break;
+            case 'Exponential':
+                transport_time = -Math.log(Math.random()) / this.lambda;
+                break;
+            case 'Normal':
+                transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                break;
+            case 'Fixed':
+                transport_time = this.fixed_time;
+                break;
+        }
+
+        const t_1 = Number(this.sim.time) + Number(transport_time) // Time for elements to arrive at target
+        const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
+
+        const action_1 = () => {
+            this.target_components[0].receive(elems)
+        }
+        const action_2 = () => {
+            //this.busy = false;
+            this.demand();
+        }
+
+        this.sim.schedule({time: t_1, action: action_1, element: elems, component: this.type, component_id: this.id})
+        this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
+
+        this.sim.elem_outputs_counter[this.id] += elems.length
+    }
+
+    continuous(){
+        const elem = this.source_components[0].provide();
+
+        // I guess when a queue is empty it just returns null
+        if (elem == null) {
+            console.log(`At time ${this.sim.time} - Continuous Transporter ${this.id} waiting for elements`)
+            this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
+            return
+        }
+
+        console.log(`At time ${this.sim.time} - Transporter ${this.id} begins transporting element ${elem.name}`)
+        //this.busy = true;
+
+        let transport_time;
+        switch(this.distribution){
+            case 'Uniform':
+                transport_time = this.a + (this.b - this.a) * Math.random();
+                break;
+            case 'Exponential':
+                transport_time = -Math.log(Math.random()) / this.lambda;
+                break;
+            case 'Normal':
+                transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                break;
+            case 'Fixed':
+                transport_time = this.fixed_time;
+                break;
+        }
+
+        const t_1 = Number(this.sim.time) + Number(transport_time) // Time for element to arrive at target
+        const t_2 = Number(this.sim.time) + this.continuous_max_time // Time for next element to run down the line
+
+        const action_1 = () => {
+            this.target_components[0].receive(elem)
+        }
+        const action_2 = () => {
+            //this.busy = false;
+            this.demand();
+        }
+
+        this.sim.schedule({time: t_1, action: action_1, element: elem, component: this.type, component_id: this.id})
+        this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
+
+        this.sim.elem_outputs_counter[this.id] += 1
+    }
+
+    //provide(){}
+}
+
+module.exports = Transporter;
