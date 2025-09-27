@@ -21,7 +21,12 @@ function autoLayoutNodes(nodes, edges) {
   dagreGraph.setGraph({ rankdir: "LR" }); // LR = left to right layout
 
   nodes.forEach((node) => {
-    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+    if (node.type==="Consumer/Transformer"){
+      dagreGraph.setNode(node.id, { width: 400, height: nodeHeight });
+    }
+    else{
+      dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+    }
   });
 
   edges.forEach((edge) => {

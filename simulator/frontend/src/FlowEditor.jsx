@@ -24,10 +24,10 @@ import CloseIcon from "@mui/icons-material/Close";
 
 
 
-function renderNodeForm(model, setModels, setNodes, elements) {
+function renderNodeForm(model, setModels, setNodes, nodes, elements) {
   switch (model.type) {
     case "Generator": return <GeneratorForm model={model} setModels={setModels} setNodes={setNodes} elements={elements} />;
-    case "Queue": return <QueueForm model={model} setModels={setModels} setNodes={setNodes} />;
+    case "Queue": return <QueueForm model={model} setModels={setModels} setNodes={setNodes} nodes={nodes} elements={elements} />;
     case "Selector": return <SelectorForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "Transporter": return <TransporterForm model={model} setModels={setModels} setNodes={setNodes} />;
     case "ConsumerTransformer": return <ConsumerTransformerForm model={model} setModels={setModels} setNodes={setNodes} elements={elements}/>;
@@ -369,7 +369,9 @@ export default function FlowEditor( {user} ) {
           setSimConfig(config.simConfig || {});
         }
         try{
-          setNodeCount(2+(config.nodes.length))
+          const keys = Object.keys(config.models);
+          const lastKey = keys[keys.length - 1];
+          setNodeCount(2+parseInt(config.models[lastKey].id.replace("n","")))
         }
         catch{
           setNodeCount(2)
@@ -382,7 +384,7 @@ export default function FlowEditor( {user} ) {
   }, [processId]);
 
   const selectedForm = selectedNodeId && models[selectedNodeId]
-    ? renderNodeForm(models[selectedNodeId], setModels, setNodes, elements)
+    ? renderNodeForm(models[selectedNodeId], setModels, setNodes, nodes, elements)
     : null;
 
   const selectedNodeSensors = models[selectedNodeId]

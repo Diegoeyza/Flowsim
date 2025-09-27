@@ -15,7 +15,6 @@ function PriorityOrder({ model, handleChange }) {
     for (let i=0; i<model.inputs; i++ ){
       model.priority_order+=(1+i)
     }
-    console.log(model.priority_order)
     setOrder(Array.from({ length: model.inputs }, (_, i) => i + 1));
   }, [model.inputs]);
 

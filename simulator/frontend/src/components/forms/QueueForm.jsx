@@ -1,14 +1,98 @@
-import { InputLabel, Button } from "@mui/material";
-import { useState } from "react";
+import { InputLabel, Button, TextField } from "@mui/material";
+import { useState, useEffect } from "react";
 import * as sf from "../models/sensorsFailsMap";
+import Autocomplete from "@mui/material/Autocomplete";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
-export default function QueueForm({ model, setModels, setNodes }) {
+
+function PriorityOrder({ model, handleChange, options }) {
+  const [order, setOrder] = useState(
+    ((model.priority && model.priority.length > 0 && model.priority.includes(options[0])) ? model.priority : options)
+  );
+
+
+  // Keep local state in sync ONLY if model.priority changes externally
+  useEffect(() => {
+    if (model.priority?.length > 0 && model.priority.includes(options[0])) {
+      setOrder(model.priority);
+    } else {
+      setOrder(options);
+    }
+  }, [model.priority, options]);
+
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+    const newOrder = Array.from(order);
+    const [moved] = newOrder.splice(result.source.index, 1);
+    newOrder.splice(result.destination.index, 0, moved);
+    setOrder(newOrder);
+    handleChange("priority", [...newOrder].reverse()); // persist to parent
+  };
+
+  return (
+    <div>
+      <InputLabel>Priority Order</InputLabel>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="priorityOrder">
+          {(provided) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              style={{
+                background: "#2c2c2c",
+                padding: "10px",
+                borderRadius: "8px",
+                width: "200px"
+              }}
+            >
+              {order.map((opt, index) => (
+                <Draggable key={opt} draggableId={String(opt)} index={index}>
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      {...provided.dragHandleProps}
+                      style={{
+                        userSelect: "none",
+                        padding: "8px",
+                        marginBottom: "6px",
+                        borderRadius: "6px",
+                        background: "#444",
+                        color: "white",
+                        textAlign: "center",
+                        ...provided.draggableProps.style
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
+    </div>
+  );
+}
+
+
+export default function QueueForm({ model, setModels, setNodes, nodes, elements }) {
 
   const priority = model.priority || [];
 
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   
   const [sensorSelection, setSensorSelection] = useState("Counter");
+    const n = nodes?.find(n => n.id === model.id) ?? null;
+    const elementName = n?.data?.element ?? null;
+    useEffect(()=>{
+      const e = elementName ? elements.find(el => el.name === elementName) : null;
+    }, [elementName])
+    const e = n ? elements.find(el => el.name === n.data.element) : null; 
+    console.log(model)
+    console.log(elements)
 
   const handleChange = (field, value) => {
     // Create updated model
@@ -37,22 +121,11 @@ export default function QueueForm({ model, setModels, setNodes }) {
             sensors: updatedModel.sensors, 
             fails: updatedModel.fails,     
           },
-          // force React Flow to detect a change
-          // by providing a new object reference
         };
       })
     );
   };
 
-  const handlePriorityChange = (idx, value) => {
-    const newPriority = [...priority];
-    newPriority[idx] = value;
-    handleChange("priority", newPriority);
-  };
-
-  const addPriorityField = () => {
-    handleChange("priority", [...priority, ""]);
-  };
 
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
@@ -78,35 +151,78 @@ export default function QueueForm({ model, setModels, setNodes }) {
 
       {model.strategy === "Priority" && (
         <>
-          <InputLabel>Priority for</InputLabel>
-          <input
-           type="text"
-           value={model.priority_field} 
-           onChange={(e) => handleChange("priority_field", e.target.value)}
-           placeholder={"Attribute"}
-          />
-          {priority.map((p, idx) => (
-            <div key={idx} style={{ marginBottom: 4 }}>
-              <input
-                type="text"
-                value={p}
-                onChange={(e) => handlePriorityChange(idx, e.target.value)}
-                placeholder={`Priority ${idx + 1}`}
-              />
+          {!e ? (
+            <div style={{ color: "orange", marginBottom: 8 }}>
+              Please connect this component to an element.
             </div>
-          ))}
-          <Button onClick={addPriorityField} variant="outlined" size="small">
-            Add field
-          </Button>
-          
-          <InputLabel>Ordered by</InputLabel>
-          <select
-            value={model.order}
-            onChange={(e) => handleChange("order", e.target.value)}
-          >
-            <option value="Ascending">Ascending</option>
-            <option value="Descending">Descending</option>
-          </select>
+          ) : (
+            <>
+              <InputLabel>Priority for</InputLabel>
+              <Autocomplete
+                options={e.data.map((el) => el.name)}
+                value={model.priority_field || ""}
+                onChange={(event, newValue) => handleChange("priority_field", newValue)}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Attribute" variant="outlined" />
+                )}
+              />
+
+              {/* Conditional rendering depending on type */}
+              {(() => {
+                const field = e.data.find(el => el.name === model.priority_field);
+                if (!field) return null;
+
+                if (field.type === "text") {
+                  return (
+                    <PriorityOrder
+                      model={{
+                        ...model,
+                        inputs: field.value.length,
+                      }}
+                      handleChange={handleChange}
+                      options={field.value.map(v => v.option)}
+                    />
+                  );
+                }
+
+                if (field.type === "bool") {
+                  return (
+                    <>
+                      <InputLabel>Priority (True or False)</InputLabel>
+                      <select
+                        value={model.priority_boolean || "true"}
+                        onChange={(e) =>
+                          handleChange("priority", [e.target.value])
+                        }
+                      >
+                        <option value={"true"}>True has higher priority</option>
+                        <option value={"false"}>False has higher priority</option>
+                      </select>
+                    </>
+                  );
+                }
+
+                if (field.type === "number") {
+                  return (
+                    <>
+                      <InputLabel>Priority (Number)</InputLabel>
+                      <select
+                        value={model.priority_number_order || "desc"}
+                        onChange={(e) =>
+                          handleChange("priority", [e.target.value])
+                        }
+                      >
+                        <option value="desc">Higher number higher priority</option>
+                        <option value="asc">Lower number higher priority</option>
+                      </select>
+                    </>
+                  );
+                }
+
+                return null;
+              })()}
+            </>
+          )}
         </>
       )}
       
