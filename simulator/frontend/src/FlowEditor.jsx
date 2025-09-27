@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import FlowCanvas from "./components/flow/FlowCanvas";
 import ComponentDrawer from "./components/drawer/ComponentDrawer";
@@ -21,6 +21,8 @@ import "./CSSstyles/FlowEditor.css";
 import { API_URL } from "./config";
 import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import checkConditions from "./components/flow/checkConditions";
 
 
 
@@ -47,172 +49,6 @@ function renderSensorForm(sensor, model, setModels, setNodes, key) {
   }
 }
 
-function checkConditions(nodes, edges, setNodes, setEdges) {
-  if (edges.length === 0) return;
-  let hasDuplicate = false;
-  nodes.forEach((n) => {
-    if (n.type === "Consumer/Transformer") {
-      const expectedElements =
-        n.data.input_elements?.map((input) => input?.element).filter(Boolean) || [];
-
-      const seen = new Set();
-      for (const el of expectedElements) {
-        if (seen.has(el)) {
-          hasDuplicate = true;
-          break;
-        }
-        seen.add(el);
-      }
-    }
-  });
-
-  for (let i = 0; i < edges.length; i++) {
-
-    const newestEdge = edges[edges.length - 1];
-
-    setNodes((prevNodes) =>
-      prevNodes.map((n) => {
-        let newData = { ...n.data };
-
-        // Find all incoming edges for this node
-        const incomingEdges = edges.filter((e) => e.target === n.id);
-
-        // Case 1: Node is a normal component (Queue, Selector, Transporter, Output)
-        
-        if (["Queue", "Selector", "Transporter", "Output"].includes(n.type)) {
-          if (incomingEdges.length === 0) return n;
-
-          const nodeTypes = incomingEdges.map(
-            (e) => prevNodes.find((node) => node.id === e.source)?.type
-          );
-
-          // Special handling if any source is a Consumer/Transformer
-          if (nodeTypes.includes("Consumer/Transformer")) {
-            incomingEdges.forEach((e) => {
-              const sourceNode = prevNodes.find((node) => node.id === e.source);
-              if (!sourceNode) return;
-
-              let sourceElement = sourceNode.data.element;
-              if (sourceNode.type === "Consumer/Transformer") {
-                const handleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
-                sourceElement = sourceNode.data.output_elements?.[handleIndex]?.element;
-              }
-
-              const targetElement = newData.element;
-
-
-              if (targetElement && sourceElement && targetElement !== sourceElement && incomingEdges.length !== 1) {
-                console.warn(
-                  `Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`
-                );
-                setEdges((eds) =>
-                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
-                );
-                newData.element = null;
-                newData.error = "Mismatched element from Consumer/Transformer";
-              } else if ((!targetElement && sourceElement) || (incomingEdges.length === 1 && sourceElement)) {
-                newData.element = sourceElement;
-                newData.element_type = sourceElement;
-                newData.error = null;
-              }
-            });
-          } else {
-            // All sources are normal nodes
-            const elements = incomingEdges
-              .map((e) => prevNodes.find((node) => node.id === e.source)?.data?.element)
-              .filter(Boolean);
-
-            const allSame = elements.every((el) => el === elements[0]);
-
-            if (allSame && elements.length > 0) {
-              newData.element = elements[0];
-              newData.element_type = elements[0];
-              newData.error = null;
-            } else if (!allSame && elements.length > 0) {
-              console.warn(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
-              setEdges((eds) =>
-                eds.filter((e) => !(e.source === newestEdge.source && e.target === newestEdge.target))
-              );
-              newData.element = null;
-              newData.error = "Mismatched elements";
-            }
-          }
-
-          return { ...n, data: newData };
-        }
-
-        // Case 2: target Node is a Consumer/Transformer
-        else if (n.type === "Consumer/Transformer") {
-          incomingEdges.forEach((e) => {
-            const sourceNode = prevNodes.find((node) => node.id === e.source);
-            if (!sourceNode) return;
-
-            const handleIndex = parseInt(e.targetHandle.split("-").pop(), 10);
-            const expectedElements = newData.input_elements
-              ?.map((input) => input?.element)
-              .filter(Boolean) || [];
-
-            // Check for duplicates just once
-            const seen = new Set();
-
-            for (const el of expectedElements) {
-              if (seen.has(el)) {
-                hasDuplicate = true;
-                setEdges((eds) =>
-                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
-                );
-                break;
-              }
-              seen.add(el);
-            }
-
-
-
-            // Get expected input element for this CT input
-            let expectedElement = newData.input_elements?.[handleIndex]?.element;
-
-            // Determine the element from the source node
-            let sourceElement = sourceNode.data.element;
-            if (sourceNode.type === "Consumer/Transformer") {
-              const sourceHandleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
-              sourceElement = sourceNode.data.output_elements?.[sourceHandleIndex]?.element;
-            }
-
-            // Conflict: both exist and mismatch
-            if (expectedElement && sourceElement && expectedElement !== sourceElement) {
-              console.warn(
-                `Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`
-              );
-              setEdges((eds) =>
-                eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
-              );
-              if (!newData.error) newData.error = "Mismatched element for input";
-            }
-
-            // Assign source element if input is empty
-            else if (!expectedElement && sourceElement) {
-              if (!newData.input_elements) newData.input_elements = [];
-              newData.input_elements[handleIndex] = { element: sourceElement };
-              newData.error = null;
-            }
-          });
-
-
-          return { ...n, data: newData };
-        }
-
-        // Other nodes: just return
-        return n;
-      })
-    );
-  }
-  if (hasDuplicate) {
-    alert("⚠️ Warning: This Consumer/Transformer has duplicate input elements!");
-  }
-}
-
-
-
 
 function renderFailForm(fail, model, setModels, setNodes, key) {
   return <div key={key}><FailForm fail={fail} model={model} setModels={setModels} setNodes={setNodes}/></div>;
@@ -226,11 +62,11 @@ export default function FlowEditor( {user} ) {
   const { projectId, processId } = useParams();
   const location = useLocation();
   const projectName = location.state?.name || "Untitled Project";
+  const navigate=useNavigate()
 
   const [processName, setprocessName] = useState("Untiteled Process");
   const [simDrawerOpen, setSimDrawerOpen] = useState(false);
   const [simFormOpen, setSimFormOpen] = useState(false);
-  const [msg, setMsg] = useState("");
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [simConfig, setSimConfig] = useState({});
@@ -397,12 +233,25 @@ export default function FlowEditor( {user} ) {
   
   
 
-  return (
-    <div className="editor-container">
-      {/* Left side: Canvas */}
+return (
+  <div className="editor-container">
+    {/* Header Bar */}
+    <div className="editor-header">
+      <IconButton
+        onClick={() => navigate(`/processes/${projectId}`)}
+        className="back-button"
+      >
+        <ArrowBackIosNewIcon fontSize="small" />
+      </IconButton>
+
+      <div className="header-info">
+        <h2 className="process-name">Process: {processName}</h2>
+      </div>
+    </div>
+
+    {/* Main Layout */}
+    <div className="editor-main">
       <div className="canvas-container">
-        <h1>{processName}</h1>
-        {/* <button onClick={handleSaveProcess}>Save Process</button> */}
         <FlowCanvas
           nodes={nodes}
           setNodes={setNodes}
@@ -436,7 +285,7 @@ export default function FlowEditor( {user} ) {
         />
       </div>
 
-      {/* Right side: Collapsible menu */}
+      {/* Right side menu */}
       <div className={`menu-container ${menuOpen ? "open" : "closed"}`}>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? "Collapse »»" : "«"}
@@ -447,56 +296,76 @@ export default function FlowEditor( {user} ) {
               {selectedForm || <p>Select a node to edit its properties</p>}
               {selectedNodeSensors &&
                 selectedNodeSensors.sensors.map(sensor =>
-                  renderSensorForm(sensor, selectedNodeSensors.model, setModels, setNodes, sensor.id)
+                  renderSensorForm(
+                    sensor,
+                    selectedNodeSensors.model,
+                    setModels,
+                    setNodes,
+                    sensor.id
+                  )
                 )}
               {selectedNodeFails &&
                 selectedNodeFails.fails.map(fail =>
-                  renderFailForm(fail, selectedNodeFails.model, setModels, setNodes, fail.id)
+                  renderFailForm(
+                    fail,
+                    selectedNodeFails.model,
+                    setModels,
+                    setNodes,
+                    fail.id
+                  )
                 )}
             </>
           )}
         </div>
       </div>
-      <Dialog
-        open={simFormOpen}
-        onClose={handleCloseSimForm}
-        maxWidth={false} 
-        fullWidth
-        slotProps={{
-          paper: {
-            sx: {
-              width: "60%",       
-              maxWidth: "700px",
-              minWidth: "400px",
-              backgroundColor: "#2c2c2c",
-              color: "#f5f5f5",
-              borderRadius: "16px",
-              padding: "1.5rem",
-            },
-          },
-        }}
-      >
-        <DialogTitle sx={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff",}}>
-          Configure Simulation
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseSimForm}
-            sx={{
-              position: "absolute",
-              right: 8,
-              top: 8,
-              color: (theme) => theme.palette.grey[500],
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent dividers>
-          <SimulationForm elements={elements} simConfig={simConfig} setSimConfig={setSimConfig} />
-        </DialogContent>
-      </Dialog>
-
     </div>
-  );
+
+    {/* Simulation Config Dialog */}
+    <Dialog
+      open={simFormOpen}
+      onClose={handleCloseSimForm}
+      maxWidth={false}
+      fullWidth
+      slotProps={{
+        paper: {
+          sx: {
+            width: "60%",
+            maxWidth: "700px",
+            minWidth: "400px",
+            backgroundColor: "#2c2c2c",
+            color: "#f5f5f5",
+            borderRadius: "16px",
+            padding: "1.5rem",
+          },
+        },
+      }}
+    >
+      <DialogTitle
+        sx={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff" }}
+      >
+        Configure Simulation
+        <IconButton
+          aria-label="close"
+          onClick={handleCloseSimForm}
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: (theme) => theme.palette.grey[500],
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
+
+      <DialogContent dividers>
+        <SimulationForm
+          elements={elements}
+          simConfig={simConfig}
+          setSimConfig={setSimConfig}
+        />
+      </DialogContent>
+    </Dialog>
+  </div>
+);
 }

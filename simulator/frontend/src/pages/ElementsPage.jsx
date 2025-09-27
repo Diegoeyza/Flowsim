@@ -2,6 +2,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import "../CSSstyles/ElementsPage.css";
 import { useState, useEffect } from "react";
 import { API_URL } from "../config";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconButton } from "@mui/material";
 
 export default function Elements({ user }) {
   const { projectId } = useParams();
@@ -81,7 +83,7 @@ export default function Elements({ user }) {
   const resetForm = () => {
     setElementName("");
     setAttributes(initialAttributes);
-    setSelectedElement(null); // optional: deselect any element being edited
+    setSelectedElement(null);
   };
 
   // === Attribute helpers ===
@@ -138,7 +140,18 @@ export default function Elements({ user }) {
 
   return (
     <div className="process-container">
-      <div className="process-card">
+      <div className="process-card" style={{ position: "relative" }}>
+        <IconButton
+          onClick={() => navigate(`/processes/${projectId}`)}
+          style={{
+            position: "absolute",
+            top: "1rem",
+            left: "1rem",
+            color: "white",
+          }}
+        >
+          <ArrowBackIcon />
+        </IconButton>
         <h1 className="home-title">Project Elements</h1>
 
         {/* Elements list */}

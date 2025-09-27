@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../CSSstyles/ProcessesPage.css";
 import { API_URL } from "../config";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconButton } from "@mui/material";
 
 export default function Processes({ user }) {
   const navigate = useNavigate();
@@ -10,6 +12,8 @@ export default function Processes({ user }) {
   const [processes, setProcesses] = useState([]);
   const [showInput, setShowInput] = useState(false);
   const [newProcessName, setNewProcessName] = useState("");
+  const [editingProcessId, setEditingProcessId] = useState(null);
+  const [editedName, setEditedName] = useState("");
 
   // Fetch project info
   useEffect(() => {
@@ -65,7 +69,19 @@ export default function Processes({ user }) {
 
   return (
     <div className="process-container">
-      <div className="process-card">
+      <div className="process-card" style={{ position: "relative" }}>
+        <IconButton
+          onClick={() => navigate("/home")}
+          style={{
+            position: "absolute",
+            top: "1rem",
+            left: "1rem",
+            color: "white",
+          }}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+
         <div>
           <h1 className="home-title">
             {project ? `Project ${project.name}` : "Project"}
@@ -89,74 +105,163 @@ export default function Processes({ user }) {
         >
           {processes.length ? (
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {processes.length ? (
-                processes.map((proc) => (
-                <li
-                    key={proc.id}
-                    style={{
-                    padding: "0.5rem 1rem",
-                    marginBottom: "0.5rem",
-                    borderRadius: "10px",
-                    backgroundColor: "#3a3a3a",
-                    cursor: "pointer",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    transition: "all 0.2s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#505050";
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    }}
-                    onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "#3a3a3a";
-                    e.currentTarget.style.transform = "translateY(0)";
-                    }}
-                >
-                    <span
-                    onClick={() =>
-                        navigate(`/editor/${projectId}/${proc.id}?process_id=${proc.id}`)
-                    }
-                    style={{ flexGrow: 1 }}
-                    >
-                    {proc.name}
-                    </span>
-                        <button
-                        onClick={async (e) => {
-                            e.stopPropagation(); 
-                            const confirmDelete = window.confirm(
-                            `Are you sure you want to delete the process "${proc.name}"?`
-                            );
-                            if (!confirmDelete) return;
+              {processes.map((proc) => (
+  <li
+    key={proc.id}
+    style={{
+      padding: "0.5rem 1rem",
+      marginBottom: "0.5rem",
+      borderRadius: "10px",
+      backgroundColor: "#3a3a3a",
+      cursor: "pointer",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      transition: "all 0.2s ease",
+    }}
+    onMouseEnter={(e) => {
+      e.currentTarget.style.backgroundColor = "#505050";
+      e.currentTarget.style.transform = "translateY(-2px)";
+    }}
+    onMouseLeave={(e) => {
+      e.currentTarget.style.backgroundColor = "#3a3a3a";
+      e.currentTarget.style.transform = "translateY(0)";
+    }}
+  >
+    {editingProcessId === proc.id ? (
+      <input
+        value={editedName}
+        onChange={(e) => setEditedName(e.target.value)}
+        onClick={(e) => e.stopPropagation()} // prevent navigation
+        onKeyDown={async (e) => {
+          if (e.key === "Enter") {
+            try {
+              const res = await fetch(`${API_URL}/api/processes/${proc.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: editedName }),
+              });
+              if (!res.ok) throw new Error("Failed to update process");
+              const updated = await res.json();
+              setProcesses((prev) =>
+                prev.map((p) => (p.id === proc.id ? updated : p))
+              );
+              setEditingProcessId(null);
+            } catch (err) {
+              console.error("Error updating process:", err);
+              alert("Failed to update process name");
+            }
+          } else if (e.key === "Escape") {
+            setEditingProcessId(null);
+          }
+        }}
+        style={{ flexGrow: 1, marginRight: "0.5rem" }}
+      />
+    ) : (
+      <span
+        onClick={() =>
+          navigate(`/editor/${projectId}/${proc.id}?process_id=${proc.id}`)
+        }
+        style={{ flexGrow: 1 }}
+      >
+        {proc.name}
+      </span>
+    )}
 
-                            try {
-                            const res = await fetch(
-                                `${API_URL}/api/processes/${proc.id}`,
-                                { method: "DELETE" }
-                            );
-                            if (!res.ok) throw new Error("Failed to delete process");
-                            setProcesses((prev) => prev.filter((p) => p.id !== proc.id));
-                            } catch (err) {
-                            console.error("Error deleting process:", err);
-                            }
-                        }}
-                        style={{
-                            marginLeft: "1rem",
-                            backgroundColor: "#a00",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "6px",
-                            padding: "0.25rem 0.5rem",
-                            cursor: "pointer",
-                        }}
-                        >
-                        X
-                        </button>
-                </li>
-                ))
-            ) : (
-                <p style={{ color: "#aaa" }}>No processes found</p>
-            )}
+    {/* Edit button */}
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        setEditingProcessId(proc.id);
+        setEditedName(proc.name);
+      }}
+      style={{
+        marginLeft: "0.5rem",
+        backgroundColor: "rgba(203, 187, 47, 1)",
+        color: "white",
+        border: "none",
+        borderRadius: "6px",
+        padding: "0.25rem 0.5rem",
+        cursor: "pointer",
+      }}
+    >
+      Edit
+    </button>
+
+    {/* Clone button */}
+    <button
+      onClick={async (e) => {
+        e.stopPropagation();
+        try {
+          const res = await fetch(`${API_URL}/api/processes/${proc.id}`);
+          if (!res.ok) throw new Error("Failed to fetch process");
+          const original = await res.json();
+
+          const cloneRes = await fetch(`${API_URL}/api/processes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              project_id: projectId,
+              name: `${original.name} (Copy)`,
+              config: original.config,
+            }),
+          });
+          if (!cloneRes.ok) throw new Error("Failed to clone process");
+          const newProcess = await cloneRes.json();
+
+          setProcesses((prev) => [...prev, newProcess]);
+        } catch (err) {
+          console.error("Error cloning process:", err);
+          alert("Failed to clone process");
+        }
+      }}
+      style={{
+        marginLeft: "0.5rem",
+        backgroundColor: "#0a5",
+        color: "white",
+        border: "none",
+        borderRadius: "6px",
+        padding: "0.25rem 0.5rem",
+        cursor: "pointer",
+      }}
+    >
+      Clone
+    </button>
+
+    {/* Delete button */}
+    <button
+      onClick={async (e) => {
+        e.stopPropagation();
+        const confirmDelete = window.confirm(
+          `Are you sure you want to delete the process "${proc.name}"?`
+        );
+        if (!confirmDelete) return;
+
+        try {
+          const res = await fetch(`${API_URL}/api/processes/${proc.id}`, {
+            method: "DELETE",
+          });
+          if (!res.ok) throw new Error("Failed to delete process");
+          setProcesses((prev) => prev.filter((p) => p.id !== proc.id));
+        } catch (err) {
+          console.error("Error deleting process:", err);
+        }
+      }}
+      style={{
+        marginLeft: "0.5rem",
+        backgroundColor: "rgba(210, 43, 43, 1)",
+        color: "white",
+        border: "none",
+        borderRadius: "6px",
+        padding: "0.25rem 0.5rem",
+        cursor: "pointer",
+      }}
+    >
+      X
+    </button>
+  </li>
+))}
+
             </ul>
           ) : (
             <p style={{ color: "#aaa" }}>No processes found</p>
