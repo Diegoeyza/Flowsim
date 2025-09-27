@@ -23,6 +23,7 @@ class Generator extends Base{
         this.element = model.element;
 
         this.target_components = [];
+        this.inner_element_counter = 1; //To assign ids
     
         this.sim.elem_outputs_counter[this.id] = 0;
     }
@@ -36,7 +37,6 @@ class Generator extends Base{
   generate(){
     if (this.limited && this.ammount < 1) return;
     
-    //If generator isn't on demand 
     let generation_time
     switch(this.distribution){
         case 'Uniform':
@@ -61,16 +61,57 @@ class Generator extends Base{
             return [attr.name, weightedChoice(attr.value)]
         }
     })
-    elemVal = {...Object.fromEntries(elemVal), name: this.element}
+
+    // elemVal.info.n4 -> Time when elem arrives at component n4
+    elemVal = {
+        ...Object.fromEntries(elemVal),
+        name: this.element,
+        id: `${this.element} ${this.inner_element_counter}`,
+        info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
+    }
+
+    this.inner_element_counter += 1;
+
+    elemVal.info[this.id] = this.sim.time;
     
     const action = () => {
         this.generate()
         this.target_components[0].receive(elemVal)
+        this.sim.elem_outputs_counter[this.id] += 1
     }
 
     this.sim.schedule({time: t, action: action, element: elemVal, component: this.type, component_id: this.id})
+    //this.sim.elem_outputs_counter[this.id] += 1
+    if (this.limited) this.ammount -= 1;
+  }
+
+  // When On demand
+  provide(){
+    if (this.limited && this.ammount < 1) return null;
+
+    let elemVal = this.attrs.map((attr) => {
+        if (attr.type != 'text'){
+            return [attr.name, attr.value]
+        } else {
+            return [attr.name, weightedChoice(attr.value)]
+        }
+    })
+
+    elemVal = {
+        ...Object.fromEntries(elemVal),
+        name: this.element,
+        id: `${this.element} ${this.inner_element_counter}`,
+        info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
+    }
+
+    this.inner_element_counter += 1;
+
+    elemVal.info[this.id] = this.sim.time;
+    
     this.sim.elem_outputs_counter[this.id] += 1
     if (this.limited) this.ammount -= 1;
+
+    return elemVal;
   }
 }
 

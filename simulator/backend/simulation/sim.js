@@ -2,10 +2,11 @@ const Simulation = require('./classes/Simulation')
 const Generator = require('./classes/Generator')
 const Queue = require('./classes/Queue')
 const Transporter = require('./classes/Transporter')
+const Output = require('./classes/Output')
 
 function simulation(config){
     const { nodes, edges, models, simConfig} = config
-    console.log(models)
+    //console.log(nodes)
 
     const sim = new Simulation(simConfig);
 
@@ -22,29 +23,38 @@ function simulation(config){
             case 'ConsumerTransformer':
                 return ''
             case 'Output':
-                return ''
+                return new Output(model, sim);
         }
     })
-
-    sim.instances = instances;
 
     // Make every component know their source and targets
     for (const edge of edges){
         const source = instances.find((inst) => inst.id == edge.source)
         const target = instances.find((inst) => inst.id == edge.target)
-        //console.log(source.type)
-        //console.log(target.type)
-        source.target_components.push(target)
-        target.source_components.push(source)
-        //console.log(source.target_components)
-        //console.log(target.source_components)
+
+        if (target === 'ConsumerTransformer'){
+            target.source_components = { ...target.source_components, [edge.targetHandle.split('-').pop()]: source}
+        } else {
+            target.source_components.push(source)
+        }
+
+        if (source === 'ConsumerTransformer'){
+            source.target_components = { ...source.target_components, [edge.sourceHandle.split('-').pop()]: target}
+        } else {
+            source.target_components.push(target)
+        }
     }
 
-    const gen = instances.find((gen) => gen.type === 'Generator')
-    const generators = instances.filter((gen) => gen.type === 'Generator')
-    //console.log(instances.find((inst) => inst.type === 'Transporter'))
-    
-    gen.start()
+    const component_ids = nodes.map((node) => node.id);
+
+    sim.instances = instances.filter((instance) => component_ids.includes(instance.id));
+
+    const generators = instances.filter((gen) => gen.type === 'Generator');
+
+    for (const generator of generators){
+        generator.start()
+    }
+
     sim.run()
 }
 

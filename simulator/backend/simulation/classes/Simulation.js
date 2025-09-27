@@ -40,9 +40,9 @@ class Simulation{
             while (this.eventQueue.length > 0 && this.condition_amount > 0) {
                 let event = this.eventQueue.shift();
                 //console.log(event)
-                if (event.component == 'Generator' && event.element.name == this.condition_element) {
-                    this.condition_amount -= 1
-                }
+                //if (event.component == 'Generator' && event.element.name == this.condition_element) {
+                //    this.condition_amount -= 1
+                //}
                 if (this.condition_amount < 0) break;
 
                 this.time = event.time;
@@ -50,11 +50,14 @@ class Simulation{
                 //console.log(`At time: ${this.time} - ${event.component}`)
                 //if (event.element) console.log(`Element: ${event.element}`)
                 
-                event.action()
+                if (event.action) event.action()
                 
                 //this.componentsDemand()
             }
             console.log(this.elem_outputs_counter)
+        }
+        for (const output of this.instances.filter((instance) => instance.type == 'Output')){
+            console.log(output.stats)
         }
     }
 

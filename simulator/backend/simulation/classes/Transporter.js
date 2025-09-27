@@ -18,11 +18,9 @@ class Transporter extends Base{
     }
 
     // Demand element from source component
-    // Could change it so that it kicks of a schedule like the generator, check every 5 secs and if there's any components transport them
     demand(){
         if (this.busy) return
         this.mode === 'Mobile' ? this.mobile() : this.continuous()
-
     }
 
     mobile(){
@@ -30,13 +28,15 @@ class Transporter extends Base{
 
         elems = elems.filter((elem) => elem != null);
         if (!elems.length) {
-            console.log(`At time ${this.sim.time} - Transporter ${this.id} doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
             this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
+        for (const elem of elems) {
+            elem.info[this.id] = this.sim.time;
+        }
 
-        console.log(`At time ${this.sim.time} - Transporter ${this.id} begins transporting ${elems.length} elements`)
-        //this.busy = true;
+        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
 
         let transport_time;
         switch(this.distribution){
@@ -57,15 +57,16 @@ class Transporter extends Base{
         const t_1 = Number(this.sim.time) + Number(transport_time) // Time for elements to arrive at target
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
-        const action_1 = () => {
-            this.target_components[0].receive(elems)
+        const action_1 = (elem) => {
+            this.target_components[0].receive(elem)
         }
         const action_2 = () => {
-            //this.busy = false;
             this.demand();
         }
 
-        this.sim.schedule({time: t_1, action: action_1, element: elems, component: this.type, component_id: this.id})
+        for (const elem of elems){
+            this.sim.schedule({time: t_1, action: () => action_1(elem), element: elems, component: this.type, component_id: this.id})
+        }
         this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
 
         this.sim.elem_outputs_counter[this.id] += elems.length
@@ -76,13 +77,14 @@ class Transporter extends Base{
 
         // I guess when a queue is empty it just returns null
         if (elem == null) {
-            console.log(`At time ${this.sim.time} - Continuous Transporter ${this.id} waiting for elements`)
+            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
             this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
 
-        console.log(`At time ${this.sim.time} - Transporter ${this.id} begins transporting element ${elem.name}`)
-        //this.busy = true;
+        elem.info[this.id] = this.sim.time;
+
+        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.name}`)
 
         let transport_time;
         switch(this.distribution){
@@ -107,7 +109,6 @@ class Transporter extends Base{
             this.target_components[0].receive(elem)
         }
         const action_2 = () => {
-            //this.busy = false;
             this.demand();
         }
 
