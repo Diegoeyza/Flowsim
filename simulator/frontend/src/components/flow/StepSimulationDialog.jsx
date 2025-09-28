@@ -181,17 +181,26 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
             </IconButton>
             <TextField
               size="small"
-              type="number"
+              type="text"
               value={steps}
               onChange={(e) => {
                 const val = e.target.value;
+
                 if (val === "") {
-                  setSteps(""); // temporarily allow empty string
-                } else {
-                  setSteps(Number(val));
+                  setSteps("");
+                  return;
+                }
+
+                const intVal = parseInt(val, 10);
+                if (!isNaN(intVal) && intVal.toString() === val) {
+                  setSteps(intVal);
                 }
               }}
-              slotProps={{ min: 1 }}
+              slotProps={{
+                inputMode: "numeric",
+                pattern: "[0-9]*",
+                min: 1,
+              }}
               sx={{
                 width: "80px",
                 input: { color: "white", textAlign: "center" },

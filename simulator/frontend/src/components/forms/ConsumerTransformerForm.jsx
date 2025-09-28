@@ -347,73 +347,116 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes, el
 
       {model.distribution == "Uniform" && (
           <>
-              <InputLabel>Parameter a</InputLabel>
-              <input
-              type="number"
-              value={model.a ?? ""}
-              onChange={(e) =>
-                  handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+  <InputLabel>Parameter a</InputLabel>
+  <input
+    type="text" 
+    value={model.a ?? ""}
+    onChange={(e) => handleChange("a", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.a);
+      if (isNaN(floatVal) || (floatVal===model.b && floatVal==0)) {
+        handleChange("a", 1); 
+      } else {
+        handleChange("a", floatVal); 
+      }
+    }}
+  />
 
-              <InputLabel>Parameter b</InputLabel>
-              <input
-              type="number"
-              value={model.b ?? ""}
-              onChange={(e) =>
-                  handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
+  <InputLabel>Parameter b</InputLabel>
+  <input
+    type="text"
+    value={model.b ?? ""}
+    onChange={(e) => handleChange("b", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.b);
+      if (isNaN(floatVal) || (floatVal===model.a && floatVal==0)) {
+        handleChange("b", 1);
+      } else {
+        handleChange("b", floatVal);
+      }
+    }}
+  />
+</>
       )}
 
       {model.distribution == "Exponential" && (
-          <>
-              <InputLabel>Parameter λ</InputLabel>
-              <input
-              type="number"
-              value={model.lambda ?? ""}
-              onChange={(e) =>
-                  handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
+      <>
+        <InputLabel>Parameter λ</InputLabel>
+        <input
+          type="text"
+          value={model.lambda ?? 1}
+          onChange={(e) => handleChange("lambda", e.target.value)}
+          onBlur={() => {
+            const rawVal = model.lambda;
+            const floatVal = parseFloat(rawVal);
+
+            if (isNaN(floatVal) || floatVal <= 0) {
+              handleChange("lambda", 1); 
+            } else {
+              handleChange("lambda", floatVal);
+            }
+          }}
+        />
+      </>
       )}
 
       {model.distribution == "Normal" && (
-          <>
-              <InputLabel>Parameter μ</InputLabel>
-              <input
-              type="number"
-              value={model.mu ?? ""}
-              onChange={(e) =>
-                  handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+<>
+  <InputLabel>Parameter μ</InputLabel>
+  <input
+    type="text"
+    value={model.mu ?? 1}
+    onChange={(e) => handleChange("mu", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.mu;
+      const floatVal = parseFloat(rawVal);
 
-              <InputLabel>Parameter σ</InputLabel>
-              <input
-              type="number"
-              value={model.sigma ?? ""}
-              onChange={(e) =>
-                  handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("mu", 1);
+      } else {
+        handleChange("mu", floatVal);
+      }
+    }}
+  />
+
+  <InputLabel>Parameter σ</InputLabel>
+  <input
+    type="text"
+    value={model.sigma ?? 1}
+    onChange={(e) => handleChange("sigma", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.sigma;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("sigma", 1); 
+      } else {
+        handleChange("sigma", floatVal);
+      }
+    }}
+  />
           </>
       )}
 
       {model.distribution == "Fixed" && (
-          <>
-              <InputLabel>Time</InputLabel>
-              <input
-              type="number"
-              min="0"
-              value={model.fixed_time ?? ""}
-              onChange={(e) =>
-                  handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
+<>
+  <InputLabel>Time</InputLabel>
+  <input
+    type="text"
+    value={model.fixed_time ?? 1}
+    onChange={(e) => handleChange("fixed_time", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.fixed_time;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0 ) {
+        handleChange("fixed_time", 1);
+      } else {
+        handleChange("fixed_time", floatVal);
+      }
+    }}
+  />
+</>
       )}
 
       <button onClick={handleAddDistribution}> Add Alt </button>
@@ -482,74 +525,128 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes, el
           </select>
 
           {model.alt_distributions[idx].distribution == "Uniform" && (
-              <>
-                  <InputLabel>Parameter a</InputLabel>
-                  <input
-                  type="number"
-                  value={model.alt_distributions[idx].a ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "a", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
+<>
+  <InputLabel>Parameter a</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].a ?? 1}
+    onChange={(e) => handleDistributionChange(idx, "a", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].a;
+      const floatVal = parseFloat(rawVal);
+      if (isNaN(floatVal) || floatVal===model.alt_distributions[idx].b && floatVal==0) {
+        handleDistributionChange(idx, "a", 1); 
+      } else {
+        handleDistributionChange(idx, "a", floatVal); 
+      }
+    }}
+  />
 
-                  <InputLabel>Parameter b</InputLabel>
-                  <input
-                  type="number"
-                  value={model.alt_distributions[idx].b ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "b", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+  <InputLabel>Parameter b</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].b ?? 1}
+    onChange={(e) => handleDistributionChange(idx, "b", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].b;
+      const floatVal = parseFloat(rawVal);
+      if (isNaN(floatVal) || floatVal===model.alt_distributions[idx].a && floatVal==0) {
+        handleDistributionChange(idx, "b", 1);
+      } else {
+        handleDistributionChange(idx, "b", floatVal);
+      }
+    }}
+  />
+</>
           )}
 
           {model.alt_distributions[idx].distribution == "Exponential" && (
-              <>
-                  <InputLabel>Parameter λ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.alt_distributions[idx].lambda ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+<>
+  <InputLabel>Parameter λ</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].lambda ?? 1}
+    onChange={(e) =>
+      handleDistributionChange(idx, "lambda", e.target.value)
+    }
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].lambda;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleDistributionChange(idx, "lambda", 1); 
+      } else {
+        handleDistributionChange(idx, "lambda", floatVal);
+      }
+    }}
+  />
+</>
           )}
 
           {model.alt_distributions[idx].distribution == "Normal" && (
-              <>
-                  <InputLabel>Parameter μ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.alt_distributions[idx].mu ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "mu", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
+<>
+  <InputLabel>Parameter μ</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].mu ?? 1}
+    onChange={(e) =>
+      handleDistributionChange(idx, "mu", e.target.value)
+    }
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].mu;
+      const floatVal = parseFloat(rawVal);
 
-                  <InputLabel>Parameter σ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.alt_distributions[idx].sigma ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleDistributionChange(idx, "mu", 1);
+      } else {
+        handleDistributionChange(idx, "mu", floatVal);
+      }
+    }}
+  />
+
+  <InputLabel>Parameter σ</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].sigma ?? 1}
+    onChange={(e) =>
+      handleDistributionChange(idx, "sigma", e.target.value)
+    }
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].sigma;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleDistributionChange(idx, "sigma", 1);
+      } else {
+        handleDistributionChange(idx, "sigma", floatVal);
+      }
+    }}
+  />
+</>
+
+
           )}
 
           {model.alt_distributions[idx].distribution == "Fixed" && (
-              <>
-                  <InputLabel>Time</InputLabel>
-                  <input
-                  type="number"
-                  min="0"
-                  value={model.alt_distributions[idx].fixed_time ?? ""}
-                  onChange={(e) =>
-                      handleDistributionChange(idx, "fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+<>
+  <InputLabel>Time</InputLabel>
+  <input
+    type="text"
+    value={model.alt_distributions[idx].fixed_time ?? 1}
+    onChange={(e) => handleDistributionChange(idx, "fixed_time", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.alt_distributions[idx].fixed_time;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleDistributionChange(idx, "fixed_time", 1);
+      } else {
+        handleDistributionChange(idx, "fixed_time", floatVal);
+      }
+    }}
+  />
+</>
+
           )}
           <hr/>
         </div>

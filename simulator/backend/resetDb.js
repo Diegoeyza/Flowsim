@@ -59,4 +59,4 @@ async function resetDatabase() {
   }
 }
 
-resetDatabase();
+// resetDatabase();

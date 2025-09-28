@@ -162,74 +162,120 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
           </select>
 
           {model.distribution == "Uniform" && (
-              <>
-                  <InputLabel>Parameter a</InputLabel>
-                  <input
-                  type="number"
-                  value={model.a ?? ""}
-                  onChange={(e) =>
-                      handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
+<>
+  <InputLabel>Parameter a</InputLabel>
+  <input
+    type="text" 
+    value={model.a ?? ""}
+    onChange={(e) => handleChange("a", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.a);
+      if (isNaN(floatVal) || (floatVal===model.b && floatVal==0)) {
+        handleChange("a", 1); 
+      } else {
+        handleChange("a", floatVal); 
+      }
+    }}
+  />
 
-                  <InputLabel>Parameter b</InputLabel>
-                  <input
-                  type="number"
-                  value={model.b ?? ""}
-                  onChange={(e) =>
-                      handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+  <InputLabel>Parameter b</InputLabel>
+  <input
+    type="text"
+    value={model.b ?? ""}
+    onChange={(e) => handleChange("b", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.b);
+      if (isNaN(floatVal) || (floatVal===model.a && floatVal==0)) {
+        handleChange("b", 1);
+      } else {
+        handleChange("b", floatVal);
+      }
+    }}
+  />
+</>
+
           )}
 
           {model.distribution == "Exponential" && (
-              <>
-                  <InputLabel>Parameter λ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.lambda ?? ""}
-                  onChange={(e) =>
-                      handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+<>
+  <InputLabel>Parameter λ</InputLabel>
+  <input
+    type="text"
+    value={model.lambda ?? 1}
+    onChange={(e) => handleChange("lambda", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.lambda;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("lambda", 1); 
+      } else {
+        handleChange("lambda", floatVal);
+      }
+    }}
+  />
+</>
           )}
 
           {model.distribution == "Normal" && (
-              <>
-                  <InputLabel>Parameter μ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.mu ?? ""}
-                  onChange={(e) =>
-                      handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
+<>
+  <InputLabel>Parameter μ</InputLabel>
+  <input
+    type="text"
+    value={model.mu ?? 1}
+    onChange={(e) => handleChange("mu", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.mu;
+      const floatVal = parseFloat(rawVal);
 
-                  <InputLabel>Parameter σ</InputLabel>
-                  <input
-                  type="number"
-                  value={model.sigma ?? ""}
-                  onChange={(e) =>
-                      handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("mu", 0); // default fallback
+      } else {
+        handleChange("mu", floatVal);
+      }
+    }}
+  />
+
+  <InputLabel>Parameter σ</InputLabel>
+  <input
+    type="text"
+    value={model.sigma ?? 1}
+    onChange={(e) => handleChange("sigma", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.sigma;
+      const floatVal = parseFloat(rawVal);
+
+      // σ must be > 0
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("sigma", 1); 
+      } else {
+        handleChange("sigma", floatVal);
+      }
+    }}
+  />
+</>
+
           )}
 
           {model.distribution == "Fixed" && (
-              <>
-                  <InputLabel>Time</InputLabel>
-                  <input
-                  type="number"
-                  min="0"
-                  value={model.fixed_time ?? ""}
-                  onChange={(e) =>
-                      handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-                  }
-                  />
-              </>
+<>
+  <InputLabel>Time</InputLabel>
+  <input
+    type="text"
+    value={model.fixed_time ?? 1}
+    onChange={(e) => handleChange("fixed_time", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.fixed_time;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0 ) {
+        handleChange("fixed_time", 1);
+      } else {
+        handleChange("fixed_time", floatVal);
+      }
+    }}
+  />
+</>
           )}
         </>
       )}

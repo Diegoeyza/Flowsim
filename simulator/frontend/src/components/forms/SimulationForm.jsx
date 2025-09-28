@@ -4,7 +4,7 @@ import "./SimulationForm.css";
 export default function SimulationForm({ elements = [], simConfig, setSimConfig }) {
   const [timeStepUnit, setTimeStepUnit] = useState(simConfig.timeStepUnit || "seconds");
   const [periodType, setPeriodType] = useState(simConfig.periodType || "time");
-  const [simulationTime, setSimulationTime] = useState(simConfig.simulationTime || "");
+  const [simulationTime, setSimulationTime] = useState(simConfig.simulationTime || 1);
   const [condition, setCondition] = useState(simConfig.condition || { element: "", amount: "" });
 
   useEffect(() => {
@@ -44,16 +44,31 @@ export default function SimulationForm({ elements = [], simConfig, setSimConfig 
         </select>
 
         {periodType === "time" && (
-          <div className="sim-subsection">
-            <label className="sim-label">Simulation Time</label>
-            <input
-              type="number"
-              value={simulationTime}
-              onChange={(e) => setSimulationTime(e.target.value)}
-              className="sim-input"
-              placeholder="Enter duration"
-            />
-          </div>
+<div className="sim-subsection">
+  <label className="sim-label">Simulation Time</label>
+  <input
+    type="text" 
+    value={simulationTime}
+    onChange={(e) => {
+      const val = e.target.value;
+
+      if (val === "") {
+        setSimulationTime("");
+        return;
+      }
+
+      const intVal = parseInt(val, 10);
+      if (!isNaN(intVal) && intVal.toString() === val) {
+        setSimulationTime(intVal);
+      }
+    }}
+    onBlur={() => {
+      if (simulationTime === "") setSimulationTime(1);
+    }}
+    className="sim-input"
+    placeholder="Enter duration"
+  />
+</div>
         )}
 
         {periodType === "condition" && (

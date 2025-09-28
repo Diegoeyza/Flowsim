@@ -1,14 +1,20 @@
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
+const resetDatabase = require("./resetDb");
 const simulation = require('./simulation/sim');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/hello", (req, res) => {
-  res.json({ message: "Hello from backend!" });
+app.get("/api/reset-db-5555", async (req, res) => {
+  try {
+    await resetDatabase();
+    res.send("Database reset successfully!");
+  } catch (err) {
+    res.status(500).send(err.message);
+  }
 });
 
 
