@@ -13,8 +13,12 @@ class Output extends Base {
 
         for (const elem of elems){
             if (this.sim.condition_element && this.sim.condition_amount && elem.name == this.sim.condition_element) this.sim.condition_amount -= 1;
-            elem.info[this.id] = this.sim.time.toFixed(4);
+
+            elem.info[this.name] = this.sim.time.toFixed(4);
+            this.sim.info = {...this.sim.info, [elem.id]: elem.info};
+
             console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Receives: ${elem.id}`);
+            this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Receives: ${elem.id}`)
             this.stats = { ...this.stats, [elem.id]: elem.info}
 
             this.sim.elem_outputs_counter[this.id] += 1;

@@ -93,11 +93,19 @@ export default function FlowEditor( {user} ) {
     const sendSim = async () => {
       try {
         checkConditions(nodes, edges, setNodes, setEdges)
-        await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
+        const res = await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ config: { nodes, edges, models, simConfig } }),
         });
+
+        if (!res.ok) {
+          throw new Error(`Server error: ${res.status}`);
+        }
+
+        const result = await res.json();
+        console.log("Simulation result:", result.data.elem_info, result.data.logs);
+
       } catch (err) {
         console.error("Error:", err);
       }

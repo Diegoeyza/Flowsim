@@ -1,6 +1,8 @@
 class Base{
     constructor(model, sim) {
         this.id = model.id;
+        //this.name = `${model.type} ${model.id}`;
+        this.name = model.id;
         this.type = model.type;
         this.sim = sim;
         this.a = model.a;
