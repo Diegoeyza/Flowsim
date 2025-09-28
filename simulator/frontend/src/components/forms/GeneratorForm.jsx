@@ -21,7 +21,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
       ...m,
       [model.id]: updatedModel,
     }));
-    console.log(updatedModel)
+    //console.log(updatedModel)
   }
 
   const handleAttrChange = (idx, val) => {
@@ -245,7 +245,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
               <p> {attr.name} </p>
               <select
                 value={model.attrs[idx].value}
-                onChange={(e) => handleAttrChange(idx, e.target.value == true)}
+                onChange={(e) => handleAttrChange(idx, e.target.value == 'true')}
               >
                 <option value={true}> True </option>
                 <option value={false}> False </option>

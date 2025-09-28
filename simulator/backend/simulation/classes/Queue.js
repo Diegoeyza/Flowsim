@@ -20,24 +20,26 @@ class Queue extends Base {
     }
 
     // When source component sends element
-    receive(elem){
-        if (this.limited){
-            if (this.element_queue.length < this.capacity){
+    receive(elems){
+        elems.forEach((elem) => {
+            if (this.limited){
+                if (this.element_queue.length < this.capacity){
 
-                elem.info[this.id] = this.sim.time;
-                this.element_queue.push(elem);
-                
-                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`);
+                    elem.info[this.id] = this.sim.time.toFixed(4);
+                    this.element_queue.push(elem);
+                    
+                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`);
+                } else {
+                    // If queue is full, the element doesn't count as arrived
+                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
+                }
             } else {
-                // If queue is full, the element doesn't count as arrived
-                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
+                
+                elem.info[this.id] = this.sim.time.toFixed(4);
+                this.element_queue.push(elem);
+                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`);
             }
-        } else {
-            
-            elem.info[this.id] = this.sim.time;
-            this.element_queue.push(elem);
-            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`);
-        }
+        });
     }
 
     // When target component asks for element
@@ -61,6 +63,14 @@ class Queue extends Base {
                 
             case 'Priority':
         }
+    }
+    /*
+    check(num){
+        return this.element_queue.length >= num
+    }
+    */
+    check(){
+        return this.element_queue.length
     }
 }
 

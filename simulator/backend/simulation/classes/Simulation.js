@@ -19,7 +19,6 @@ class Simulation{
     run() {
         if (this.timeLimit){
             this.componentsDemand()
-            console.log('RUFUS')
             while (this.eventQueue.length > 0) {
                 let event = this.eventQueue.shift();
                 if (event.time > this.timeLimit) break;
@@ -30,8 +29,8 @@ class Simulation{
                 //if (event.element) console.log(`Element: ${event.element}`)
                 
                 event.action()
-                // Make all active components listen for elements in their sources, or maybe just consumer
-                //this.componentsDemand()
+                
+                this.consumerTransformerDemand()
             }
             console.log(this.elem_outputs_counter)
         }
@@ -39,20 +38,14 @@ class Simulation{
             this.componentsDemand()
             while (this.eventQueue.length > 0 && this.condition_amount > 0) {
                 let event = this.eventQueue.shift();
-                //console.log(event)
-                //if (event.component == 'Generator' && event.element.name == this.condition_element) {
-                //    this.condition_amount -= 1
-                //}
+                
                 if (this.condition_amount < 0) break;
 
                 this.time = event.time;
-
-                //console.log(`At time: ${this.time} - ${event.component}`)
-                //if (event.element) console.log(`Element: ${event.element}`)
                 
                 if (event.action) event.action()
                 
-                //this.componentsDemand()
+                this.consumerTransformerDemand()
             }
             console.log(this.elem_outputs_counter)
         }
@@ -68,6 +61,12 @@ class Simulation{
             }
         }
     }
+
+    consumerTransformerDemand(){
+        for(const instance of this.instances){
+            if (instance.type == 'ConsumerTransformer') instance.demand();
+        }
+    }    
 }
 
 module.exports = Simulation

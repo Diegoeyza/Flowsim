@@ -32,6 +32,7 @@ class Generator extends Base{
     if (!this.on_demand){
         this.generate();
     }
+    //console.log('Target components: ', this.target_components)
   }
 
   generate(){
@@ -72,11 +73,12 @@ class Generator extends Base{
 
     this.inner_element_counter += 1;
 
-    elemVal.info[this.id] = this.sim.time;
+    elemVal.info[this.id] = this.sim.time.toFixed(4);
     
     const action = () => {
         this.generate()
-        this.target_components[0].receive(elemVal)
+        console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
+        this.target_components[0].receive([elemVal])
         this.sim.elem_outputs_counter[this.id] += 1
     }
 
@@ -106,13 +108,23 @@ class Generator extends Base{
 
     this.inner_element_counter += 1;
 
-    elemVal.info[this.id] = this.sim.time;
+    elemVal.info[this.id] = this.sim.time.toFixed(4);
     
     this.sim.elem_outputs_counter[this.id] += 1
     if (this.limited) this.ammount -= 1;
-
+    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
     return elemVal;
   }
+  /*
+  check(num){
+    if (this.limited) return this.ammount >= num ? true : false;
+    return true
+  }
+  */
+    check(){
+        if (this.limited) return this.ammount;
+        return 1000
+    }
 }
 
 module.exports = Generator;

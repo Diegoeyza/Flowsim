@@ -91,8 +91,8 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
       const e = elementName ? elements.find(el => el.name === elementName) : null;
     }, [elementName])
     const e = n ? elements.find(el => el.name === n.data.element) : null; 
-    console.log(model)
-    console.log(elements)
+    //console.log(model)
+    //console.log(elements)
 
   const handleChange = (field, value) => {
     // Create updated model

@@ -219,8 +219,21 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes, el
   const handleDistributionChange = (distIndex, field, value) => {
     const updatedDistributions = [...model.alt_distributions]
     let updatedDist = {}
-    if (field == 'attr'){
-      updatedDist = {...updatedDistributions[distIndex], [field]: value, type: getAltDist(updatedDistributions[distIndex].element, value).type}
+
+    if (field == 'element' && value == '') {
+      console.log('cambia mierda')
+      updatedDist = {element: '', attr: '', type: '', value: '', distribution: 'Uniform'}
+
+    } else if (field == 'attr'){
+      
+      const type = getAltDist(updatedDistributions[distIndex].element, value).type
+      if (type == 'bool'){
+        updatedDist = {...updatedDistributions[distIndex], [field]: value, type: type, value: true}
+      } else if (type == 'number') {
+        updatedDist = {...updatedDistributions[distIndex], [field]: value, type: type, value: 0, condition: '='}
+      } else {
+        updatedDist = {...updatedDistributions[distIndex], [field]: value, type: type}
+      }
     } else {
       updatedDist = {...updatedDistributions[distIndex], [field]: value}
     }
@@ -428,7 +441,7 @@ export default function ConsumerTransformerForm({ model, setModels, setNodes, el
             )}
             {distribution.attr && getAltDist(model.alt_distributions[idx].element, model.alt_distributions[idx].attr).type === 'bool' &&(
               
-              <select value={model.alt_distributions[idx].value || 'true'} onChange={(e) => handleDistributionChange(idx, 'value', e.target.value)}>
+              <select value={String(model.alt_distributions[idx].value) || 'true'} onChange={(e) => handleDistributionChange(idx, 'value', e.target.value == 'true')}>
                 <option value='true'> True </option>
                 <option value='false'> False </option>
               </select>

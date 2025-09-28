@@ -13,7 +13,7 @@ function PriorityOrder({ model, handleChange }) {
   useEffect(() => {
     model.priority_order=[]
     for (let i=0; i<model.inputs; i++ ){
-      model.priority_order+=(1+i)
+      model.priority_order.push(1+i)
     }
     setOrder(Array.from({ length: model.inputs }, (_, i) => i + 1));
   }, [model.inputs]);
@@ -77,12 +77,18 @@ function PriorityOrder({ model, handleChange }) {
 
 export default function SelectorForm({model, setModels, setNodes }){
     const currentSensors = model.sensors.map((sensor) => sensor.type);
-
+    console.log(model)
     const [sensorSelection, setSensorSelection] = useState("Counter");
 
     const handleChange = (field, value) => {
         // Create updated model
-        const updatedModel = { ...model, [field]: value };
+    
+        let updatedModel;
+        if (field == 'inputs' && value == 1){
+          updatedModel = { ...model, [field]: value, priority_order: [1] };
+        } else {
+          updatedModel = { ...model, [field]: value };
+        }
 
         // Update internal model
         setModels((m) => ({

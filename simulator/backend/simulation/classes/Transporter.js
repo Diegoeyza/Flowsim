@@ -33,7 +33,7 @@ class Transporter extends Base{
             return
         }
         for (const elem of elems) {
-            elem.info[this.id] = this.sim.time;
+            elem.info[this.id] = this.sim.time.toFixed(4);
         }
 
         console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
@@ -57,16 +57,17 @@ class Transporter extends Base{
         const t_1 = Number(this.sim.time) + Number(transport_time) // Time for elements to arrive at target
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
-        const action_1 = (elem) => {
-            this.target_components[0].receive(elem)
+        const action_1 = () => {
+            this.target_components[0].receive(elems)
         }
         const action_2 = () => {
             this.demand();
         }
 
-        for (const elem of elems){
-            this.sim.schedule({time: t_1, action: () => action_1(elem), element: elems, component: this.type, component_id: this.id})
-        }
+        //for (const elem of elems){
+        //    this.sim.schedule({time: t_1, action: () => action_1(elem), element: elems, component: this.type, component_id: this.id})
+        //}
+        this.sim.schedule({time: t_1, action: action_1, element: elems, component: this.type, component_id: this.id})
         this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
 
         this.sim.elem_outputs_counter[this.id] += elems.length
@@ -82,7 +83,7 @@ class Transporter extends Base{
             return
         }
 
-        elem.info[this.id] = this.sim.time;
+        elem.info[this.id] = this.sim.time.toFixed(4);
 
         console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.name}`)
 
@@ -106,7 +107,7 @@ class Transporter extends Base{
         const t_2 = Number(this.sim.time) + this.continuous_max_time // Time for next element to run down the line
 
         const action_1 = () => {
-            this.target_components[0].receive(elem)
+            this.target_components[0].receive([elem])
         }
         const action_2 = () => {
             this.demand();
