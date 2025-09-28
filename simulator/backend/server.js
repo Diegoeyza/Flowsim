@@ -315,8 +315,8 @@ app.put("/api/processes/:processId/simulate", async (req, res) => {
   const { config } = req.body; // expects { nodes, edges, models }
 
   console.log('HELLO RUFUS')
-  simulation(config)
-  
+  const out = simulation(config)
+  res.json({ ok: true, data: out });
 });
 
 // Process sim step x1

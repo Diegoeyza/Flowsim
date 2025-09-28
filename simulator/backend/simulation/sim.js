@@ -55,16 +55,27 @@ function simulation(config){
     const component_ids = nodes.map((node) => node.id);
 
     sim.instances = instances.filter((instance) => component_ids.includes(instance.id));
+
     //console.log(sim.instances)
+
+    instances.forEach((component) => {
+        if (component.type == 'Generator'){
+            sim.element_count[component.element] = 0
+        } else if (component.type == 'ConsumerTransformer') {
+            component.output_elements.forEach((elem) => {
+                sim.element_count[elem] = 0
+            })
+        }
+    })
 
     const generators = instances.filter((gen) => gen.type === 'Generator');
 
     for (const generator of generators){
-        //console.log(generator)
         generator.start()
     }
 
-    sim.run()
+    const output = sim.run()
+    return output
 }
 
 module.exports = simulation;

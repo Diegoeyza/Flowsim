@@ -25,19 +25,24 @@ class Queue extends Base {
             if (this.limited){
                 if (this.element_queue.length < this.capacity){
 
-                    elem.info[this.id] = this.sim.time.toFixed(4);
+                    elem.info[this.name] = this.sim.time.toFixed(4);
+                    this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     this.element_queue.push(elem);
                     
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`);
+                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`)
                 } else {
                     // If queue is full, the element doesn't count as arrived
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
+                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
                 }
             } else {
                 
-                elem.info[this.id] = this.sim.time.toFixed(4);
+                elem.info[this.name] = this.sim.time.toFixed(4);
+                this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                 this.element_queue.push(elem);
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`);
+                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`)
             }
         });
     }

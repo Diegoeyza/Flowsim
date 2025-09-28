@@ -74,7 +74,9 @@ class ConsumerTransformer extends Base{
 
                 src_elements.forEach((elem) => {
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
-                    elem.info[this.id] = this.sim.time.toFixed(4);
+                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`)
+                    elem.info[this.name] = this.sim.time.toFixed(4);
+                    this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     
                     // Check if some trigger an alt distribution
                     this.check_alts(local_alt_distributions, elem)
@@ -93,13 +95,13 @@ class ConsumerTransformer extends Base{
             elemVal = {
                 ...Object.fromEntries(elemVal),
                 name: element.element,
-                id: `${element.element} ${this.inner_element_counter[element.element]}`,
+                id: `${element.element} ${this.sim.element_count[element.element]}`,
                 info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
             }
 
             this.inner_element_counter[element.element] += 1;
+            this.sim.element_count[element.element] += 1;
 
-            elemVal.info[this.id] = this.sim.time.toFixed(4);
             transformed_elements.push([elemVal, i]);
         }
 
@@ -128,6 +130,8 @@ class ConsumerTransformer extends Base{
 
         const action = (elements) => {
             elements.forEach((t_elem) => {
+                t_elem[0].info[this.name] = t.toFixed(4);
+                this.sim.info = {...this.sim.info, [t_elem[0].id]: elemVal.info}
                 this.target_components[t_elem[1]].receive([t_elem[0]])
             })
             this.busy = false

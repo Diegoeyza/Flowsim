@@ -67,17 +67,20 @@ class Generator extends Base{
     elemVal = {
         ...Object.fromEntries(elemVal),
         name: this.element,
-        id: `${this.element} ${this.inner_element_counter}`,
+        id: `${this.element} ${this.sim.element_count[this.element]}`,
         info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
     }
 
     this.inner_element_counter += 1;
+    this.sim.element_count[this.element] += 1;
 
-    elemVal.info[this.id] = this.sim.time.toFixed(4);
+    elemVal.info[this.name] = this.sim.time.toFixed(4);
+    this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
     
     const action = () => {
         this.generate()
         console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
+        this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
         this.target_components[0].receive([elemVal])
         this.sim.elem_outputs_counter[this.id] += 1
     }
@@ -88,39 +91,36 @@ class Generator extends Base{
   }
 
   // When On demand
-  provide(){
-    if (this.limited && this.ammount < 1) return null;
+    provide(){
+        if (this.limited && this.ammount < 1) return null;
 
-    let elemVal = this.attrs.map((attr) => {
-        if (attr.type != 'text'){
-            return [attr.name, attr.value]
-        } else {
-            return [attr.name, weightedChoice(attr.value)]
+        let elemVal = this.attrs.map((attr) => {
+            if (attr.type != 'text'){
+                return [attr.name, attr.value]
+            } else {
+                return [attr.name, weightedChoice(attr.value)]
+            }
+        })
+
+        elemVal = {
+            ...Object.fromEntries(elemVal),
+            name: this.element,
+            id: `${this.element} ${this.sim.element_count[this.element]}`,
+            info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
         }
-    })
 
-    elemVal = {
-        ...Object.fromEntries(elemVal),
-        name: this.element,
-        id: `${this.element} ${this.inner_element_counter}`,
-        info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
+        this.inner_element_counter += 1;
+        this.sim.element_count[this.element] += 1;
+
+        elemVal.info[this.name] = this.sim.time.toFixed(4);
+        this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
+        
+        this.sim.elem_outputs_counter[this.id] += 1
+        if (this.limited) this.ammount -= 1;
+        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
+        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
+        return elemVal;
     }
-
-    this.inner_element_counter += 1;
-
-    elemVal.info[this.id] = this.sim.time.toFixed(4);
-    
-    this.sim.elem_outputs_counter[this.id] += 1
-    if (this.limited) this.ammount -= 1;
-    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
-    return elemVal;
-  }
-  /*
-  check(num){
-    if (this.limited) return this.ammount >= num ? true : false;
-    return true
-  }
-  */
     check(){
         if (this.limited) return this.ammount;
         return 1000

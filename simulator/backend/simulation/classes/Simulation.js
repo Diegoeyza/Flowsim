@@ -7,8 +7,13 @@ class Simulation{
         }
         this.time = 0;
         this.eventQueue = [];
-        this.elem_outputs_counter = {};
+        this.elem_outputs_counter = {}; // How many elements exit a node
         this.instances;
+        this.info = {};
+        this.output = [];
+        this.output_logs = [];
+        this.logs = []
+        this.element_count = {}; // How many of a certain element produced in the whole sim
     }
 
     schedule(event) {
@@ -24,13 +29,16 @@ class Simulation{
                 if (event.time > this.timeLimit) break;
 
                 this.time = event.time;
+
+                this.logs = [...this.logs]
+                this.output_logs.push(this.logs)
                 
-                //console.log(`At time: ${this.time} - ${event.component}`)
-                //if (event.element) console.log(`Element: ${event.element}`)
-                
-                event.action()
-                
+                if (event.action) event.action()
+               
                 this.consumerTransformerDemand()
+
+                this.output.push(this.info)
+                
             }
             console.log(this.elem_outputs_counter)
         }
@@ -42,16 +50,21 @@ class Simulation{
                 if (this.condition_amount < 0) break;
 
                 this.time = event.time;
-                
+                //this.output.push(this.info)
                 if (event.action) event.action()
-                
+                //console.log(this.info)
                 this.consumerTransformerDemand()
+                this.output.push(this.info)
+                this.logs = [...this.logs]
+                this.output_logs.push(this.logs)
             }
             console.log(this.elem_outputs_counter)
         }
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }
+        console.log(this.output)
+        return {elem_info: this.output, logs: this.output_logs}
     }
 
     componentsDemand(){
