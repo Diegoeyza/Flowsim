@@ -77,6 +77,8 @@ export default function FlowEditor( {user} ) {
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [elements, setElements] = useState([]);
   const [menuOpen, setMenuOpen] = useState(true);
+  const [warnings, setWarnings] = useState([]);
+  const [openWarnings, setOpenWarnings] = useState(false);
 
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
@@ -118,7 +120,7 @@ export default function FlowEditor( {user} ) {
       //  save if something changed
       if (JSON.stringify(currentConfig) !== JSON.stringify(prevConfig)) {
         try {
-          checkConditions(nodes,edges, setNodes, setEdges)
+          checkConditions(nodes,edges, setNodes, setEdges, addWarning)
           await fetch(`${API_URL}/api/processes/${processId}/config`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -230,6 +232,31 @@ export default function FlowEditor( {user} ) {
   const selectedNodeFails = models[selectedNodeId]
     ? { model: models[selectedNodeId], fails: models[selectedNodeId].fails }
     : null;
+
+  //Create warnings (uniques)
+  const addWarning = (message) => {
+    setWarnings((prev) => {
+      if (prev.includes(message)) return prev; // no duplicates
+      return [...prev, message];
+    });
+  };
+
+  //Incompatibility warnings reset
+  useEffect(() => {
+    if (warnings.length > 0) {
+      const timer = setTimeout(() => {
+        setOpenWarnings(false);
+        setTimeout(() => {
+          setWarnings([]);
+        }, 500);
+      }, 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [warnings]);
+
+  useEffect(() => {
+    if (warnings.length > 0) setOpenWarnings(true);
+  }, [warnings]);
   
   
 
@@ -252,6 +279,48 @@ return (
     {/* Main Layout */}
     <div className="editor-main">
       <div className="canvas-container">
+
+      <div
+        style={{
+          overflow: "hidden",
+          maxHeight: openWarnings ? "500px" : "0px",
+          opacity: openWarnings ? 1 : 0,
+          transition: "max-height 0.5s ease, opacity 0.5s ease",
+          background: "#442222",
+          color: "orange",
+          padding: openWarnings ? "8px" : "0px 8px", 
+          borderRadius: "6px",
+          marginTop: "10px",
+          position: "relative"
+        }}
+      >
+        <strong>Warnings:</strong>
+        <ul style={{ margin: "4px 0", paddingLeft: "20px" }}>
+          {warnings.map((w, idx) => (
+            <li key={idx}>{w}</li>
+          ))}
+        </ul>
+
+        <button
+          onClick={() => {
+            setOpenWarnings(false);
+            setTimeout(() => setWarnings([]), 500);
+          }}
+          style={{
+            position: "absolute",
+            top: "6px",
+            right: "6px",
+            background: "transparent",
+            border: "none",
+            color: "orange",
+            fontSize: "14px",
+            cursor: "pointer"
+          }}
+        >
+          ✖
+        </button>
+      </div>
+
         <FlowCanvas
           nodes={nodes}
           setNodes={setNodes}
@@ -260,6 +329,7 @@ return (
           onToggleDrawer={() => setDrawerOpen(true)}
           setSimDrawerOpen={setSimDrawerOpen}
           setSelectedNodeId={setSelectedNodeId}
+          addWarning={addWarning}
         />
         <ComponentDrawer
           open={drawerOpen}

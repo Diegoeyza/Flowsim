@@ -1,4 +1,4 @@
-export default function checkConditions(nodes, edges, setNodes, setEdges) {
+export default function checkConditions(nodes, edges, setNodes, setEdges, addWarning) {
   if (edges.length === 0) return;
   let hasDuplicate = false;
   nodes.forEach((n) => {
@@ -17,91 +17,99 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
       }
     }
   });
+  const newestEdge = edges[edges.length - 1];
 
+
+    //Check node compatibility
+  setNodes((prevNodes) =>
+    prevNodes.map((n) => {
+      let newData = { ...n.data };
+
+      // Find all incoming edges for this node
+      const incomingEdges = edges.filter((e) => e.target === n.id);
+
+      // Check Node type compatibility, for first category (this are the target nodes, not the source)
+      if (["Queue", "Output"].includes(n.type)) {
+        if (incomingEdges.length === 0) return n;
+
+        const nodeTypes = incomingEdges.map(
+          (e) => prevNodes.find((node) => node.id === e.source)?.type
+        );
+
+
+        if (nodeTypes.some(type => ["Generator", "Queue", "Selector"].includes(type))) {
+          incomingEdges.forEach((e) => {
+            const sourceNode = prevNodes.find((node) => node.id === e.source);
+            if (!sourceNode) return;
+
+            if (sourceNode.type === "Generator") {
+              if (!sourceNode.data.on_demand) return;
+              addWarning(`Incompatible node connection: ${sourceNode.type} On Demand → ${n.type}`);
+
+              setEdges((eds) =>
+                eds.filter(
+                  (edge) =>
+                    !(edge.source === e.source && edge.target === e.target)
+                )
+              );
+            } else {
+              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+              setEdges((eds) =>
+                eds.filter(
+                  (edge) =>
+                    !(edge.source === e.source && edge.target === e.target)
+                )
+              );
+            }
+          });
+        }
+      }
+
+      // Check Node type compatibility, for second category (this are the target nodes, not the source)
+      if (["Consumer/Transformer", "Selector", "Transporter"].includes(n.type)) {
+        if (incomingEdges.length === 0) return n;
+
+        const nodeTypes = incomingEdges.map(
+          (e) => prevNodes.find((node) => node.id === e.source)?.type
+        );
+
+
+        if (nodeTypes.some(type => ["Generator", "Transporter", "Consumer/Transformer"].includes(type))) {
+          incomingEdges.forEach((e) => {
+            const sourceNode = prevNodes.find((node) => node.id === e.source);
+            if (!sourceNode) return;
+
+            if (sourceNode.type === "Generator") {
+              if (sourceNode.data.on_demand) return;
+              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+
+              setEdges((eds) =>
+                eds.filter(
+                  (edge) =>
+                    !(edge.source === e.source && edge.target === e.target)
+                )
+              );
+            } else {
+              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+              setEdges((eds) =>
+                eds.filter(
+                  (edge) =>
+                    !(edge.source === e.source && edge.target === e.target)
+                )
+              );
+            }
+          });
+        }
+      }
+
+      // Other nodes: just return
+      return n;
+    })
+  );
+
+
+  //Check element compatibility
   for (let i = 0; i < edges.length; i++) {
-    const newestEdge = edges[edges.length - 1];
-
-    setNodes((prevNodes) =>
-      prevNodes.map((n) => {
-        let newData = { ...n.data };
-
-        // Find all incoming edges for this node
-        const incomingEdges = edges.filter((e) => e.target === n.id);
-
-        // Check Node type compatibility, for first category (this are the target nodes, not the source)
-        if (["Queue", "Output"].includes(n.type)) {
-          if (incomingEdges.length === 0) return n;
-
-          const nodeTypes = incomingEdges.map(
-            (e) => prevNodes.find((node) => node.id === e.source)?.type
-          );
-
-
-          if (nodeTypes.some(type => ["Generator", "Queue", "Selector"].includes(type))) {
-            incomingEdges.forEach((e) => {
-              const sourceNode = prevNodes.find((node) => node.id === e.source);
-              if (!sourceNode) return;
-
-              if (sourceNode.type === "Generator") {
-                if (!sourceNode.data.on_demand) return;
-
-                setEdges((eds) =>
-                  eds.filter(
-                    (edge) =>
-                      !(edge.source === e.source && edge.target === e.target)
-                  )
-                );
-              } else {
-                setEdges((eds) =>
-                  eds.filter(
-                    (edge) =>
-                      !(edge.source === e.source && edge.target === e.target)
-                  )
-                );
-              }
-            });
-          }
-        }
-
-        // Check Node type compatibility, for second category (this are the target nodes, not the source)
-        if (["Consumer/Transformer", "Selector", "Transporter"].includes(n.type)) {
-          if (incomingEdges.length === 0) return n;
-
-          const nodeTypes = incomingEdges.map(
-            (e) => prevNodes.find((node) => node.id === e.source)?.type
-          );
-
-
-          if (nodeTypes.some(type => ["Generator", "Transporter", "Consumer/Transformer"].includes(type))) {
-            incomingEdges.forEach((e) => {
-              const sourceNode = prevNodes.find((node) => node.id === e.source);
-              if (!sourceNode) return;
-
-              if (sourceNode.type === "Generator") {
-                if (sourceNode.data.on_demand) return;
-
-                setEdges((eds) =>
-                  eds.filter(
-                    (edge) =>
-                      !(edge.source === e.source && edge.target === e.target)
-                  )
-                );
-              } else {
-                setEdges((eds) =>
-                  eds.filter(
-                    (edge) =>
-                      !(edge.source === e.source && edge.target === e.target)
-                  )
-                );
-              }
-            });
-          }
-        }
-
-        // Other nodes: just return
-        return n;
-      })
-    );
 
     setNodes((prevNodes) =>
       prevNodes.map((n) => {
@@ -143,9 +151,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
                 targetElement !== sourceElement &&
                 incomingEdges.length !== 1
               ) {
-                console.warn(
-                  `Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`
-                );
+                addWarning(`Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`);
                 setEdges((eds) =>
                   eds.filter(
                     (edge) =>
@@ -183,6 +189,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
                 `${n.type} ${n.id} has inconsistent incoming elements:`,
                 elements
               );
+              addWarning(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
               setEdges((eds) =>
                 eds.filter(
                   (e) =>
@@ -250,9 +257,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
               sourceElement &&
               expectedElement !== sourceElement
             ) {
-              console.warn(
-                `Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`
-              );
+              addWarning(`Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`);
               setEdges((eds) =>
                 eds.filter(
                   (edge) =>
@@ -277,11 +282,6 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
         // Other nodes: just return
         return n;
       })
-    );
-  }
-  if (hasDuplicate) {
-    alert(
-      "⚠️ Warning: This Consumer/Transformer has duplicate input elements!"
     );
   }
 }
