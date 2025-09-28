@@ -7,6 +7,7 @@ export default function SimulationDrawer({
   onStartSimulation,
   onDownloadSimulation,
   onConfigureSimulation,
+  onSimulationStep,
 }) {
   return (
     <Drawer
@@ -45,8 +46,16 @@ export default function SimulationDrawer({
 
           <Button
             variant="contained"
+            onClick={onSimulationStep}
+            sx={{ backgroundColor: "#f94dffff", "&:hover": { backgroundColor: "#d811d8ff" }, width: "100%" }}
+          >
+            Step By Step Simulation
+          </Button>
+
+          <Button
+            variant="contained"
             onClick={onDownloadSimulation}
-            sx={{ backgroundColor: "#ff9800", "&:hover": { backgroundColor: "#fb8c00" }, width: "100%" }}
+            sx={{ backgroundColor: "#ff9800", "&:hover": { backgroundColor: "#d07302ff" }, width: "100%" }}
           >
             Download Simulation
           </Button>

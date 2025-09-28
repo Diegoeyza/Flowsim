@@ -17,6 +17,7 @@ import MinMaxForm from "./components/forms/MinMaxForm";
 import OnPercentageForm from "./components/forms/OnPercentageForm";
 import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 import FailForm from "./components/forms/FailForm";
+import StepSimulationDialog from "./components/flow/StepSimulationDialog";
 import "./CSSstyles/FlowEditor.css";
 import { API_URL } from "./config";
 import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
@@ -67,6 +68,7 @@ export default function FlowEditor( {user} ) {
   const [processName, setprocessName] = useState("Untiteled Process");
   const [simDrawerOpen, setSimDrawerOpen] = useState(false);
   const [simFormOpen, setSimFormOpen] = useState(false);
+  const [simStepOpen, setSimStepOpen] = useState(false);
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [simConfig, setSimConfig] = useState({});
@@ -82,6 +84,8 @@ export default function FlowEditor( {user} ) {
 
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
+  const handleOpenSimStep = () => setSimStepOpen(true);
+  const handleCloseSimStep = () => setSimStepOpen(false);
   
   const handleStartSimulation = () => {
     console.log("Simulation started");
@@ -352,6 +356,9 @@ return (
             handleOpenSimForm();
             setSimDrawerOpen(false);
           }}
+          onSimulationStep={()=> {
+            handleOpenSimStep();
+          }}
         />
       </div>
 
@@ -436,6 +443,7 @@ return (
         />
       </DialogContent>
     </Dialog>
+    <StepSimulationDialog open={simStepOpen} onClose={handleCloseSimStep} processId={processId} />
   </div>
 );
 }

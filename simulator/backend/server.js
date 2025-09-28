@@ -301,6 +301,8 @@ app.get("/api/processes/:processId/config", async (req, res) => {
   }
 });
 
+// SIMULATIONS ---------------------------------------------------------------------------------------------
+
 // Process sim
 app.put("/api/processes/:processId/simulate", async (req, res) => {
   const { processId } = req.params;
@@ -308,6 +310,32 @@ app.put("/api/processes/:processId/simulate", async (req, res) => {
 
   console.log('HELLO RUFUS')
   simulation(config)
+  
+});
+
+// Process sim step x1
+app.put("/api/processes/:processId/stepSim/step", async (req, res) => {
+  const { processId } = req.params;
+  console.log("Processing step by step simulation, step x1 for process", processId);
+  res.send({ ok: true });
+});
+
+// Process sim step xN
+app.put("/api/processes/:processId/stepSim/steps", async (req, res) => {
+  const { processId } = req.params;
+  let { steps = 1 } = req.body || {};
+  if (steps==="" || steps===0) steps=1
+  console.log(`Processing step by step simulation, step x${steps}`)
+  res.send({ ok: true });
+
+  
+});
+
+// Process sim step reset
+app.put("/api/processes/:processId/stepSim/reset", async (req, res) => {
+  const { processId } = req.params;
+  console.log("Processing step by step simulation, reset")
+
   
 });
 
