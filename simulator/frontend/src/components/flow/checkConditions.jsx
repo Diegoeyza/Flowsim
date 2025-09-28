@@ -4,7 +4,8 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
   nodes.forEach((n) => {
     if (n.type === "Consumer/Transformer") {
       const expectedElements =
-        n.data.input_elements?.map((input) => input?.element).filter(Boolean) || [];
+        n.data.input_elements?.map((input) => input?.element).filter(Boolean) ||
+        [];
 
       const seen = new Set();
       for (const el of expectedElements) {
@@ -18,8 +19,89 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
   });
 
   for (let i = 0; i < edges.length; i++) {
-
     const newestEdge = edges[edges.length - 1];
+
+    setNodes((prevNodes) =>
+      prevNodes.map((n) => {
+        let newData = { ...n.data };
+
+        // Find all incoming edges for this node
+        const incomingEdges = edges.filter((e) => e.target === n.id);
+
+        // Check Node type compatibility, for first category (this are the target nodes, not the source)
+        if (["Queue", "Output"].includes(n.type)) {
+          if (incomingEdges.length === 0) return n;
+
+          const nodeTypes = incomingEdges.map(
+            (e) => prevNodes.find((node) => node.id === e.source)?.type
+          );
+
+
+          if (nodeTypes.some(type => ["Generator", "Queue", "Selector"].includes(type))) {
+            incomingEdges.forEach((e) => {
+              const sourceNode = prevNodes.find((node) => node.id === e.source);
+              if (!sourceNode) return;
+
+              if (sourceNode.type === "Generator") {
+                if (!sourceNode.data.on_demand) return;
+
+                setEdges((eds) =>
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
+                );
+              } else {
+                setEdges((eds) =>
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
+                );
+              }
+            });
+          }
+        }
+
+        // Check Node type compatibility, for second category (this are the target nodes, not the source)
+        if (["Consumer/Transformer", "Selector", "Transporter"].includes(n.type)) {
+          if (incomingEdges.length === 0) return n;
+
+          const nodeTypes = incomingEdges.map(
+            (e) => prevNodes.find((node) => node.id === e.source)?.type
+          );
+
+
+          if (nodeTypes.some(type => ["Generator", "Transporter", "Consumer/Transformer"].includes(type))) {
+            incomingEdges.forEach((e) => {
+              const sourceNode = prevNodes.find((node) => node.id === e.source);
+              if (!sourceNode) return;
+
+              if (sourceNode.type === "Generator") {
+                if (sourceNode.data.on_demand) return;
+
+                setEdges((eds) =>
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
+                );
+              } else {
+                setEdges((eds) =>
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
+                );
+              }
+            });
+          }
+        }
+
+        // Other nodes: just return
+        return n;
+      })
+    );
 
     setNodes((prevNodes) =>
       prevNodes.map((n) => {
@@ -45,23 +127,37 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
 
               let sourceElement = sourceNode.data.element;
               if (sourceNode.type === "Consumer/Transformer") {
-                const handleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
-                sourceElement = sourceNode.data.output_elements?.[handleIndex]?.element;
+                const handleIndex = parseInt(
+                  e.sourceHandle.split("-").pop(),
+                  10
+                );
+                sourceElement =
+                  sourceNode.data.output_elements?.[handleIndex]?.element;
               }
 
               const targetElement = newData.element;
 
-
-              if (targetElement && sourceElement && targetElement !== sourceElement && incomingEdges.length !== 1) {
+              if (
+                targetElement &&
+                sourceElement &&
+                targetElement !== sourceElement &&
+                incomingEdges.length !== 1
+              ) {
                 console.warn(
                   `Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`
                 );
                 setEdges((eds) =>
-                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
                 );
                 newData.element = null;
                 newData.error = "Mismatched element from Consumer/Transformer";
-              } else if ((!targetElement && sourceElement) || (incomingEdges.length === 1 && sourceElement)) {
+              } else if (
+                (!targetElement && sourceElement) ||
+                (incomingEdges.length === 1 && sourceElement)
+              ) {
                 newData.element = sourceElement;
                 newData.element_type = sourceElement;
                 newData.error = null;
@@ -70,7 +166,10 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
           } else {
             // All sources are normal nodes
             const elements = incomingEdges
-              .map((e) => prevNodes.find((node) => node.id === e.source)?.data?.element)
+              .map(
+                (e) =>
+                  prevNodes.find((node) => node.id === e.source)?.data?.element
+              )
               .filter(Boolean);
 
             const allSame = elements.every((el) => el === elements[0]);
@@ -80,9 +179,18 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
               newData.element_type = elements[0];
               newData.error = null;
             } else if (!allSame && elements.length > 0) {
-              console.warn(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
+              console.warn(
+                `${n.type} ${n.id} has inconsistent incoming elements:`,
+                elements
+              );
               setEdges((eds) =>
-                eds.filter((e) => !(e.source === newestEdge.source && e.target === newestEdge.target))
+                eds.filter(
+                  (e) =>
+                    !(
+                      e.source === newestEdge.source &&
+                      e.target === newestEdge.target
+                    )
+                )
               );
               newData.element = null;
               newData.error = "Mismatched elements";
@@ -99,9 +207,10 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
             if (!sourceNode) return;
 
             const handleIndex = parseInt(e.targetHandle.split("-").pop(), 10);
-            const expectedElements = newData.input_elements
-              ?.map((input) => input?.element)
-              .filter(Boolean) || [];
+            const expectedElements =
+              newData.input_elements
+                ?.map((input) => input?.element)
+                .filter(Boolean) || [];
 
             // Check for duplicates just once
             const seen = new Set();
@@ -110,34 +219,48 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
               if (seen.has(el)) {
                 hasDuplicate = true;
                 setEdges((eds) =>
-                  eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+                  eds.filter(
+                    (edge) =>
+                      !(edge.source === e.source && edge.target === e.target)
+                  )
                 );
                 break;
               }
               seen.add(el);
             }
 
-
-
             // Get expected input element for this CT input
-            let expectedElement = newData.input_elements?.[handleIndex]?.element;
+            let expectedElement =
+              newData.input_elements?.[handleIndex]?.element;
 
             // Determine the element from the source node
             let sourceElement = sourceNode.data.element;
             if (sourceNode.type === "Consumer/Transformer") {
-              const sourceHandleIndex = parseInt(e.sourceHandle.split("-").pop(), 10);
-              sourceElement = sourceNode.data.output_elements?.[sourceHandleIndex]?.element;
+              const sourceHandleIndex = parseInt(
+                e.sourceHandle.split("-").pop(),
+                10
+              );
+              sourceElement =
+                sourceNode.data.output_elements?.[sourceHandleIndex]?.element;
             }
 
             // Conflict: both exist and mismatch
-            if (expectedElement && sourceElement && expectedElement !== sourceElement) {
+            if (
+              expectedElement &&
+              sourceElement &&
+              expectedElement !== sourceElement
+            ) {
               console.warn(
                 `Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`
               );
               setEdges((eds) =>
-                eds.filter((edge) => !(edge.source === e.source && edge.target === e.target))
+                eds.filter(
+                  (edge) =>
+                    !(edge.source === e.source && edge.target === e.target)
+                )
               );
-              if (!newData.error) newData.error = "Mismatched element for input";
+              if (!newData.error)
+                newData.error = "Mismatched element for input";
             }
 
             // Assign source element if input is empty
@@ -148,7 +271,6 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
             }
           });
 
-
           return { ...n, data: newData };
         }
 
@@ -158,6 +280,8 @@ export default function checkConditions(nodes, edges, setNodes, setEdges) {
     );
   }
   if (hasDuplicate) {
-    alert("⚠️ Warning: This Consumer/Transformer has duplicate input elements!");
+    alert(
+      "⚠️ Warning: This Consumer/Transformer has duplicate input elements!"
+    );
   }
 }
