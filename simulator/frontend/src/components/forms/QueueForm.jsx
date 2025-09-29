@@ -4,29 +4,21 @@ import * as sf from "../models/sensorsFailsMap";
 import Autocomplete from "@mui/material/Autocomplete";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
-
+/**
+ * PriorityOrder: draggable list controlled by model.priority
+ */
 function PriorityOrder({ model, handleChange, options }) {
-  const [order, setOrder] = useState(
-    ((model.priority && model.priority.length > 0 && model.priority.includes(options[0])) ? model.priority : options)
-  );
-
-
-  // Keep local state in sync ONLY if model.priority changes externally
-  useEffect(() => {
-    if (model.priority?.length > 0 && model.priority.includes(options[0])) {
-      setOrder(model.priority);
-    } else {
-      setOrder(options);
-    }
-  }, [model.priority, options]);
+  const order =
+    model.priority && model.priority.length > 0 ? model.priority : options;
 
   const handleDragEnd = (result) => {
     if (!result.destination) return;
     const newOrder = Array.from(order);
     const [moved] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, moved);
-    setOrder(newOrder);
-    handleChange("priority", [...newOrder].reverse()); // persist to parent
+
+    // persist new priority order in model
+    handleChange("priority", newOrder);
   };
 
   return (
@@ -42,7 +34,7 @@ function PriorityOrder({ model, handleChange, options }) {
                 background: "#2c2c2c",
                 padding: "10px",
                 borderRadius: "8px",
-                width: "200px"
+                width: "200px",
               }}
             >
               {order.map((opt, index) => (
@@ -60,7 +52,7 @@ function PriorityOrder({ model, handleChange, options }) {
                         background: "#444",
                         color: "white",
                         textAlign: "center",
-                        ...provided.draggableProps.style
+                        ...provided.draggableProps.style,
                       }}
                     >
                       {opt}
@@ -77,70 +69,99 @@ function PriorityOrder({ model, handleChange, options }) {
   );
 }
 
-
-export default function QueueForm({ model, setModels, setNodes, nodes, elements }) {
-
-  const priority = model.priority || [];
-  const currentSensors = model.sensors.map((sensor) => sensor.type);
-  //console.log(model)
+/**
+ * QueueForm: main settings form
+ */
+export default function QueueForm({
+  model,
+  setModels,
+  setNodes,
+  nodes,
+  elements,
+}) {
   const [sensorSelection, setSensorSelection] = useState("Counter");
-    const n = nodes?.find(n => n.id === model.id) ?? null;
-    const elementName = n?.data?.element ?? null;
-    useEffect(()=>{
-      const e = elementName ? elements.find(el => el.name === elementName) : null;
-    }, [elementName])
-    const e = n ? elements.find(el => el.name === n.data.element) : null;
+  const n = nodes?.find((n) => n.id === model.id) ?? null;
+  const elementName = n?.data?.element ?? null;
+  const [currentElement, setCurrentElement] = useState(null);
 
-
-  const handleChange = (field, value, type) => {
-    // Create updated model
-    let updatedModel;
-    if (type) {
-      updatedModel = { ...model, [field]: value, priority_elem_type: type };
-    } else {
-      updatedModel = { ...model, [field]: value };
-    }
-
-    // Update internal model
-    setModels((m) => ({
-      ...m,
-      [model.id]: updatedModel,
-    }));
-
-    // Update node data for React Flow
-    setNodes((nds) =>
-      nds.map((n) => {
-        if (n.id !== model.id) return n;
-        return {
-          ...n,
-          data: {
-            ...n.data,
-            inputs: updatedModel.inputs,
-            outputs: updatedModel.outputs,
-            capacity: updatedModel.limited === false ? "∞" : updatedModel.capacity ?? 0,
-            strategy: updatedModel.strategy,
-            limited: updatedModel.limited,
-            name: updatedModel.name,
-            sensors: updatedModel.sensors, 
-            fails: updatedModel.fails,     
-          },
-        };
-      })
+  // keep currentElement synced
+  useEffect(() => {
+    setCurrentElement(
+      elementName ? elements.find((el) => el.name === elementName) : null
     );
-  };
+  }, [elementName, elements]);
 
+  const e = n ? elements.find((el) => el.name === n.data.element) : null;
+  useEffect(() => {
+    setCurrentElement(e);
+  }, [e]);
+
+  const currentSensors = model.sensors.map((sensor) => sensor.type);
+
+const handleChange = (field, valueElem, type) => {
+  let updatedModel;
+
+  if (type) {
+    // find the selected field in currentElement
+    const found = currentElement?.data.find((d) => d.name === valueElem);
+
+    // extract options if it's an array (text field)
+    const typeOptions = Array.isArray(found?.value)
+      ? found.value.map((v) => v.option)
+      : [];
+
+    // reset priority to default options if text type
+    updatedModel = {
+      ...model,
+      [field]: valueElem,
+      priority_elem_type: type,
+      priority: type === "text" ? typeOptions : [], // reset priority here
+    };
+  } else {
+    updatedModel = { ...model, [field]: valueElem };
+  }
+
+  // Update model
+  setModels((m) => ({
+    ...m,
+    [model.id]: updatedModel,
+  }));
+
+  // Update node
+  setNodes((nds) =>
+    nds.map((n) => {
+      if (n.id !== model.id) return n;
+      return {
+        ...n,
+        data: {
+          ...n.data,
+          inputs: updatedModel.inputs,
+          outputs: updatedModel.outputs,
+          capacity:
+            updatedModel.limited === false
+              ? "∞"
+              : updatedModel.capacity ?? 0,
+          strategy: updatedModel.strategy,
+          limited: updatedModel.limited,
+          name: updatedModel.name,
+          sensors: updatedModel.sensors,
+          fails: updatedModel.fails,
+        },
+      };
+    })
+  );
+};
 
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
       <h3>Queue Settings</h3>
       <InputLabel>Name</InputLabel>
-        <input
-            type="text"
-            value={model.name}
-            onChange={(e) => handleChange("name", e.target.value)
-            }
-        />
-        
+      <input
+        type="text"
+        value={model.name}
+        onChange={(e) => handleChange("name", e.target.value)}
+      />
+
       <InputLabel>Strategy</InputLabel>
       <select
         value={model.strategy}
@@ -164,26 +185,34 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
               <Autocomplete
                 options={e.data.map((el) => el.name)}
                 value={model.priority_field || ""}
-                onChange={(event, newValue) => handleChange("priority_field", newValue, e.data.find(el => el.name === newValue).type)}
+                onChange={(event, newValue) =>
+                  handleChange(
+                    "priority_field",
+                    newValue,
+                    e.data.find((el) => el.name === newValue).type
+                  )
+                }
                 renderInput={(params) => (
-                  <TextField {...params} placeholder="Attribute" variant="outlined" />
+                  <TextField
+                    {...params}
+                    placeholder="Attribute"
+                    variant="outlined"
+                  />
                 )}
               />
 
-              {/* Conditional rendering depending on type */}
               {(() => {
-                const field = e.data.find(el => el.name === model.priority_field);
+                const field = e.data.find(
+                  (el) => el.name === model.priority_field
+                );
                 if (!field) return null;
 
                 if (field.type === "text") {
                   return (
                     <PriorityOrder
-                      model={{
-                        ...model,
-                        inputs: field.value.length,
-                      }}
+                      model={model}
                       handleChange={handleChange}
-                      options={field.value.map(v => v.option)}
+                      options={field.value.map((v) => v.option)}
                     />
                   );
                 }
@@ -195,11 +224,15 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
                       <select
                         value={`${model.priority_bool}` || "true"}
                         onChange={(e) =>
-                          handleChange("priority_bool", e.target.value == "true", field.type)
+                          handleChange(
+                            "priority_bool",
+                            e.target.value === "true",
+                            field.type
+                          )
                         }
                       >
-                        <option value={"true"}>True has higher priority</option>
-                        <option value={"false"}>False has higher priority</option>
+                        <option value="true">True has higher priority</option>
+                        <option value="false">False has higher priority</option>
                       </select>
                     </>
                   );
@@ -212,11 +245,19 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
                       <select
                         value={model.priority_number || "desc"}
                         onChange={(e) =>
-                          handleChange("priority_number", e.target.value, field.type)
+                          handleChange(
+                            "priority_number",
+                            e.target.value,
+                            field.type
+                          )
                         }
                       >
-                        <option value="desc">Higher number higher priority</option>
-                        <option value="asc">Lower number higher priority</option>
+                        <option value="desc">
+                          Higher number higher priority
+                        </option>
+                        <option value="asc">
+                          Lower number higher priority
+                        </option>
                       </select>
                     </>
                   );
@@ -228,7 +269,7 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
           )}
         </>
       )}
-      
+
       <InputLabel>Limited</InputLabel>
       <select
         value={model.limited ? "true" : "false"}
@@ -245,7 +286,12 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
             type="number"
             min="0"
             value={model.capacity === Infinity ? "" : model.capacity}
-            onChange={(e) => handleChange("capacity", e.target.value === "" ? 0 : parseInt(e.target.value))}
+            onChange={(e) =>
+              handleChange(
+                "capacity",
+                e.target.value === "" ? 0 : parseInt(e.target.value)
+              )
+            }
           />
         </>
       )}
@@ -255,7 +301,12 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
         type="number"
         min="1"
         value={model.inputs}
-        onChange={(e) => handleChange("inputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
+        onChange={(e) =>
+          handleChange(
+            "inputs",
+            e.target.value === "" ? 0 : parseInt(e.target.value)
+          )
+        }
       />
 
       <InputLabel>Outputs</InputLabel>
@@ -263,7 +314,12 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
         type="number"
         min="1"
         value={model.outputs}
-        onChange={(e) => handleChange("outputs", e.target.value === "" ? 0 : parseInt(e.target.value))}
+        onChange={(e) =>
+          handleChange(
+            "outputs",
+            e.target.value === "" ? 0 : parseInt(e.target.value)
+          )
+        }
       />
 
       <InputLabel>Sensors</InputLabel>
@@ -287,14 +343,18 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
       </select>
       <Button
         onClick={() => {
-          if (!sensorSelection) return; // safety check
+          if (!sensorSelection) return;
+          const newSensor = new sf[sensorSelection](model.id, model);
+          const newSensorsArray = [...model.sensors, newSensor];
+          handleChange("sensors", newSensorsArray);
 
-          const newSensor = new sf[sensorSelection](model.id, model); 
-          const newSensorsArray = [...model.sensors, newSensor]; 
-          handleChange("sensors", newSensorsArray); 
-
-          const remainingSensors = ["Counter", "Flow", "MinMax", "OnPercentage", "FunctioningPercentage"]
-            .filter((s) => !newSensorsArray.map((s) => s.type).includes(s));
+          const remainingSensors = [
+            "Counter",
+            "Flow",
+            "MinMax",
+            "OnPercentage",
+            "FunctioningPercentage",
+          ].filter((s) => !newSensorsArray.map((s) => s.type).includes(s));
           setSensorSelection(remainingSensors[0] || "");
         }}
       >
@@ -304,9 +364,9 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
       <InputLabel>Fails</InputLabel>
       <Button
         onClick={() => {
-          const newFail = new sf["Fail"](model.id, model); 
-          const newFailsArray = [...model.fails, newFail]; 
-          handleChange("fails", newFailsArray); 
+          const newFail = new sf["Fail"](model.id, model);
+          const newFailsArray = [...model.fails, newFail];
+          handleChange("fails", newFailsArray);
         }}
       >
         Add

@@ -412,3 +412,34 @@ app.delete("/api/elements/:id", async (req, res) => {
   }
 });
 
+// Update an element
+app.put("/api/elements/:id", async (req, res) => {
+  const { id } = req.params;
+  const { project_id, name, type, data } = req.body;
+
+  if (!project_id || !name) {
+    return res.status(400).json({ error: "project_id and name are required" });
+  }
+
+  try {
+    const jsonData = typeof data === "string" ? JSON.parse(data) : data;
+
+    const result = await pool.query(
+      `UPDATE elements
+       SET project_id = $1, name = $2, type = $3, data = $4
+       WHERE id = $5
+       RETURNING *`,
+      [project_id, name, type || null, JSON.stringify(jsonData), id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Element not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error updating element:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
