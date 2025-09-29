@@ -77,7 +77,6 @@ function PriorityOrder({ model, handleChange }) {
 
 export default function SelectorForm({model, setModels, setNodes }){
     const currentSensors = model.sensors.map((sensor) => sensor.type);
-    console.log(model)
     const [sensorSelection, setSensorSelection] = useState("Counter");
 
     const handleChange = (field, value) => {

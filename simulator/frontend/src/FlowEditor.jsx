@@ -18,6 +18,7 @@ import OnPercentageForm from "./components/forms/OnPercentageForm";
 import FunctioningPercentageForm from "./components/forms/FunctioningPercentageForm";
 import FailForm from "./components/forms/FailForm";
 import StepSimulationDialog from "./components/flow/StepSimulationDialog";
+import { useSimulation } from "./context/SimulationContext";
 import "./CSSstyles/FlowEditor.css";
 import { API_URL } from "./config";
 import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
@@ -81,35 +82,40 @@ export default function FlowEditor( {user} ) {
   const [menuOpen, setMenuOpen] = useState(true);
   const [warnings, setWarnings] = useState([]);
   const [openWarnings, setOpenWarnings] = useState(false);
+  const { simulationData, setSimulationData } = useSimulation();
 
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
   const handleOpenSimStep = () => setSimStepOpen(true);
   const handleCloseSimStep = () => setSimStepOpen(false);
   
-  const handleStartSimulation = () => {
+  const handleStartSimulation = (mode) => {
     console.log("Simulation started");
-    
+    setSimulationData(null)
+
     const sendSim = async () => {
       try {
-        checkConditions(nodes, edges, setNodes, setEdges)
+        checkConditions(nodes, edges, setNodes, setEdges);
+
         const res = await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ config: { nodes, edges, models, simConfig } }),
+          body: JSON.stringify({ config: { nodes, edges, models, simConfig, mode } }),
         });
 
-        if (!res.ok) {
-          throw new Error(`Server error: ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
 
         const result = await res.json();
-        console.log("Simulation result:", result.data.elem_info, result.data.logs);
+        
+        // Save simulation data to state
+        setSimulationData(result.data);
+
+        console.log("Simulation result:", result.data);
 
       } catch (err) {
         console.error("Error:", err);
       }
-    }
+    };
     sendSim();
   };
 
@@ -145,7 +151,7 @@ export default function FlowEditor( {user} ) {
       }
     }, 500);
 
-    return () => clearInterval(interval); // cleanup on unmount of it
+    return () => clearInterval(interval);
   }, [nodes, edges, models, processId]);
 
   //--------------------------------------------------------------------------------------------------------
@@ -367,6 +373,9 @@ return (
           onSimulationStep={()=> {
             handleOpenSimStep();
           }}
+          simulationData={simulationData}
+          processId={processId}
+          projectId={projectId}
         />
       </div>
 

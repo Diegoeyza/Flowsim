@@ -21,7 +21,7 @@ class Simulation{
         this.eventQueue.sort((a, b) => a.time - b.time);
     }
 
-    run() {
+    run(mode) {
         if (this.timeLimit){
             this.componentsDemand()
             while (this.eventQueue.length > 0) {
@@ -32,14 +32,15 @@ class Simulation{
 
                 this.output.push(this.info)
                 this.logs = [...this.logs]
-                this.output_logs.push(this.logs)
-                //console.log(this.info)
+                if (mode!=="full"){
+                    this.output_logs.push(this.logs)
+                    this.output.push(this.info)
+                }
                 
                 if (event.action) event.action()
                
                 this.consumerTransformerDemand()
 
-                this.output.push(this.info)
                 
             }
             console.log(this.elem_outputs_counter)
@@ -67,7 +68,10 @@ class Simulation{
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }
-        //console.log(this.output)
+        console.log(this.output)
+        if (mode==="full"){
+            return {elem_info: this.info, logs: this.logs}
+        }
         return {elem_info: this.output, logs: this.output_logs}
     }
 
