@@ -24,6 +24,7 @@ import { API_URL } from "./config";
 import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import { Atom } from "react-loading-indicators";
 import checkConditions from "./components/flow/checkConditions";
 
 
@@ -82,42 +83,52 @@ export default function FlowEditor( {user} ) {
   const [menuOpen, setMenuOpen] = useState(true);
   const [warnings, setWarnings] = useState([]);
   const [openWarnings, setOpenWarnings] = useState(false);
+  const [loadingSimulation, setLoadingSimulation] = useState(false);
   const { simulationData, setSimulationData } = useSimulation();
 
   const handleOpenSimForm = () => setSimFormOpen(true);
   const handleCloseSimForm = () => setSimFormOpen(false);
-  const handleOpenSimStep = () => setSimStepOpen(true);
+  const handleOpenSimStep = async () => {
+    try {
+      await handleStartSimulation("Step");
+      setSimStepOpen(true);
+    } catch (err) {
+      alert("Simulation failed. Check console.");
+    }
+  };
+
   const handleCloseSimStep = () => setSimStepOpen(false);
   
-  const handleStartSimulation = (mode) => {
+  const handleStartSimulation = async (mode) => {
     console.log("Simulation started");
-    setSimulationData(null)
+    setSimulationData(null);
+    setLoadingSimulation(true);
 
-    const sendSim = async () => {
-      try {
-        checkConditions(nodes, edges, setNodes, setEdges);
+    try {
+      checkConditions(nodes, edges, setNodes, setEdges);
 
-        const res = await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ config: { nodes, edges, models, simConfig, mode } }),
-        });
+      const res = await fetch(`${API_URL}/api/processes/${processId}/simulate`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: { nodes, edges, models, simConfig, mode } }),
+      });
 
-        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
 
-        const result = await res.json();
-        
-        // Save simulation data to state
-        setSimulationData(result.data);
+      const result = await res.json();
+      setSimulationData(result.data);
+      console.log("Simulation result:", result.data);
 
-        console.log("Simulation result:", result.data);
-
-      } catch (err) {
-        console.error("Error:", err);
-      }
-    };
-    sendSim();
+      return result.data; // let caller know it's done
+    } catch (err) {
+      console.error("Error:", err);
+      throw err;
+    } finally {
+      setLoadingSimulation(false);
+    }
   };
+
+  
 
   const handleDownloadSimulation = () => {
     // download logic to be implemented
@@ -368,7 +379,6 @@ return (
           onDownloadSimulation={handleDownloadSimulation}
           onConfigureSimulation={() => {
             handleOpenSimForm();
-            setSimDrawerOpen(false);
           }}
           onSimulationStep={()=> {
             handleOpenSimStep();
@@ -461,6 +471,24 @@ return (
       </DialogContent>
     </Dialog>
     <StepSimulationDialog open={simStepOpen} onClose={handleCloseSimStep} processId={processId} />
+    {loadingSimulation && (
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          background: "rgba(0,0,0,0.5)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          zIndex: 2000,
+        }}
+      >
+        <Atom color="#32cd32" size="medium" text="" textColor="" />
+      </div>
+    )}
   </div>
 );
 }

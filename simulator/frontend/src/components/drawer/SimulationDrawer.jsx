@@ -65,7 +65,7 @@ export default function SimulationDrawer({
             onClick={() =>
               navigate(`/editor/${projectId}/${processId}/simulationResults`)
             }
-            disabled={!simulationData}
+            disabled={Array.isArray(simulationData?.elem_info)}
             sx={{
               backgroundColor: simulationData ? "#00bfff" : "#555",
               "&:hover": {
