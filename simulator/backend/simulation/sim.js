@@ -77,7 +77,7 @@ function simulation(config) {
       sim.element_count[component.element] = 0;
     } else if (component.type == "ConsumerTransformer") {
       component.output_elements.forEach((elem) => {
-        sim.element_count[elem] = 0;
+        sim.element_count[elem.element] = 0;
       });
     }
 

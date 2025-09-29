@@ -12,6 +12,12 @@ class Output extends Base {
     receive(elems){
 
         for (const elem of elems){
+            if (this.busy) {
+                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
+                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
+                continue;
+            }
+
             if (this.sim.condition_element && this.sim.condition_amount && elem.name == this.sim.condition_element) this.sim.condition_amount -= 1;
 
             elem.info[this.name] = this.sim.time.toFixed(4);

@@ -114,13 +114,10 @@ class Queue extends Base {
                 }
         }
     }
-    /*
-    check(num){
-        return this.element_queue.length >= num
-    }
-    */
+
     check(){
-        return this.element_queue.length
+        if (this.busy) return 0;
+        return this.element_queue.length;
     }
 }
 

@@ -107,6 +107,7 @@ class ConsumerTransformer extends Base{
 
         if (transformed_elements.length == 0) return
         this.busy = true;
+        this.current_fails +=1 ;
 
         // Only determine distribution time once, it is the same for all outputs
         const dist = this.determine_distribution(local_alt_distributions)
@@ -134,7 +135,8 @@ class ConsumerTransformer extends Base{
                 this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
                 this.target_components[t_elem[1]].receive([t_elem[0]])
             })
-            this.busy = false
+            this.current_fails -= 1;
+            if (this.getCurrentFails() == 0) this.busy = false;
             this.sim.elem_outputs_counter[this.id] += transformed_elements.length
         }
         
@@ -185,6 +187,10 @@ class ConsumerTransformer extends Base{
             b: this.b,
             fixed_time: this.fixed_time
         }
+    }
+
+    getCurrentFails(){
+        return this.current_fails;
     }
 }
 

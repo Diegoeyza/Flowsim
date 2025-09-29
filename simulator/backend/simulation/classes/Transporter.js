@@ -18,11 +18,16 @@ class Transporter extends Base{
 
     // Demand element from source component
     demand(){
-        if (this.busy) return
         this.mode === 'Mobile' ? this.mobile() : this.continuous()
     }
 
     mobile(){
+
+        if(this.busy){
+            this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
+            return
+        }
+
         let elems = Array.from({length: this.mobile_max_capacity}).map((_, idx) => this.source_components[0].provide())
 
         elems = elems.filter((elem) => elem != null);
@@ -76,6 +81,12 @@ class Transporter extends Base{
     }
 
     continuous(){
+
+        if(this.busy){
+            this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
+            return
+        }
+
         const elem = this.source_components[0].provide();
 
         // I guess when a queue is empty it just returns null

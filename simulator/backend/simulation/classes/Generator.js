@@ -127,7 +127,7 @@ class Generator extends Base{
     check(){
         if (this.busy) return 0
         if (this.limited) return this.ammount;
-        return 1000
+        return 10000000
     }
     isBusy(){
         return this.busy
