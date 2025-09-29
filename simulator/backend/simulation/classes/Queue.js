@@ -16,7 +16,10 @@ class Queue extends Base {
         // Pending
         this.order = model.order;
         this.priority_field = model.priority_field;
-        this.priority = model.priority;
+        this.priority_elem_type = model.priority_elem_type;
+        this.priority_bool = model.priority_bool;
+        this.priority_number = model.priority_number;
+        this.priority = model.priority; // Para el categorico
     }
 
     // When source component sends element
@@ -67,6 +70,43 @@ class Queue extends Base {
                 return random_elem;
                 
             case 'Priority':
+                if (this.priority_elem_type == 'bool') {
+                    // Return element that fits priority
+                    for (const elem of this.element_queue) {
+                        if (`${elem[this.priority_field]}` == `${this.priority_bool}`){
+                            console.log(`Prioritized elem ${elem.id}`)
+                            this.element_queue = this.element_queue.filter((el) => el.id!=elem.id)
+                            return elem
+                        }
+                    }
+                    // Return first if there isn't any
+                    return this.element_queue.shift()
+                }
+                if (this.priority_elem_type == 'number') {
+                    console.log('rufo')
+                    if (this.priority_number == 'desc'){
+                        const maxObj = this.element_queue.length ? this.element_queue.reduce((max, obj) => obj[this.priority_field] > max[this.priority_field] ? obj : max) : null
+                        if (maxObj) {
+                            console.log(`Prioritized elem ${maxObj.id}, ${maxObj[this.priority_field]}`)
+                            this.element_queue = this.element_queue.filter((el) => el.id!=maxObj.id)
+                            return maxObj
+                        } else {
+                            return this.element_queue.shift()
+                        }
+                    }
+                    else {
+                        if (this.priority_number == 'asc'){
+                        const minObj = this.element_queue.lenght ? this.element_queue.reduce((min, obj) => obj[this.priority_field] > min[this.priority_field] ? obj : min) : null
+                        if (minObj) {
+                            console.log(`Prioritized elem ${minObj.id}, ${minObj[this.priority_field]}`)
+                            this.element_queue = this.element_queue.filter((el) => el.id!=minObj.id)
+                            return minObj
+                        } else {
+                            return this.element_queue.shift()
+                        }
+                    }
+                    }
+                }
         }
     }
     /*

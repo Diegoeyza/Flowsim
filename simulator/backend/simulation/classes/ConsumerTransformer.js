@@ -131,7 +131,7 @@ class ConsumerTransformer extends Base{
         const action = (elements) => {
             elements.forEach((t_elem) => {
                 t_elem[0].info[this.name] = t.toFixed(4);
-                this.sim.info = {...this.sim.info, [t_elem[0].id]: elemVal.info}
+                this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
                 this.target_components[t_elem[1]].receive([t_elem[0]])
             })
             this.busy = false

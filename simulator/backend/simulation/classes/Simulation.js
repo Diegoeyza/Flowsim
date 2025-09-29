@@ -30,8 +30,10 @@ class Simulation{
 
                 this.time = event.time;
 
+                this.output.push(this.info)
                 this.logs = [...this.logs]
                 this.output_logs.push(this.logs)
+                //console.log(this.info)
                 
                 if (event.action) event.action()
                
@@ -50,20 +52,22 @@ class Simulation{
                 if (this.condition_amount < 0) break;
 
                 this.time = event.time;
-                //this.output.push(this.info)
-                if (event.action) event.action()
-                //console.log(this.info)
-                this.consumerTransformerDemand()
+
                 this.output.push(this.info)
                 this.logs = [...this.logs]
                 this.output_logs.push(this.logs)
+
+                if (event.action) event.action()
+
+                this.consumerTransformerDemand()
+                
             }
             console.log(this.elem_outputs_counter)
         }
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }
-        console.log(this.output)
+        //console.log(this.output)
         return {elem_info: this.output, logs: this.output_logs}
     }
 
