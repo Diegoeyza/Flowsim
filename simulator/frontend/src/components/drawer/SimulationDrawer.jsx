@@ -1,5 +1,5 @@
 import { Drawer, List, ListItem, Typography, Button } from "@mui/material";
-import {useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function SimulationDrawer({
   open,
@@ -11,12 +11,9 @@ export default function SimulationDrawer({
   onSimulationStep,
   simulationData,
   projectId,
-  processId
+  processId,
 }) {
-  const navigate=useNavigate()
-
-
-
+  const navigate = useNavigate();
 
   return (
     <Drawer
@@ -36,11 +33,17 @@ export default function SimulationDrawer({
           <Typography variant="h6">Simulation</Typography>
         </ListItem>
 
-        <ListItem sx={{ justifyContent: "center", flexDirection: "column", gap: "8px" }}>
+        <ListItem
+          sx={{ justifyContent: "center", flexDirection: "column", gap: "8px" }}
+        >
           <Button
             variant="contained"
             onClick={onConfigureSimulation}
-            sx={{ backgroundColor: "#2196f3", "&:hover": { backgroundColor: "#1976d2" }, width: "100%" }}
+            sx={{
+              backgroundColor: "#2196f3",
+              "&:hover": { backgroundColor: "#1976d2" },
+              width: "100%",
+            }}
           >
             Configure Simulation
           </Button>
@@ -48,38 +51,42 @@ export default function SimulationDrawer({
           <Button
             variant="contained"
             onClick={() => onStartSimulation("full")}
-            sx={{ backgroundColor: "#4caf50", "&:hover": { backgroundColor: "#45a049" }, width: "100%" }}
+            sx={{
+              backgroundColor: "#4caf50",
+              "&:hover": { backgroundColor: "#45a049" },
+              width: "100%",
+            }}
           >
             Start Simulation
           </Button>
 
           <Button
             variant="contained"
-            onClick={onSimulationStep}
-            sx={{ backgroundColor: "#f94dffff", "&:hover": { backgroundColor: "#d811d8ff" }, width: "100%" }}
-          >
-            Step By Step Simulation
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={() => navigate(`/editor/${projectId}/${processId}/simulationResults`)}
-            disabled={!simulationData} 
+            onClick={() =>
+              navigate(`/editor/${projectId}/${processId}/simulationResults`)
+            }
+            disabled={!simulationData}
             sx={{
               backgroundColor: simulationData ? "#00bfff" : "#555",
-              "&:hover": { backgroundColor: simulationData ? "#009edc" : "#555" },
+              "&:hover": {
+                backgroundColor: simulationData ? "#009edc" : "#555",
+              },
               width: "100%",
             }}
           >
-            Post-Simulation Action
+            View Simulation
           </Button>
 
           <Button
             variant="contained"
-            onClick={onDownloadSimulation}
-            sx={{ backgroundColor: "#ff9800", "&:hover": { backgroundColor: "#d07302ff" }, width: "100%" }}
+            onClick={onSimulationStep}
+            sx={{
+              backgroundColor: "#f94dffff",
+              "&:hover": { backgroundColor: "#d811d8ff" },
+              width: "100%",
+            }}
           >
-            Download Simulation
+            Step By Step Simulation
           </Button>
         </ListItem>
       </List>
