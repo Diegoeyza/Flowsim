@@ -78,20 +78,23 @@ class Generator extends Base{
     this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
     
     const action = () => {
+        const busy = this.isBusy()
         this.generate()
-        console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
-        this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
-        this.target_components[0].receive([elemVal])
-        this.sim.elem_outputs_counter[this.id] += 1
+        if(!busy){
+            console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
+            this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
+            this.target_components[0].receive([elemVal])
+            this.sim.elem_outputs_counter[this.id] += 1
+        }
     }
 
     this.sim.schedule({time: t, action: action, element: elemVal, component: this.type, component_id: this.id})
-    //this.sim.elem_outputs_counter[this.id] += 1
     if (this.limited) this.ammount -= 1;
   }
 
   // When On demand
     provide(){
+        if (this.busy) return null;
         if (this.limited && this.ammount < 1) return null;
 
         let elemVal = this.attrs.map((attr) => {
@@ -122,8 +125,12 @@ class Generator extends Base{
         return elemVal;
     }
     check(){
+        if (this.busy) return 0
         if (this.limited) return this.ammount;
         return 1000
+    }
+    isBusy(){
+        return this.busy
     }
 }
 

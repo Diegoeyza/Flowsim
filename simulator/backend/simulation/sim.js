@@ -90,12 +90,11 @@ function simulation(config) {
 
   const generators = instances.filter((gen) => gen.type === "Generator");
 
+  sim.fails.forEach((fail) => fail.start());
+
   for (const generator of generators) {
     generator.start();
   }
-
-  sim.fails.forEach((fail) => console.log(fail));
-  //sim.fails.forEach((fail) => fail.start());
 
   const output = sim.run(mode);
   return output;

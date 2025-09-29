@@ -14,7 +14,6 @@ class Transporter extends Base{
         this.target_components = [];
         this.sim.elem_outputs_counter[this.id] = 0;
 
-        this.busy = false
     }
 
     // Demand element from source component
@@ -90,8 +89,8 @@ class Transporter extends Base{
         elem.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elem.id]: elem.info}
 
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.name}`)
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.name}`)
+        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
+        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
 
         let transport_time;
         switch(this.distribution){

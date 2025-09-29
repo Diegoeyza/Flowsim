@@ -31,7 +31,7 @@ class Simulation{
 
                 this.time = event.time;
 
-                this.output.push(this.info)
+                //this.output.push(this.info)
                 this.logs = [...this.logs]
                 if (mode!=="full"){
                     this.output_logs.push(this.logs)
@@ -55,9 +55,12 @@ class Simulation{
 
                 this.time = event.time;
 
-                this.output.push(this.info)
+                //this.output.push(this.info)
                 this.logs = [...this.logs]
-                this.output_logs.push(this.logs)
+                if (mode!=="full"){
+                    this.output_logs.push(this.logs)
+                    this.output.push(this.info)
+                }
 
                 if (event.action) event.action()
 
@@ -66,10 +69,11 @@ class Simulation{
             }
             console.log(this.elem_outputs_counter)
         }
+        
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }
-        console.log(this.output)
+        console.log(this.info)
         if (mode==="full"){
             return {elem_info: this.info, logs: this.logs}
         }

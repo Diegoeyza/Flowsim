@@ -12,6 +12,8 @@ class Base{
         this.lambda = model.lambda;
         this.fixed_time = model.fixed_time;
         this.fails = model.fails || null;
+        this.busy = false; // Also for fails
+        this.current_fails = 0;
     }
 }
 

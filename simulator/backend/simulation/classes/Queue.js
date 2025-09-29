@@ -25,15 +25,18 @@ class Queue extends Base {
     // When source component sends element
     receive(elems){
         elems.forEach((elem) => {
-            if (this.limited){
+            if (this.busy) {
+                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
+                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`)
+            } else if (this.limited) {
                 if (this.element_queue.length < this.capacity){
 
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     this.element_queue.push(elem);
                     
-                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`);
-                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name} Capacity ${this.element_queue.length}/${this.capacity}`)
+                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`);
+                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`)
                 } else {
                     // If queue is full, the element doesn't count as arrived
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
@@ -44,14 +47,16 @@ class Queue extends Base {
                 elem.info[this.name] = this.sim.time.toFixed(4);
                 this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                 this.element_queue.push(elem);
-                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`);
-                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.name}`)
+                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`);
+                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`)
             }
         });
     }
 
     // When target component asks for element
     provide(){
+        if (this.busy) return null;
+
         this.sim.elem_outputs_counter[this.id] += 1
         switch(this.strategy){
             case 'FIFO':

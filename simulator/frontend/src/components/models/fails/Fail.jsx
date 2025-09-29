@@ -8,14 +8,14 @@ export default class Fail{
     this.duration = 0;
     this.model = model;
 
-    this.activation_lamda = 0; // Exp
+    this.activation_lambda = 0; // Exp
     this.activation_a = 0; // Uni
     this.activation_b = 0;
     this.activation_mu = 0; // Norm
     this.activation_sigma = 0;
     this.activation_fixed_time = 0;
 
-    this.duration_lamda = 0; // Exp
+    this.duration_lambda = 0; // Exp
     this.duration_a = 0; // Uni
     this.duration_b = 0;
     this.duration_mu = 0; // Norm
