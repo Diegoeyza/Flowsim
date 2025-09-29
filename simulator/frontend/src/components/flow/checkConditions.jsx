@@ -52,7 +52,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                     !(edge.source === e.source && edge.target === e.target)
                 )
               );
-            } else {
+            } else if (["Queue", "Selector"].includes(sourceNode.type)) {
               addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
               setEdges((eds) =>
                 eds.filter(
@@ -89,7 +89,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                     !(edge.source === e.source && edge.target === e.target)
                 )
               );
-            } else {
+            } else if (["Transporter", "Consumer/Transformer"].includes(sourceNode.type)) {
               addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
               setEdges((eds) =>
                 eds.filter(

@@ -1,4 +1,5 @@
 import { Drawer, List, ListItem, Typography, Button } from "@mui/material";
+import {useNavigate } from "react-router-dom";
 
 export default function SimulationDrawer({
   open,
@@ -8,7 +9,15 @@ export default function SimulationDrawer({
   onDownloadSimulation,
   onConfigureSimulation,
   onSimulationStep,
+  simulationData,
+  projectId,
+  processId
 }) {
+  const navigate=useNavigate()
+
+
+
+
   return (
     <Drawer
       open={open}
@@ -38,7 +47,7 @@ export default function SimulationDrawer({
 
           <Button
             variant="contained"
-            onClick={onStartSimulation}
+            onClick={() => onStartSimulation("full")}
             sx={{ backgroundColor: "#4caf50", "&:hover": { backgroundColor: "#45a049" }, width: "100%" }}
           >
             Start Simulation
@@ -50,6 +59,19 @@ export default function SimulationDrawer({
             sx={{ backgroundColor: "#f94dffff", "&:hover": { backgroundColor: "#d811d8ff" }, width: "100%" }}
           >
             Step By Step Simulation
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={() => navigate(`/editor/${projectId}/${processId}/simulationResults`)}
+            disabled={!simulationData} 
+            sx={{
+              backgroundColor: simulationData ? "#00bfff" : "#555",
+              "&:hover": { backgroundColor: simulationData ? "#009edc" : "#555" },
+              width: "100%",
+            }}
+          >
+            Post-Simulation Action
           </Button>
 
           <Button
