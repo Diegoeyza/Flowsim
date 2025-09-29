@@ -87,7 +87,7 @@ export default function SimulationResult() {
         <ArrowBackIcon />
       </IconButton>
 
-      {/* Navbar / Tabs pinned on top */}
+      {/* Navbar / Tabs */}
       <Box
         sx={{
           display: "flex",
@@ -144,16 +144,15 @@ export default function SimulationResult() {
         {tab === "excel" && (
           <Box
             sx={{
-              width: "calc(100% - 32px)", // leave some padding from sides
-              height: "calc(100% - 120px)", // leave room for navbar & padding
-              overflow: "auto", // both scrolls
+              width: "calc(100% - 32px)", 
+              height: "calc(100% - 120px)", 
+              overflow: "auto", 
               margin: "0 auto",
               border: "1px solid #555",
               borderRadius: 2,
               background: "#1e1e1e",
             }}
           >
-            {/* Inner container with min-width to enable horizontal scroll */}
             <Box sx={{ minWidth: "max-content" }}>
               {/* Header */}
               <Box

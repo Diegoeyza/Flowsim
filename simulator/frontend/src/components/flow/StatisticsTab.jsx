@@ -67,7 +67,7 @@ export default function StatisticsTab({ tableData }) {
 
   // Prepare data for stacked percentages per element
   const stackedData = groupedData.map((el) => {
-    const total = nodeKeys.reduce((sum, k) => sum + (el[k] || 0), 0) || 1; // avoid div by 0
+    const total = nodeKeys.reduce((sum, k) => sum + (el[k] || 0), 0) || 1;
     const obj = { component: el.component };
     nodeKeys.forEach((k) => {
       obj[k] = ((el[k] || 0) / total) * 100;

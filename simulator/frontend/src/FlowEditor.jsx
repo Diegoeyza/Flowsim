@@ -91,6 +91,7 @@ export default function FlowEditor( {user} ) {
   
   const handleStartSimulation = (mode) => {
     console.log("Simulation started");
+    setSimulationData(null)
 
     const sendSim = async () => {
       try {
