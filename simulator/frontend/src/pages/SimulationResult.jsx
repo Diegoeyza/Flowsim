@@ -1,47 +1,74 @@
 import { useState } from "react";
-import { Box, Button, LinearProgress, Typography } from "@mui/material";
+import StatisticsTab from "../components/flow/StatisticsTab";
+import { Box, Button, LinearProgress, Typography, IconButton } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSimulation } from "../context/SimulationContext";
+import { useNavigate, useParams } from "react-router-dom";
 
 export default function SimulationResult() {
   const [tab, setTab] = useState("excel"); // "excel" or "stats"
   const { simulationData } = useSimulation();
-  console.log(simulationData.elem_info)
-  console.log("last item")
-  console.log(simulationData.elem_info)
+  const navigate = useNavigate();
+  const {processId, projectId}=useParams()
 
   if (!simulationData || !simulationData.elem_info) 
     return <p>No simulation results yet.</p>;
 
-
-
   const data = simulationData.elem_info;
-  console.log(data)
-
-  // Get all column keys (time steps, e.g., t1, t2, t3)
   const timeKeys = Object.keys(Object.values(data)[0] || {});
 
-  // Compute progress relative to previous row
-  const computeProgress = (current, previous) => {
-    if (current === null || previous === null) return 0;
-    const diff = parseFloat(current) - parseFloat(previous);
-    return diff > 0 ? diff : 0;
+  const tableData = Object.entries(data).map(([component, values]) => {
+    const newRow = { component };
+    for (const [key, val] of Object.entries(values)) {
+        newRow[key] = val !== null ? parseFloat(val) : null; // keep nulls
+    }
+    return newRow;
+  });
+
+  // Find the maximum numeric value
+  const maxValue = Math.max(
+    ...Object.values(data).flatMap((row) =>
+      timeKeys.map((key) =>
+        row[key] !== null ? parseFloat(row[key]) : -Infinity
+      )
+    )
+  );
+
+  const computeProgress = (current) => {
+    if (current === null || isNaN(current)) return 0;
+    return (current / maxValue) * 100;
   };
 
   return (
     <Box
       sx={{
+        width: "100vw",
+        height: "100vh",
+        display: "flex",
+        flexDirection: "column",
         backgroundColor: "#1e1e1e",
         color: "#f5f5f5",
         fontFamily: "Segoe UI, sans-serif",
-        padding: 3,
-        borderRadius: 2,
-        minWidth: "320px",
-        width: "90%",
-        margin: "0 auto",
+        overflow: "hidden", 
+        position: "relative", 
       }}
     >
-      {/* Tabs */}
-      <Box sx={{ display: "flex", gap: 2, marginBottom: 3 }}>
+      {/* Back arrow */}
+      <IconButton
+        onClick={() => navigate(`/editor/${projectId}/${processId}?process_id=${processId}`)}
+        sx={{
+          position: "absolute",
+          top: "1rem",
+          left: "1rem",
+          color: "white",
+          zIndex: 3,
+        }}
+      >
+        <ArrowBackIcon />
+      </IconButton>
+
+      {/* Navbar / Tabs pinned on top */}
+      <Box sx={{ display: "flex", gap: 2, p: 2, flexShrink: 0, justifyContent: "center" }}>
         <Button
           variant={tab === "excel" ? "contained" : "outlined"}
           onClick={() => setTab("excel")}
@@ -66,102 +93,126 @@ export default function SimulationResult() {
         </Button>
       </Box>
 
-      {tab === "excel" && (
-        <Box sx={{ overflowX: "auto" }}>
-          {/* Header */}
+      {/* Scrollable content */}
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "scroll",
+          overflowX: "auto",
+        }}
+      >
+        {tab === "excel" && (
+  <Box
+    sx={{
+      width: "calc(100% - 32px)", // leave some padding from sides
+      height: "calc(100% - 120px)", // leave room for navbar & padding
+      overflow: "auto",            // both scrolls
+      margin: "0 auto",
+      border: "1px solid #555",
+      borderRadius: 2,
+      background: "#1e1e1e",
+    }}
+  >
+    {/* Inner container with min-width to enable horizontal scroll */}
+    <Box sx={{ minWidth: "max-content" }}>
+      {/* Header */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
+          borderBottom: "1px solid #555",
+          position: "sticky",
+          top: 0,
+          background: "#2c2c2c",
+          zIndex: 2,
+        }}
+      >
+        <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>Item</Box>
+        {timeKeys.map((key) => (
           <Box
+            key={key}
             sx={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${timeKeys.length + 1}, 1fr)`,
-              borderBottom: "1px solid #555",
+              p: 1,
+              fontWeight: "bold",
+              textAlign: "center",
+              borderLeft: "1px solid #555",
             }}
           >
-            <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center", background: "#2c2c2c" }}>
-              Item
-            </Box>
-            {timeKeys.map((key) => (
+            {key}
+          </Box>
+        ))}
+      </Box>
+
+      {/* Rows */}
+      {Object.entries(data).map(([rowName, rowValues]) => (
+        <Box
+          key={rowName}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
+            borderBottom: "1px solid #444",
+          }}
+        >
+          <Box
+            sx={{
+              p: 1,
+              textAlign: "center",
+              fontWeight: 500,
+              borderRight: "1px solid #555",
+              background: "#2c2c2c",
+              position: "sticky",
+              left: 0,
+              zIndex: 1,
+            }}
+          >
+            {rowName}
+          </Box>
+
+          {timeKeys.map((key) => {
+            const value =
+              rowValues[key] !== null ? parseFloat(rowValues[key]) : null;
+            const progress = computeProgress(value);
+
+            return (
               <Box
                 key={key}
                 sx={{
                   p: 1,
-                  fontWeight: "bold",
                   textAlign: "center",
-                  background: "#2c2c2c",
                   borderLeft: "1px solid #555",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 0.5,
+                  alignItems: "center",
                 }}
               >
-                {key}
+                <Typography variant="body2">
+                  {value !== null ? value.toFixed(4) : "-"}
+                </Typography>
+                <LinearProgress
+                  variant="determinate"
+                  value={progress}
+                  sx={{
+                    width: "80%",
+                    height: 8,
+                    borderRadius: 1,
+                    "& .MuiLinearProgress-bar": { backgroundColor: "#00bfff" },
+                    backgroundColor: "#333",
+                  }}
+                />
               </Box>
-            ))}
-          </Box>
-
-          {/* Rows */}
-          {Object.entries(data).map(([rowName, rowValues], rowIndex, arr) => (
-            <Box
-              key={rowName}
-              sx={{
-                display: "grid",
-                gridTemplateColumns: `repeat(${timeKeys.length + 1}, 1fr)`,
-                borderBottom: "1px solid #444",
-              }}
-            >
-              <Box
-                sx={{
-                  p: 1,
-                  textAlign: "center",
-                  fontWeight: 500,
-                  borderRight: "1px solid #555",
-                }}
-              >
-                {rowName}
-              </Box>
-
-              {timeKeys.map((key) => {
-                const value = rowValues[key] !== null ? parseFloat(rowValues[key]) : null;
-                const previousValue =
-                  rowIndex > 0 ? parseFloat(arr[rowIndex - 1][1][key] || 0) : 0;
-                const progress = computeProgress(value, previousValue);
-
-                return (
-                  <Box
-                    key={key}
-                    sx={{
-                      p: 1,
-                      textAlign: "center",
-                      borderLeft: "1px solid #555",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 0.5,
-                      alignItems: "center",
-                    }}
-                  >
-                    <Typography variant="body2">
-                      {value !== null ? value.toFixed(4) : "-"}
-                    </Typography>
-                    <LinearProgress
-                      variant="determinate"
-                      value={progress}
-                      sx={{
-                        width: "80%",
-                        height: 8,
-                        borderRadius: 1,
-                        "& .MuiLinearProgress-bar": { backgroundColor: "#00bfff" },
-                        backgroundColor: "#333",
-                      }}
-                    />
-                  </Box>
-                );
-              })}
-            </Box>
-          ))}
+            );
+          })}
         </Box>
-      )}
+      ))}
+    </Box>
+  </Box>
+)}
 
-      {tab === "stats" && (
-        <Box sx={{ textAlign: "center", color: "#aaa" }}>
-          <Typography variant="body1">Statistics tab content coming soon...</Typography>
-        </Box>
-      )}
+        {tab === "stats" && (
+            <StatisticsTab tableData={tableData} />
+        )}
+      </Box>
     </Box>
   );
 }
