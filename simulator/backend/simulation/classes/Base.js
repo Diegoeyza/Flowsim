@@ -11,6 +11,7 @@ class Base{
         this.mu = model.mu;
         this.lambda = model.lambda;
         this.fixed_time = model.fixed_time;
+        this.fails = model.fails || null;
     }
 }
 

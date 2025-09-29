@@ -12,8 +12,9 @@ class Simulation{
         this.info = {};
         this.output = [];
         this.output_logs = [];
-        this.logs = []
+        this.logs = [];
         this.element_count = {}; // How many of a certain element produced in the whole sim
+        this.fails = [];
     }
 
     schedule(event) {

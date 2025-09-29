@@ -5,6 +5,7 @@ const Transporter = require("./classes/Transporter");
 const Output = require("./classes/Output");
 const ConsumerTransformer = require("./classes/ConsumerTransformer");
 const Selector = require("./classes/Selector");
+const Fail = require("./classes/Fail");
 
 function simulation(config) {
   let { nodes, edges, models, simConfig, mode } = config;
@@ -79,6 +80,12 @@ function simulation(config) {
         sim.element_count[elem] = 0;
       });
     }
+
+    if (component.fails){
+      component.fails.forEach((fail) => {
+        sim.fails.push(new Fail(component, sim, fail))
+      })
+    }
   });
 
   const generators = instances.filter((gen) => gen.type === "Generator");
@@ -86,6 +93,9 @@ function simulation(config) {
   for (const generator of generators) {
     generator.start();
   }
+
+  sim.fails.forEach((fail) => console.log(fail));
+  //sim.fails.forEach((fail) => fail.start());
 
   const output = sim.run(mode);
   return output;

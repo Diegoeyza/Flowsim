@@ -7,7 +7,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   const [sensorSelection, setSensorSelection] = useState("Counter");
   
-
+  console.log(model)
   const handleVariationChange = (idx, idx2, val) => {
     let updatedVariations = model.attrs[idx].value.map((variation) => ({...variation}))
     updatedVariations[idx2].prob = val
@@ -34,7 +34,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
       ...m,
       [model.id]: updatedModel,
     }));
-    console.log(updatedModel)
+    //console.log(updatedModel)
   }
 
   const handleElementChange = (idx) => {
@@ -47,7 +47,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
     } else {
       updatedModel = { ...model, element_id: 0, element: '', attrs: []}
     }
-    console.log(updatedModel)
+    //console.log(updatedModel)
     setModels((m) => ({
       ...m,
       [model.id]: updatedModel,
@@ -70,7 +70,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
   const handleChange = (field, value) => {
     // Create updated model
     const updatedModel = { ...model, [field]: value };
-    console.log(updatedModel)
+    //console.log(updatedModel)
 
     // Update internal model
     setModels((m) => ({

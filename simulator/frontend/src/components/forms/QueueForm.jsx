@@ -81,20 +81,25 @@ function PriorityOrder({ model, handleChange, options }) {
 export default function QueueForm({ model, setModels, setNodes, nodes, elements }) {
 
   const priority = model.priority || [];
-
   const currentSensors = model.sensors.map((sensor) => sensor.type);
-  
+  //console.log(model)
   const [sensorSelection, setSensorSelection] = useState("Counter");
     const n = nodes?.find(n => n.id === model.id) ?? null;
     const elementName = n?.data?.element ?? null;
     useEffect(()=>{
       const e = elementName ? elements.find(el => el.name === elementName) : null;
     }, [elementName])
-    const e = n ? elements.find(el => el.name === n.data.element) : null; 
+    const e = n ? elements.find(el => el.name === n.data.element) : null;
 
-  const handleChange = (field, value) => {
+
+  const handleChange = (field, value, type) => {
     // Create updated model
-    const updatedModel = { ...model, [field]: value };
+    let updatedModel;
+    if (type) {
+      updatedModel = { ...model, [field]: value, priority_elem_type: type };
+    } else {
+      updatedModel = { ...model, [field]: value };
+    }
 
     // Update internal model
     setModels((m) => ({
@@ -159,7 +164,7 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
               <Autocomplete
                 options={e.data.map((el) => el.name)}
                 value={model.priority_field || ""}
-                onChange={(event, newValue) => handleChange("priority_field", newValue)}
+                onChange={(event, newValue) => handleChange("priority_field", newValue, e.data.find(el => el.name === newValue).type)}
                 renderInput={(params) => (
                   <TextField {...params} placeholder="Attribute" variant="outlined" />
                 )}
@@ -188,9 +193,9 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
                     <>
                       <InputLabel>Priority (True or False)</InputLabel>
                       <select
-                        value={model.priority_boolean || "true"}
+                        value={`${model.priority_bool}` || "true"}
                         onChange={(e) =>
-                          handleChange("priority", [e.target.value])
+                          handleChange("priority_bool", e.target.value == "true", field.type)
                         }
                       >
                         <option value={"true"}>True has higher priority</option>
@@ -205,9 +210,9 @@ export default function QueueForm({ model, setModels, setNodes, nodes, elements 
                     <>
                       <InputLabel>Priority (Number)</InputLabel>
                       <select
-                        value={model.priority_number_order || "desc"}
+                        value={model.priority_number || "desc"}
                         onChange={(e) =>
-                          handleChange("priority", [e.target.value])
+                          handleChange("priority_number", e.target.value, field.type)
                         }
                       >
                         <option value="desc">Higher number higher priority</option>
