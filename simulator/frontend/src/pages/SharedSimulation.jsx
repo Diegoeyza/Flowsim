@@ -186,7 +186,7 @@ export default function SharedSimulation() {
       </div>
 
       {/* Body */}
-      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
+      <div style={{ flex: 1, display: "flex", overflow: "hidden", backgroundColor: "#2c2c2c" }}>
         {view === "process" && (
           <ReactFlow
             nodes={nodes}
@@ -283,6 +283,7 @@ export default function SharedSimulation() {
                         }, minmax(120px, 1fr))`,
                         borderBottom: "1px solid #555",
                         position: "sticky",
+                        color: "white",
                         top: 0,
                         background: "#2c2c2c",
                         zIndex: 2,
@@ -350,6 +351,7 @@ export default function SharedSimulation() {
                               background: "#2c2c2c",
                               position: "sticky",
                               left: 0,
+                              color: "white",
                               zIndex: 1,
                             }}
                           >
@@ -375,7 +377,7 @@ export default function SharedSimulation() {
                                   alignItems: "center",
                                 }}
                               >
-                                <Typography variant="body2">
+                                <Typography variant="body2" sx={{color:"white"}}>
                                   {value !== null ? value.toFixed(4) : "-"}
                                 </Typography>
                                 <LinearProgress
@@ -409,7 +411,7 @@ export default function SharedSimulation() {
                               fontWeight: "bold",
                             }}
                           >
-                            <Typography variant="body2">
+                            <Typography variant="body2" sx={{color: "white"}}>
                               {deltaTime.toFixed(4)}
                             </Typography>
                             <LinearProgress

@@ -175,7 +175,7 @@ export default function Elements({ user }) {
       updatedAttribute.type = value;
       updatedAttribute.value =
         value === "text"
-          ? []
+          ? [{ option: "", prob: 0.1 }]
           : value === "number"
           ? 0
           : value === "bool"
@@ -222,7 +222,7 @@ export default function Elements({ user }) {
     setAttrList = setAttributes
   ) => {
     const updatedAttributes = [...attrList];
-    const newVariation = { option: "", prob: 0 };
+    const newVariation = { option: "", prob: 0.1 };
     updatedAttributes[attrIndex].value = [
       ...(updatedAttributes[attrIndex].value || []),
       newVariation,
@@ -361,6 +361,20 @@ export default function Elements({ user }) {
               {attribute.type === "text" && (
                 <div style={{ marginTop: "0.5rem" }}>
                   <h4>Variations</h4>
+
+                  {/* Header row */}
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      fontWeight: "bold",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    <span style={{ width: "150px" }}>Value</span>
+                    <span style={{ width: "120px" }}>Probability</span>
+                  </div>
+
                   {attribute.value?.map((variation, vIndex) => (
                     <div
                       key={vIndex}
@@ -382,26 +396,48 @@ export default function Elements({ user }) {
                             e.target.value
                           )
                         }
+                        style={{ width: "150px" }}
                       />
                       <input
                         type="number"
+                        min="0"
+                        max="1"
                         step="0.01"
-                        placeholder="Probability"
+                        required
+                        placeholder="Probability (0-1)"
                         value={!isNaN(variation.prob) ? variation.prob : ""}
-                        onChange={(e) =>
-                          handleVariationChange(
-                            index,
-                            vIndex,
-                            "prob",
-                            e.target.value
-                          )
-                        }
+                        onChange={(e) => {
+                          let val = parseFloat(e.target.value);
+
+                          if (isNaN(val)) val = "";
+                          else if (val < 0) val = 0;
+                          else if (val > 1) val = 1;
+
+                          handleVariationChange(index, vIndex, "prob", val);
+                        }}
+                        style={{ width: "120px" }}
                       />
                     </div>
                   ))}
+
+                  {/* Warning if probabilities don’t sum to 1 */}
+                  {(() => {
+                    const totalProb = attribute.value?.reduce(
+                      (sum, v) => sum + (parseFloat(v.prob) || 0),
+                      0
+                    );
+                    return totalProb !== 1 ? (
+                      <p style={{ color: "orange", marginTop: "4px" }}>
+                        ⚠️ Probabilities must add up to 1. Current total:{" "}
+                        {totalProb.toFixed(2)}
+                      </p>
+                    ) : null;
+                  })()}
+
                   <button
                     type="button"
                     onClick={() => handleAddVariation(index)}
+                    style={{ marginTop: "0.5rem" }}
                   >
                     Add variation
                   </button>
