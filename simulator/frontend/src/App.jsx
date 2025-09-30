@@ -116,7 +116,12 @@ export default function App() {
           />
 
           {/* share the simulation data */}
-          <Route path="/editor/:projectId/:processId/simulationResults/:simulationId" />
+          <Route 
+            path="/share/process/:simulationId" 
+          />
+          <Route 
+            path="/share/simulationResults/:simulationId" 
+          />
         </Routes>
       </BrowserRouter>
     </SimulationProvider>

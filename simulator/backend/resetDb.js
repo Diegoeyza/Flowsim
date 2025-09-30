@@ -4,8 +4,9 @@ async function resetDatabase() {
   try {
     console.log("⚡ Resetting database...");
 
-    // Drop tables in correct order (to avoid FK issues)
+    // Drop tables in correct order (avoid FK issues)
     await pool.query(`
+      DROP TABLE IF EXISTS simulations CASCADE;
       DROP TABLE IF EXISTS processes CASCADE;
       DROP TABLE IF EXISTS elements CASCADE;
       DROP TABLE IF EXISTS projects CASCADE;
@@ -14,7 +15,7 @@ async function resetDatabase() {
 
     console.log("✅ Old tables dropped");
 
-    // Recreate tables cz I am lazy af
+    // Recreate tables
     await pool.query(`
       CREATE TABLE users (
         id SERIAL PRIMARY KEY,
@@ -25,11 +26,11 @@ async function resetDatabase() {
       );
 
       CREATE TABLE projects (
-          id SERIAL PRIMARY KEY,
-          user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-          name TEXT NOT NULL,
-          description TEXT,
-          created_at TIMESTAMP DEFAULT NOW()
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        description TEXT,
+        created_at TIMESTAMP DEFAULT NOW()
       );
 
       CREATE TABLE elements (
@@ -49,6 +50,15 @@ async function resetDatabase() {
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       );
+
+      CREATE TABLE simulations (
+        id SERIAL PRIMARY KEY,
+        process_id INTEGER REFERENCES processes(id) ON DELETE CASCADE,
+        config JSONB NOT NULL,
+        result JSONB NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+
     `);
 
     console.log("✅ Database recreated successfully!");

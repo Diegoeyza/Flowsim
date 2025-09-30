@@ -319,31 +319,47 @@ app.put("/api/processes/:processId/simulate", async (req, res) => {
   res.json({ ok: true, data: out });
 });
 
-// Process sim step x1
-app.put("/api/processes/:processId/stepSim/step", async (req, res) => {
+// Save a new simulation for a process
+app.post("/api/processes/:processId/simulations", async (req, res) => {
   const { processId } = req.params;
-  console.log("Processing step by step simulation, step x1 for process", processId);
-  res.send({ ok: true });
+  const { config, result } = req.body; // expects { config: {...}, result: {...} }
+
+  try {
+    const insert = await pool.query(
+      `INSERT INTO simulations (process_id, config, result)
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+      [processId, config, result]
+    );
+
+    res.status(201).json(insert.rows[0]); // includes the generated id
+  } catch (err) {
+    console.error("Error saving simulation:", err);
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
-// Process sim step xN
-app.put("/api/processes/:processId/stepSim/steps", async (req, res) => {
-  const { processId } = req.params;
-  let { steps = 1 } = req.body || {};
-  if (steps==="" || steps===0) steps=1
-  console.log(`Processing step by step simulation, step x${steps}`)
-  res.send({ ok: true });
+// Get a single simulation by ID
+app.get("/api/simulations/:simulationId", async (req, res) => {
+  const { simulationId } = req.params;
 
-  
+  try {
+    const result = await pool.query(
+      `SELECT * FROM simulations WHERE id = $1`,
+      [simulationId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Simulation not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error fetching simulation:", err);
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
-// Process sim step reset
-app.put("/api/processes/:processId/stepSim/reset", async (req, res) => {
-  const { processId } = req.params;
-  console.log("Processing step by step simulation, reset")
-
-  
-});
 
 // -------------------------------------------------------------------------------------------
 
