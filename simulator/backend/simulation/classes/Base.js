@@ -9,7 +9,7 @@ class Base{
         this.b = model.b;
         this.sigma = model.sigma;
         this.mu = model.mu;
-        this.lambda = model.lambda;
+        this.lambda = model.lamda;
         this.fixed_time = model.fixed_time;
         this.fails = model.fails || null;
         this.busy = false; // Also for fails
@@ -17,6 +17,12 @@ class Base{
 
         this.target_component_counter = {} // target_elem_counter[instance.id] = 0 o 1, indicando el num de entrada o salida
         this.source_component_counter = {}
+
+        this.Counter;
+        this.Flow;
+        this.MaxMin;
+        this.OnPercentage;
+        this.WorkingPercentage;
     }
 }
 

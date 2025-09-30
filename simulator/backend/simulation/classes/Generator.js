@@ -83,6 +83,9 @@ class Generator extends Base{
         if(!busy){
             console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
             this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
+
+            this.sim.elements.push(elemVal)
+
             this.target_components[0].receive([elemVal])
             this.sim.elem_outputs_counter[this.id] += 1
         }
@@ -117,6 +120,8 @@ class Generator extends Base{
 
         elemVal.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
+
+        this.sim.elements.push(elemVal)
         
         this.sim.elem_outputs_counter[this.id] += 1
         if (this.limited) this.ammount -= 1;
