@@ -16,6 +16,8 @@ class Simulation{
         this.logs = [];
         this.element_count = {}; // How many of a certain element produced in the whole sim
         this.fails = [];
+
+        this.elements = [];
     }
 
     schedule(event) {
@@ -75,10 +77,11 @@ class Simulation{
             console.log(output.stats)
         }
         console.log(this.info)
+        console.log(this.elements)
         if (mode==="full"){
-            return {elem_info: this.info, logs: this.logs}
+            return {elem_info: this.info, logs: this.logs, elements: this.elements}
         }
-        return {elem_info: this.output, logs: this.output_logs}
+        return {elem_info: this.output, logs: this.output_logs, elements: this.elements}
     }
 
     componentsDemand(){

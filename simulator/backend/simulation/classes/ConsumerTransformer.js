@@ -99,6 +99,8 @@ class ConsumerTransformer extends Base{
                 info: Object.fromEntries(this.sim.instances.map((instance) => ([instance.id, null])))
             }
 
+            this.sim.elements.push(elemVal)
+
             this.inner_element_counter[element.element] += 1;
             this.sim.element_count[element.element] += 1;
 
