@@ -88,7 +88,6 @@ class Queue extends Base {
                     return this.element_queue.shift()
                 }
                 if (this.priority_elem_type == 'number') {
-                    console.log('rufo')
                     if (this.priority_number == 'desc'){
                         const maxObj = this.element_queue.length ? this.element_queue.reduce((max, obj) => obj[this.priority_field] > max[this.priority_field] ? obj : max) : null
                         if (maxObj) {
@@ -111,6 +110,17 @@ class Queue extends Base {
                         }
                     }
                     }
+                }
+                if (this.priority_elem_type == 'text') {
+                    for (const pr of this.priority) {
+                        const elem = this.element_queue.filter((el) => el[this.priority_field] == pr)[0];
+                        if (elem) {
+                            //console.log(elem)
+                            this.element_queue = this.element_queue.filter((el) => el.id != elem.id)
+                            return elem
+                        }
+                    }
+                    return this.element_queue.shift()
                 }
         }
     }
