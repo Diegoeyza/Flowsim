@@ -44,7 +44,7 @@ export default function ConsumerTransformerNode({ id, data, style }) {
         ...style,
         display: "flex",
         flexDirection: "row",
-        minWidth: "280px",
+        width: "400px",
         height: `${nodeHeight}px`,
         borderRadius: "10px",
         background: "linear-gradient(145deg, #1c1c1c, #262626)",
