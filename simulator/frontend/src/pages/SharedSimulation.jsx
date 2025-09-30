@@ -29,7 +29,8 @@ export default function SharedSimulation() {
     const fetchSimulation = async () => {
       try {
         const res = await fetch(`${API_URL}/api/simulations/${simulationId}`);
-        if (!res.ok) throw new Error(`Failed to fetch simulation: ${res.status}`);
+        if (!res.ok)
+          throw new Error(`Failed to fetch simulation: ${res.status}`);
         const data = await res.json();
         setSimulationData(data);
       } catch (err) {
@@ -44,7 +45,9 @@ export default function SharedSimulation() {
 
   if (loading)
     return (
-      <div style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}>
+      <div
+        style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}
+      >
         <Atom color="#32cd32" size="medium" />
       </div>
     );
@@ -73,17 +76,49 @@ export default function SharedSimulation() {
   const results = simulationData.result?.elem_info || {};
   const timeKeys = Object.keys(Object.values(results)[0] || {});
 
+  // Table data with Delta Time
   const tableData = Object.entries(results).map(([component, values]) => {
     const newRow = { component };
+    const numericValues = [];
+
     for (const [key, val] of Object.entries(values)) {
-      newRow[key] = val !== null ? parseFloat(val) : null;
+      const numVal = val !== null ? parseFloat(val) : null;
+      newRow[key] = numVal;
+      if (numVal !== null) numericValues.push(numVal);
     }
+
+    // Delta Time = max - min
+    const deltaTime =
+      numericValues.length > 0
+        ? Math.max(...numericValues) - Math.min(...numericValues)
+        : 0;
+
+    newRow["Total Time"] = deltaTime;
     return newRow;
   });
 
+  //progress bar for the last col
+  const maxDelta = Math.max(
+    ...Object.values(results).map((row) => {
+      const numericValues = Object.values(row)
+        .filter((v) => v !== null)
+        .map((v) => parseFloat(v));
+      return numericValues.length > 0
+        ? Math.max(...numericValues) - Math.min(...numericValues)
+        : 0;
+    })
+  );
+
+  const computeDeltaProgress = (delta) => {
+    if (delta === null || isNaN(delta)) return 0;
+    return maxDelta === 0 ? 0 : (delta / maxDelta) * 100;
+  };
+
   const maxValue = Math.max(
     ...Object.values(results).flatMap((row) =>
-      timeKeys.map((key) => (row[key] !== null ? parseFloat(row[key]) : -Infinity))
+      timeKeys.map((key) =>
+        row[key] !== null ? parseFloat(row[key]) : -Infinity
+      )
     )
   );
 
@@ -102,7 +137,14 @@ export default function SharedSimulation() {
   };
 
   return (
-    <div style={{ width: "100vw", height: "100vh", display: "flex", flexDirection: "column" }}>
+    <div
+      style={{
+        width: "100vw",
+        height: "100vh",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
       {/* Header */}
       <div
         style={{
@@ -163,7 +205,14 @@ export default function SharedSimulation() {
         )}
 
         {view === "results" && (
-          <Box sx={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
             {/* Tabs */}
             <Box
               sx={{
@@ -225,10 +274,13 @@ export default function SharedSimulation() {
                   }}
                 >
                   <Box sx={{ minWidth: "max-content" }}>
+                    {/* Header */}
                     <Box
                       sx={{
                         display: "grid",
-                        gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
+                        gridTemplateColumns: `repeat(${
+                          timeKeys.length + 2
+                        }, minmax(120px, 1fr))`,
                         borderBottom: "1px solid #555",
                         position: "sticky",
                         top: 0,
@@ -236,7 +288,11 @@ export default function SharedSimulation() {
                         zIndex: 2,
                       }}
                     >
-                      <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>Item</Box>
+                      <Box
+                        sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}
+                      >
+                        Item
+                      </Box>
                       {timeKeys.map((key) => (
                         <Box
                           key={key}
@@ -250,67 +306,129 @@ export default function SharedSimulation() {
                           {key}
                         </Box>
                       ))}
-                    </Box>
-
-                    {Object.entries(results).map(([rowName, rowValues]) => (
                       <Box
-                        key={rowName}
                         sx={{
-                          display: "grid",
-                          gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
-                          borderBottom: "1px solid #444",
+                          p: 1,
+                          fontWeight: "bold",
+                          textAlign: "center",
+                          borderLeft: "1px solid #555",
+                          backgroundColor: "#444",
                         }}
                       >
+                        Total Time
+                      </Box>
+                    </Box>
+
+                    {/* Rows */}
+                    {Object.entries(results).map(([rowName, rowValues]) => {
+                      const numericValues = Object.values(rowValues)
+                        .filter((v) => v !== null)
+                        .map((v) => parseFloat(v));
+                      const deltaTime =
+                        numericValues.length > 0
+                          ? Math.max(...numericValues) -
+                            Math.min(...numericValues)
+                          : 0;
+
+                      return (
                         <Box
+                          key={rowName}
                           sx={{
-                            p: 1,
-                            textAlign: "center",
-                            fontWeight: 500,
-                            borderRight: "1px solid #555",
-                            background: "#2c2c2c",
-                            position: "sticky",
-                            left: 0,
-                            zIndex: 1,
+                            display: "grid",
+                            gridTemplateColumns: `repeat(${
+                              timeKeys.length + 2
+                            }, minmax(120px, 1fr))`,
+                            borderBottom: "1px solid #444",
                           }}
                         >
-                          {rowName}
-                        </Box>
+                          <Box
+                            sx={{
+                              p: 1,
+                              textAlign: "center",
+                              fontWeight: 500,
+                              borderRight: "1px solid #555",
+                              background: "#2c2c2c",
+                              position: "sticky",
+                              left: 0,
+                              zIndex: 1,
+                            }}
+                          >
+                            {rowName}
+                          </Box>
 
-                        {timeKeys.map((key) => {
-                          const value = rowValues[key] !== null ? parseFloat(rowValues[key]) : null;
-                          const progress = computeProgress(value);
-                          return (
-                            <Box
-                              key={key}
-                              sx={{
-                                p: 1,
-                                textAlign: "center",
-                                borderLeft: "1px solid #555",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 0.5,
-                                alignItems: "center",
-                              }}
-                            >
-                              <Typography variant="body2">
-                                {value !== null ? value.toFixed(4) : "-"}
-                              </Typography>
-                              <LinearProgress
-                                variant="determinate"
-                                value={progress}
+                          {timeKeys.map((key) => {
+                            const value =
+                              rowValues[key] !== null
+                                ? parseFloat(rowValues[key])
+                                : null;
+                            const progress = computeProgress(value);
+                            return (
+                              <Box
+                                key={key}
                                 sx={{
-                                  width: "80%",
-                                  height: 8,
-                                  borderRadius: 1,
-                                  "& .MuiLinearProgress-bar": { backgroundColor: "#00bfff" },
-                                  backgroundColor: "#333",
+                                  p: 1,
+                                  textAlign: "center",
+                                  borderLeft: "1px solid #555",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: 0.5,
+                                  alignItems: "center",
                                 }}
-                              />
-                            </Box>
-                          );
-                        })}
-                      </Box>
-                    ))}
+                              >
+                                <Typography variant="body2">
+                                  {value !== null ? value.toFixed(4) : "-"}
+                                </Typography>
+                                <LinearProgress
+                                  variant="determinate"
+                                  value={progress}
+                                  sx={{
+                                    width: "80%",
+                                    height: 8,
+                                    borderRadius: 1,
+                                    "& .MuiLinearProgress-bar": {
+                                      backgroundColor: "#00bfff",
+                                    },
+                                    backgroundColor: "#333",
+                                  }}
+                                />
+                              </Box>
+                            );
+                          })}
+
+                          {/* Delta Time Column */}
+                          <Box
+                            sx={{
+                              p: 1,
+                              textAlign: "center",
+                              borderLeft: "1px solid #555",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 0.5,
+                              alignItems: "center",
+                              backgroundColor: "#444",
+                              fontWeight: "bold",
+                            }}
+                          >
+                            <Typography variant="body2">
+                              {deltaTime.toFixed(4)}
+                            </Typography>
+                            <LinearProgress
+                              variant="determinate"
+                              value={computeDeltaProgress(deltaTime)}
+                              sx={{
+                                width: "80%",
+                                height: 8,
+                                borderRadius: 1,
+                                "& .MuiLinearProgress-bar": {
+                                  backgroundColor: "#00ff7f",
+                                },
+                                backgroundColor: "#333",
+                              }}
+                            />
+                          </Box>
+                        </Box>
+                      );
+                    })}
                   </Box>
                 </Box>
               )}

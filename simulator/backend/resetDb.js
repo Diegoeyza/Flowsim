@@ -58,15 +58,27 @@ async function resetDatabase() {
         result JSONB NOT NULL,
         created_at TIMESTAMP DEFAULT NOW()
       );
-
     `);
 
     console.log("✅ Database recreated successfully!");
   } catch (err) {
     console.error("❌ Error resetting database:", err);
-  } finally {
-    await pool.end();
+    throw err;
   }
 }
 
-// resetDatabase();
+
+module.exports = resetDatabase;
+
+// If run directly with `node resetDb.js`, reset DB and exit (if ran using the api it will not close the app now)
+if (require.main === module) {
+  resetDatabase()
+    .then(() => {
+      console.log("✨ Done!");
+      return pool.end();
+    })
+    .catch((err) => {
+      console.error("❌ Fatal error:", err);
+      return pool.end();
+    });
+}

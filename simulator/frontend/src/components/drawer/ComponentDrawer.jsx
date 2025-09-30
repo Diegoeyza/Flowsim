@@ -16,27 +16,29 @@ export default function ComponentDrawer({
     switch (componentSelection) {
       case "Generator":
         instance = new Generator(id);
-        nodeData = { element: instance.element, amount: instance.amount, limited: instance.limited, on_demand: instance.on_demand, name: instance.name, element_type: instance.element };
+        nodeData = { element: instance.element, amount: instance.amount, limited: instance.limited, on_demand: instance.on_demand, name: instance.name, element_type: instance.element, identifier: id };
         break;
       case "Queue":
         instance = new Queue(id);
-        nodeData = { inputs: instance.inputs, outputs: instance.outputs, capacity: instance.capacity, strategy: instance.strategy, limited: instance.limited, name: instance.name, element_type: null };
+        
+        nodeData = { inputs: instance.inputs, outputs: instance.outputs, capacity: instance.capacity, strategy: instance.strategy, limited: instance.limited, name: instance.name, element_type: null, identifier: id };
+        console.log(nodeData)
         break;
       case "Selector":
         instance = new Selector(id);
-        nodeData = { inputs: instance.inputs, outputs: instance.outputs, strategy: instance.strategy, name: instance.name, element_type: null };
+        nodeData = { inputs: instance.inputs, outputs: instance.outputs, strategy: instance.strategy, name: instance.name, element_type: null, identifier: id };
         break;
       case "Transporter":
         instance = new Transporter(id);
-        nodeData = { mode: instance.mode, travel_time_distribution: instance.travel_time_distribution, name: instance.name, element_type: null };
+        nodeData = { mode: instance.mode, travel_time_distribution: instance.travel_time_distribution, name: instance.name, element_type: null, identifier: id };
         break;
       case "Consumer/Transformer":
         instance = new ConsumerTransformer(id);
-        nodeData = { inputs: instance.inputs, outputs: instance.outputs, output_element: instance.output_element, time_distribution: instance.time_distribution, name: instance.name, element_type: null, element_output_type: null };
+        nodeData = { inputs: instance.inputs, outputs: instance.outputs, output_element: instance.output_element, time_distribution: instance.time_distribution, name: instance.name, element_type: null, element_output_type: null, identifier: id };
         break;
       case "Output":
         instance = new Output(id);
-        nodeData = { inputs: instance.inputs, name: instance.name, element_type: null };
+        nodeData = { inputs: instance.inputs, name: instance.name, element_type: null, identifier: id };
         break;
       default:
         instance = { id, type: componentSelection };

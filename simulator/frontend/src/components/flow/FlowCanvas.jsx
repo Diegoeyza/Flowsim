@@ -15,14 +15,14 @@ function autoLayoutNodes(nodes, edges) {
   const dagreGraph = new dagre.graphlib.Graph();
   dagreGraph.setDefaultEdgeLabel(() => ({}));
 
-  const nodeWidth = 180;
-  const nodeHeight = 100;
+  const nodeWidth = 200;
+  const nodeHeight = 130;
 
   dagreGraph.setGraph({ rankdir: "LR" }); // LR = left to right layout
 
   nodes.forEach((node) => {
     if (node.type==="Consumer/Transformer"){
-      dagreGraph.setNode(node.id, { width: 400, height: nodeHeight });
+      dagreGraph.setNode(node.id, { width: 700, height: nodeHeight });
     }
     else{
       dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
@@ -43,7 +43,6 @@ function autoLayoutNodes(nodes, edges) {
         x: nodeWithPos.x - nodeWidth / 2,
         y: nodeWithPos.y - nodeHeight / 2,
       },
-      // optionally set positionAbsolute if using react-flow v11+
       positionAbsolute: { x: nodeWithPos.x - nodeWidth / 2, y: nodeWithPos.y - nodeHeight / 2 },
     };
   });
@@ -138,26 +137,28 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
               addWarning(`${targetNode.type} node must have the same element for every connection`);
               return nds;
             }
-            setEdges((eds) =>
-              addEdge(
-                {
-                  ...params,
-                  animated: true,
-                  style: {
-                    stroke: "#09ff11ff",
-                    strokeWidth: 3,
-                    strokeDasharray: "5 5",
-                  },
-                  markerEnd: {
-                    type: "arrow",
-                    width: 10,
-                    height: 10,
-                    color: "#09ff11ff",
-                  },
-                },
-                eds
-              )
-            );
+setEdges((eds) =>
+  addEdge(
+    {
+      ...params,
+      animated: true, 
+      style: {
+        stroke: '#09ff11',     
+        strokeWidth: 3,          
+        strokeDasharray: '6 4',  
+        filter: 'drop-shadow(0 0 4px #09ff11aa)', 
+      },
+      markerEnd: {
+        type: 'arrow',           
+        width: 10,
+        height: 10,
+        color: '#09ff11',       
+      },
+    },
+    eds
+  )
+);
+
             return nds;
           }  
 
@@ -168,26 +169,28 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         }
 
         // no restrictions, just connect
-        setEdges((eds) =>
-          addEdge(
-            {
-              ...params,
-              animated: true, 
-              style: {
-                stroke: '#09ff11ff',      
-                strokeWidth: 3,         
-                strokeDasharray: '5 5', 
-              },
-              markerEnd: {
-                type: 'arrow',   
-                width: 10,
-                height: 10,
-                color: '#09ff11ff',
-              },
-            },
-            eds
-          )
-        );
+setEdges((eds) =>
+  addEdge(
+    {
+      ...params,
+      animated: true, 
+      style: {
+        stroke: '#09ff11',  
+        strokeWidth: 3,       
+        strokeDasharray: '6 4',  
+        filter: 'drop-shadow(0 0 4px #09ff11aa)', 
+      },
+      markerEnd: {
+        type: 'arrow',          
+        width: 10,
+        height: 10,
+        color: '#09ff11',       
+      },
+    },
+    eds
+  )
+);
+
         return nds;
       });
     },

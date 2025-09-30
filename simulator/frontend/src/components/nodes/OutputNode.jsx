@@ -1,17 +1,28 @@
-import { Handle, Position } from "@xyflow/react";
-import { useUpdateNodeInternals } from "@xyflow/react";
+import { Handle, Position, useUpdateNodeInternals } from "@xyflow/react";
 import { useEffect } from "react";
 
 export default function OutputNode({ id, data, style }) {
   const hasSensors = Boolean(data.sensors?.length);
   const hasFails = Boolean(data.fails?.length);
   const inputs = data.inputs || 1;
+  const identifier = data.identifier || "X";
 
   const updateNodeInternals = useUpdateNodeInternals();
 
   useEffect(() => {
     updateNodeInternals(id);
   }, [data.inputs, id, updateNodeInternals]);
+
+  // Common handle style
+  const baseHandleStyle = {
+    width: "14px",
+    height: "14px",
+    borderRadius: "50%",
+    border: "2px solid #29b6f6",
+    background: "#0d47a1",
+    boxShadow: "0 0 8px #29b6f6aa",
+    cursor: "crosshair",
+  };
 
   return (
     <div
@@ -20,45 +31,74 @@ export default function OutputNode({ id, data, style }) {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        padding: "10px",
-        minWidth: "120px",
-        borderRadius: "8px",
-        backgroundColor: "#fce4ec",
-        boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-        color: "#222",
+        padding: "12px",
+        minWidth: "150px",
+        borderRadius: "10px",
+        background: "linear-gradient(145deg, #1c1c1c, #262626)",
+        border: "1px solid #3a3a3a",
+        boxShadow: "0 0 6px rgba(0, 200, 255, 0.15)",
+        color: "#e0e0e0",
         fontSize: "0.85rem",
         textAlign: "center",
+        position: "relative",
       }}
     >
+      {/* Identifier in top-right */}
+      <div
+        style={{
+          position: "absolute",
+          top: "6px",
+          right: "8px",
+          fontSize: "0.7rem",
+          fontWeight: "bold",
+          color: "#29b6f6",
+          backgroundColor: "rgba(41, 182, 246, 0.1)",
+          padding: "2px 6px",
+          borderRadius: "6px",
+          border: "1px solid #29b6f655",
+        }}
+      >
+        {identifier}
+      </div>
+
       {/* Node title */}
-      <strong style={{ fontSize: "1rem", marginBottom: "4px" }}>
-        {data.name}
+      <strong
+        style={{
+          fontSize: "1rem",
+          marginBottom: "6px",
+          color: "#29b6f6",
+          letterSpacing: "0.5px",
+        }}
+      >
+        {data.name || "Output"}
       </strong>
 
       {/* Element badge */}
       <div
         style={{
           marginBottom: "6px",
-          padding: "2px 6px",
-          backgroundColor: "#f06292",
+          padding: "3px 8px",
+          backgroundColor: "#1565c0",
           borderRadius: "12px",
           fontSize: "0.75rem",
           fontWeight: 500,
+          color: "#fff",
         }}
       >
         Element: {data.element_type || "Void"}
       </div>
 
       {/* Sensor / Fail indicators */}
-      <div style={{ display: "flex", gap: "4px", marginBottom: "4px" }}>
+      <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
         {hasSensors && (
           <div
             title="Has Sensors"
             style={{
-              width: "10px",
-              height: "10px",
+              width: "12px",
+              height: "12px",
               backgroundColor: "#ffb300",
               borderRadius: "50%",
+              boxShadow: "0 0 6px #ffb30077",
             }}
           />
         )}
@@ -66,10 +106,11 @@ export default function OutputNode({ id, data, style }) {
           <div
             title="Has Fails"
             style={{
-              width: "10px",
-              height: "10px",
+              width: "12px",
+              height: "12px",
               backgroundColor: "#e53935",
               borderRadius: "50%",
+              boxShadow: "0 0 6px #e5393577",
             }}
           />
         )}
@@ -83,8 +124,9 @@ export default function OutputNode({ id, data, style }) {
           position={Position.Left}
           id={`in-${i}`}
           style={{
+            ...baseHandleStyle,
+            left: "-5px", // keep slightly outside border
             top: `${((i + 1) / (inputs + 1)) * 100}%`,
-            background: "#555",
           }}
         />
       ))}
