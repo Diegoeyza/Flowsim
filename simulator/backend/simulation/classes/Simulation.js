@@ -10,6 +10,7 @@ class Simulation{
         this.elem_outputs_counter = {}; // How many elements exit a node
         this.instances;
         this.info = {};
+        this.sensor_info = {};
         this.output = [];
         this.output_logs = [];
         this.logs = [];

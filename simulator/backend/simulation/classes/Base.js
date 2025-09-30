@@ -14,6 +14,9 @@ class Base{
         this.fails = model.fails || null;
         this.busy = false; // Also for fails
         this.current_fails = 0;
+
+        this.target_component_counter = {} // target_elem_counter[instance.id] = 0 o 1, indicando el num de entrada o salida
+        this.source_component_counter = {}
     }
 }
 
