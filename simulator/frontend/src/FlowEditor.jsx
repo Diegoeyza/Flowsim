@@ -125,7 +125,7 @@ export default function FlowEditor( {user} ) {
       console.log("Simulation shared successfully:", savedSimulation);
 
       // You can generate a shareable URL using the returned id
-      const shareableUrl = `${window.location.origin}/simulation/${savedSimulation.id}`;
+      const shareableUrl = `${window.location.origin}/share/${savedSimulation.id}`;
       console.log("Shareable URL:", shareableUrl);
 
       return shareableUrl; // optional: return it for showing in UI

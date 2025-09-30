@@ -10,6 +10,7 @@ import FlowEditorPage from "./FlowEditor";
 import Processes from "./pages/ProcessesPage";
 import Elements from "./pages/ElementsPage";
 import SimulationResult from "./pages/SimulationResult";
+import SharedSimulation from "./pages/SharedSimulation";
 import { SimulationProvider } from "./context/SimulationContext";
 
 import Navbar from "./components/Navbar";
@@ -117,10 +118,8 @@ export default function App() {
 
           {/* share the simulation data */}
           <Route 
-            path="/share/process/:simulationId" 
-          />
-          <Route 
-            path="/share/simulationResults/:simulationId" 
+            path="/share/:simulationId" 
+            element={<SharedSimulation />}
           />
         </Routes>
       </BrowserRouter>

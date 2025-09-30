@@ -352,6 +352,7 @@ app.get("/api/simulations/:simulationId", async (req, res) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Simulation not found" });
     }
+    console.log("getting simulation shared")
 
     res.json(result.rows[0]);
   } catch (err) {
