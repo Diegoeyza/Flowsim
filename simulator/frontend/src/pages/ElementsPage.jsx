@@ -2,22 +2,27 @@ import { useNavigate, useParams } from "react-router-dom";
 import "../CSSstyles/ElementsPage.css";
 import { useState, useEffect } from "react";
 import { API_URL } from "../config";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconButton } from "@mui/material";
 
 export default function Elements({ user }) {
   const { projectId } = useParams();
   const navigate = useNavigate();
 
   const [elementName, setElementName] = useState("");
-  const [attributes, setAttributes] = useState([{ type: null, name: "", value: null }]);
+  const [attributes, setAttributes] = useState([
+    { type: null, name: "", value: null },
+  ]);
   const [elements, setElements] = useState([]);
   const [selectedElement, setSelectedElement] = useState(null);
-
 
   //fetch
   useEffect(() => {
     const fetchElements = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/projects/${projectId}/elements`);
+        const response = await fetch(
+          `${API_URL}/api/projects/${projectId}/elements`
+        );
         if (!response.ok) throw new Error("Failed to fetch elements");
         const data = await response.json();
         setElements(data);
@@ -29,19 +34,25 @@ export default function Elements({ user }) {
     fetchElements();
   }, [projectId]);
 
-// create
+  // create
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const sanitizedAttributes = attributes.map(attr => {
+    const sanitizedAttributes = attributes.map((attr) => {
       if (attr.type === "number") {
-        return { ...attr, value: attr.value === "" || attr.value === null ? null : parseFloat(attr.value) };
+        return {
+          ...attr,
+          value:
+            attr.value === "" || attr.value === null
+              ? null
+              : parseFloat(attr.value),
+        };
       }
       if (attr.type === "text") {
         return {
           ...attr,
           value: Array.isArray(attr.value)
-            ? attr.value.map(v => ({
+            ? attr.value.map((v) => ({
                 option: v.option ?? "",
                 prob: isNaN(parseFloat(v.prob)) ? 0 : parseFloat(v.prob),
               }))
@@ -68,11 +79,69 @@ export default function Elements({ user }) {
       if (!response.ok) throw new Error("Failed to create element");
 
       const createdElement = await response.json();
-      setElements(prev => [...prev, createdElement]);
+      setElements((prev) => [...prev, createdElement]);
       resetForm();
     } catch (err) {
       console.error(err);
       alert("Error creating element");
+    }
+  };
+
+  const handleSaveChanges = async () => {
+    if (!selectedElement) return;
+
+    const sanitizedAttributes = attributes.map((attr) => {
+      if (attr.type === "number") {
+        return {
+          ...attr,
+          value:
+            attr.value === "" || attr.value === null
+              ? null
+              : parseFloat(attr.value),
+        };
+      }
+      if (attr.type === "text") {
+        return {
+          ...attr,
+          value: Array.isArray(attr.value)
+            ? attr.value.map((v) => ({
+                option: v.option ?? "",
+                prob: isNaN(parseFloat(v.prob)) ? 0 : parseFloat(v.prob),
+              }))
+            : [],
+        };
+      }
+      return attr;
+    });
+
+    const updatedElement = {
+      ...selectedElement,
+      name: selectedElement.name,
+      data: sanitizedAttributes,
+      project_id: parseInt(projectId),
+    };
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/elements/${selectedElement.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedElement),
+        }
+      );
+
+      if (!response.ok) throw new Error("Failed to update element");
+
+      const updated = await response.json();
+      setElements((prev) =>
+        prev.map((el) => (el.id === updated.id ? updated : el))
+      );
+      setSelectedElement(updated); // update editor state
+      alert("Changes saved!");
+    } catch (err) {
+      console.error(err);
+      alert("Error updating element");
     }
   };
 
@@ -81,21 +150,37 @@ export default function Elements({ user }) {
   const resetForm = () => {
     setElementName("");
     setAttributes(initialAttributes);
-    setSelectedElement(null); // optional: deselect any element being edited
+    setSelectedElement(null);
   };
 
   // === Attribute helpers ===
-  const handleAddAttribute = (attrList = attributes, setAttrList = setAttributes) => {
+  const handleAddAttribute = (
+    attrList = attributes,
+    setAttrList = setAttributes
+  ) => {
     setAttrList([...attrList, { type: null, name: "", value: null }]);
   };
 
-  const handleAttrChange = (field, value, index, attrList = attributes, setAttrList = setAttributes) => {
+  const handleAttrChange = (
+    field,
+    value,
+    index,
+    attrList = attributes,
+    setAttrList = setAttributes
+  ) => {
     const updatedAttributes = [...attrList];
     const updatedAttribute = { ...updatedAttributes[index] };
 
     if (field === "type") {
       updatedAttribute.type = value;
-      updatedAttribute.value = value === "text" ? [] : value === "number" ? 0 : value === "bool" ? true : null;
+      updatedAttribute.value =
+        value === "text"
+          ? []
+          : value === "number"
+          ? 0
+          : value === "bool"
+          ? true
+          : null;
     } else if (field === "value" && updatedAttribute.type === "number") {
       updatedAttribute.value = value === "" ? "" : parseFloat(value);
     } else {
@@ -106,23 +191,42 @@ export default function Elements({ user }) {
     setAttrList(updatedAttributes);
   };
 
-  const handleVariationChange = (attrIndex, variationIndex, field, newValue, attrList = attributes, setAttrList = setAttributes) => {
+  const handleVariationChange = (
+    attrIndex,
+    variationIndex,
+    field,
+    newValue,
+    attrList = attributes,
+    setAttrList = setAttributes
+  ) => {
     const updatedAttributes = [...attrList];
     const updatedVariations = [...(updatedAttributes[attrIndex].value || [])];
 
     updatedVariations[variationIndex] = {
       ...updatedVariations[variationIndex],
-      [field]: field === "prob" ? (isNaN(parseFloat(newValue)) ? 0 : parseFloat(newValue)) : newValue ?? "",
+      [field]:
+        field === "prob"
+          ? isNaN(parseFloat(newValue))
+            ? 0
+            : parseFloat(newValue)
+          : newValue ?? "",
     };
 
     updatedAttributes[attrIndex].value = updatedVariations;
     setAttrList(updatedAttributes);
   };
 
-  const handleAddVariation = (attrIndex, attrList = attributes, setAttrList = setAttributes) => {
+  const handleAddVariation = (
+    attrIndex,
+    attrList = attributes,
+    setAttrList = setAttributes
+  ) => {
     const updatedAttributes = [...attrList];
     const newVariation = { option: "", prob: 0 };
-    updatedAttributes[attrIndex].value = [...(updatedAttributes[attrIndex].value || []), newVariation];
+    updatedAttributes[attrIndex].value = [
+      ...(updatedAttributes[attrIndex].value || []),
+      newVariation,
+    ];
     setAttrList(updatedAttributes);
   };
 
@@ -134,16 +238,28 @@ export default function Elements({ user }) {
   const handleCloseEditor = () => {
     setSelectedElement(null);
     resetForm();
-  }
+  };
 
   return (
     <div className="process-container">
-      <div className="process-card">
+      <div className="process-card" style={{ position: "relative" }}>
+        <IconButton
+          onClick={() => navigate(`/processes/${projectId}`)}
+          style={{
+            position: "absolute",
+            top: "1rem",
+            left: "1rem",
+            color: "white",
+          }}
+        >
+          <ArrowBackIcon />
+        </IconButton>
         <h1 className="home-title">Project Elements</h1>
 
         {/* Elements list */}
-        <div className="recent-projects"           
-        style={{
+        <div
+          className="recent-projects"
+          style={{
             width: "100%",
             marginTop: "1rem",
             maxHeight: "130px",
@@ -152,7 +268,8 @@ export default function Elements({ user }) {
             padding: "0.5rem",
             backgroundColor: "#2a2a2a",
             borderRadius: "12px",
-          }}>
+          }}
+        >
           {elements.length ? (
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {elements.map((el) => (
@@ -184,7 +301,11 @@ export default function Elements({ user }) {
         <form onSubmit={handleSubmit} style={{ marginTop: "1rem" }}>
           <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
             <label>Element Name</label>
-            <input type="text" value={elementName} onChange={(e) => setElementName(e.target.value)} />
+            <input
+              type="text"
+              value={elementName}
+              onChange={(e) => setElementName(e.target.value)}
+            />
           </div>
 
           <h4>Attributes</h4>
@@ -196,40 +317,103 @@ export default function Elements({ user }) {
                   type="text"
                   placeholder="Attribute Name"
                   value={attribute.name}
-                  onChange={(e) => handleAttrChange("name", e.target.value, index)}
+                  onChange={(e) =>
+                    handleAttrChange("name", e.target.value, index)
+                  }
                 />
-                <select value={attribute.type ?? ""} onChange={(e) => handleAttrChange("type", e.target.value, index)}>
+                <select
+                  value={attribute.type ?? ""}
+                  onChange={(e) =>
+                    handleAttrChange("type", e.target.value, index)
+                  }
+                >
                   <option value="">Select a value type</option>
                   <option value="bool">Boolean</option>
                   <option value="text">Categoric</option>
                   <option value="number">Number</option>
                 </select>
                 {attribute.type === "bool" && (
-                  <select value={attribute.value ?? true} onChange={(e) => handleAttrChange("value", e.target.value === "true", index)}>
+                  <select
+                    value={attribute.value ?? true}
+                    onChange={(e) =>
+                      handleAttrChange(
+                        "value",
+                        e.target.value === "true",
+                        index
+                      )
+                    }
+                  >
                     <option value={true}>True</option>
                     <option value={false}>False</option>
                   </select>
                 )}
-                {attribute.type === "number" && <input type="number" value={attribute.value ?? 0} onChange={(e) => handleAttrChange("value", e.target.value, index)} />}
+                {attribute.type === "number" && (
+                  <input
+                    type="number"
+                    value={attribute.value ?? 0}
+                    onChange={(e) =>
+                      handleAttrChange("value", e.target.value, index)
+                    }
+                  />
+                )}
               </div>
 
               {attribute.type === "text" && (
                 <div style={{ marginTop: "0.5rem" }}>
                   <h4>Variations</h4>
                   {attribute.value?.map((variation, vIndex) => (
-                    <div key={vIndex} style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
-                      <input type="text" placeholder="Value" value={variation.option} onChange={(e) => handleVariationChange(index, vIndex, "option", e.target.value)} />
-                      <input type="number" step="0.01" placeholder="Probability" value={variation.prob !== NaN ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
+                    <div
+                      key={vIndex}
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      <input
+                        type="text"
+                        placeholder="Value"
+                        value={variation.option}
+                        onChange={(e) =>
+                          handleVariationChange(
+                            index,
+                            vIndex,
+                            "option",
+                            e.target.value
+                          )
+                        }
+                      />
+                      <input
+                        type="number"
+                        step="0.01"
+                        placeholder="Probability"
+                        value={!isNaN(variation.prob) ? variation.prob : ""}
+                        onChange={(e) =>
+                          handleVariationChange(
+                            index,
+                            vIndex,
+                            "prob",
+                            e.target.value
+                          )
+                        }
+                      />
                     </div>
                   ))}
-                  <button type="button" onClick={() => handleAddVariation(index)}>Add variation</button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddVariation(index)}
+                  >
+                    Add variation
+                  </button>
                 </div>
               )}
             </div>
           ))}
 
           <div style={{ marginTop: "0.5rem" }}>
-            <button type="button" onClick={() => handleAddAttribute()}>Add attribute</button>
+            <button type="button" onClick={() => handleAddAttribute()}>
+              Add attribute
+            </button>
           </div>
           <div style={{ marginTop: "0.5rem" }}>
             <button type="submit">Add Element</button>
@@ -253,48 +437,125 @@ export default function Elements({ user }) {
             zIndex: 1000,
           }}
         >
-          <div style={{ backgroundColor: "#1f1f1f", padding: "1rem", borderRadius: "12px", width: "500px", maxHeight: "80vh", overflowY: "auto" }}>
-            <button style={{ float: "right" }} onClick={handleCloseEditor}>Close</button>
+          <div
+            style={{
+              backgroundColor: "#1f1f1f",
+              padding: "1rem",
+              borderRadius: "12px",
+              width: "500px",
+              maxHeight: "80vh",
+              overflowY: "auto",
+            }}
+          >
+            <button style={{ float: "right" }} onClick={handleCloseEditor}>
+              Close
+            </button>
             <h3>Editing Element: {selectedElement.name}</h3>
             {attributes.map((attribute, index) => (
               <div key={index} style={{ marginBottom: "0.5rem" }}>
                 <hr />
-                <div style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
+                <div
+                  style={{ display: "flex", gap: "8px", marginBottom: "4px" }}
+                >
                   <input
                     type="text"
                     placeholder="Attribute Name"
                     value={attribute.name}
-                    onChange={(e) => handleAttrChange("name", e.target.value, index)}
+                    onChange={(e) =>
+                      handleAttrChange("name", e.target.value, index)
+                    }
                   />
-                  <select value={attribute.type ?? ""} onChange={(e) => handleAttrChange("type", e.target.value, index)}>
+                  <select
+                    value={attribute.type ?? ""}
+                    onChange={(e) =>
+                      handleAttrChange("type", e.target.value, index)
+                    }
+                  >
                     <option value="">Select a value type</option>
                     <option value="bool">Boolean</option>
                     <option value="text">Categoric</option>
                     <option value="number">Number</option>
                   </select>
                   {attribute.type === "bool" && (
-                    <select value={attribute.value ?? true} onChange={(e) => handleAttrChange("value", e.target.value === "true", index)}>
+                    <select
+                      value={attribute.value ?? true}
+                      onChange={(e) =>
+                        handleAttrChange(
+                          "value",
+                          e.target.value === "true",
+                          index
+                        )
+                      }
+                    >
                       <option value={true}>True</option>
                       <option value={false}>False</option>
                     </select>
                   )}
-                  {attribute.type === "number" && <input type="number" value={attribute.value ?? 0} onChange={(e) => handleAttrChange("value", e.target.value, index)} />}
+                  {attribute.type === "number" && (
+                    <input
+                      type="number"
+                      value={attribute.value ?? 0}
+                      onChange={(e) =>
+                        handleAttrChange("value", e.target.value, index)
+                      }
+                    />
+                  )}
                 </div>
 
                 {attribute.type === "text" && (
                   <div style={{ marginTop: "0.5rem" }}>
                     <h4>Variations</h4>
                     {attribute.value?.map((variation, vIndex) => (
-                      <div key={vIndex} style={{ display: "flex", gap: "8px", marginBottom: "4px" }}>
-                        <input type="text" placeholder="Value" value={variation.option} onChange={(e) => handleVariationChange(index, vIndex, "option", e.target.value)} />
-                        <input type="number" step="0.01" placeholder="Probability" value={variation.prob !== NaN ? variation.prob : ""} onChange={(e) => handleVariationChange(index, vIndex, "prob", e.target.value)} />
+                      <div
+                        key={vIndex}
+                        style={{
+                          display: "flex",
+                          gap: "8px",
+                          marginBottom: "4px",
+                        }}
+                      >
+                        <input
+                          type="text"
+                          placeholder="Value"
+                          value={variation.option}
+                          onChange={(e) =>
+                            handleVariationChange(
+                              index,
+                              vIndex,
+                              "option",
+                              e.target.value
+                            )
+                          }
+                        />
+                        <input
+                          type="number"
+                          step="0.01"
+                          placeholder="Probability"
+                          value={!isNaN(variation.prob) ? variation.prob : ""}
+                          onChange={(e) =>
+                            handleVariationChange(
+                              index,
+                              vIndex,
+                              "prob",
+                              e.target.value
+                            )
+                          }
+                        />
                       </div>
                     ))}
-                    <button type="button" onClick={() => handleAddVariation(index)}>Add variation</button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddVariation(index)}
+                    >
+                      Add variation
+                    </button>
                   </div>
                 )}
               </div>
             ))}
+            <button onClick={handleSaveChanges} style={{ marginTop: "1rem" }}>
+              Save Changes
+            </button>
           </div>
         </div>
       )}

@@ -21,7 +21,12 @@ function autoLayoutNodes(nodes, edges) {
   dagreGraph.setGraph({ rankdir: "LR" }); // LR = left to right layout
 
   nodes.forEach((node) => {
-    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+    if (node.type==="Consumer/Transformer"){
+      dagreGraph.setNode(node.id, { width: 400, height: nodeHeight });
+    }
+    else{
+      dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+    }
   });
 
   edges.forEach((edge) => {
@@ -47,7 +52,7 @@ function autoLayoutNodes(nodes, edges) {
 }
 
 
-export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId }) {
+export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId, setSimDrawerOpen, addWarning }) {
   const flowRef = useRef(null);
   const nodeTypes = {
     Generator: GeneratorNode,
@@ -108,18 +113,12 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         // Count incoming edges to the target
         const incomingEdges = edges.filter((e) => e.target === params.target);
 
-        // const sourceType =
-        //   sourceNode.data?.type === "ConsumerTransformer"
-        //     ? sourceNode.data.element_output_type
-        //     : sourceNode.data.element_type;
-
-              // determine sourceType
+        // determine sourceType
         let sourceType;
         if (sourceNode.type === "Consumer/Transformer") {
           // find which output this handle corresponds to based on the position
           const handleIndex = parseInt(params.sourceHandle.split("-").pop(), 10); 
           sourceType = sourceNode.data.output_elements?.[handleIndex]?.element;
-          // console.log(sourceType)
         } else {
           sourceType = sourceNode.data.element_type;
         }
@@ -136,16 +135,31 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
         ) {
           if (targetNode.type === "Queue" || targetNode.type === "Selector" || targetNode.type === "Transporter" || targetNode.type === "Output") {
             if (incomingEdges.length >= 1){
-              console.warn(`Queue node ${targetNode.id} must have the same element for every connection.`);
+              addWarning(`${targetNode.type} node must have the same element for every connection`);
               return nds;
             }
-            setEdges((eds) => addEdge(params, eds));
+            setEdges((eds) =>
+              addEdge(
+                {
+                  ...params,
+                  animated: true,
+                  style: {
+                    stroke: "#09ff11ff",
+                    strokeWidth: 3,
+                    strokeDasharray: "5 5",
+                  },
+                  markerEnd: {
+                    type: "arrow",
+                    width: 10,
+                    height: 10,
+                    color: "#09ff11ff",
+                  },
+                },
+                eds
+              )
+            );
             return nds;
           }  
-
-          else if (targetNode.type === "ConsumerTransformer"){
-
-          }
 
           else { //case of consumer transformer
             console.warn("Connection blocked: mismatched element_type");
@@ -212,6 +226,13 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
             }}
           >
             Auto Layout
+          </button>
+
+          <button
+            style={{ marginLeft: "8px" }}
+            onClick={() => setSimDrawerOpen(true)}
+          >
+            Simulation
           </button>
 
           <button

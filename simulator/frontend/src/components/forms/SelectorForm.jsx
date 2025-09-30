@@ -1,15 +1,93 @@
 import { InputLabel, Button } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as sf from "../models/sensorsFailsMap";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+
+
+function PriorityOrder({ model, handleChange }) {
+  const [order, setOrder] = useState(
+    Array.from({ length: model.inputs }, (_, i) => i + 1)
+  );
+
+  // Reset order whenever model.inputs changes
+  useEffect(() => {
+    model.priority_order=[]
+    for (let i=0; i<model.inputs; i++ ){
+      model.priority_order.push(1+i)
+    }
+    setOrder(Array.from({ length: model.inputs }, (_, i) => i + 1));
+  }, [model.inputs]);
+
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+    const newOrder = Array.from(order);
+    const [moved] = newOrder.splice(result.source.index, 1);
+    newOrder.splice(result.destination.index, 0, moved);
+    setOrder(newOrder);
+    handleChange("priority_order", newOrder);
+  };
+
+  return (
+    <div>
+      <InputLabel>Priority Order</InputLabel>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="priorityOrder">
+          {(provided) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              style={{
+                background: "#2c2c2c",
+                padding: "10px",
+                borderRadius: "8px",
+                width: "200px"
+              }}
+            >
+              {order.map((num, index) => (
+                <Draggable key={num} draggableId={String(num)} index={index}>
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      {...provided.dragHandleProps}
+                      style={{
+                        userSelect: "none",
+                        padding: "8px",
+                        marginBottom: "6px",
+                        borderRadius: "6px",
+                        background: "#444",
+                        color: "white",
+                        textAlign: "center",
+                        ...provided.draggableProps.style
+                      }}
+                    >
+                      {num}
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
+    </div>
+  );
+}
 
 export default function SelectorForm({model, setModels, setNodes }){
     const currentSensors = model.sensors.map((sensor) => sensor.type);
-
     const [sensorSelection, setSensorSelection] = useState("Counter");
 
     const handleChange = (field, value) => {
         // Create updated model
-        const updatedModel = { ...model, [field]: value };
+    
+        let updatedModel;
+        if (field == 'inputs' && value == 1){
+          updatedModel = { ...model, [field]: value, priority_order: [1] };
+        } else {
+          updatedModel = { ...model, [field]: value };
+        }
 
         // Update internal model
         setModels((m) => ({
@@ -59,6 +137,11 @@ export default function SelectorForm({model, setModels, setNodes }){
             <option value="Priority">Priority</option>
             <option value="Order">Order</option>
         </select>
+
+        {(model.strategy==="Priority" && model.inputs>1) && (
+          <PriorityOrder model={model} handleChange={handleChange} />
+
+        )}
 
         <InputLabel>Inputs</InputLabel>
         <input

@@ -36,7 +36,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
       if (s.id === fail.id) {
         return {
           ...s,
-          [type]: [val]
+          [type]: val
         };
       }
       return s;
@@ -71,18 +71,18 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter a</InputLabel>
               <input
               type="number"
-              value={model.activation_a ?? ""}
+              value={fail.activation_a ?? 0}
               onChange={(e) =>
-                  handleChange("activation_a", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_a", parseFloat(e.target.value))
               }
               />
 
               <InputLabel>Parameter b</InputLabel>
               <input
               type="number"
-              value={model.activation_b ?? ""}
+              value={fail.activation_b ?? 0}
               onChange={(e) =>
-                  handleChange("activation_b", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_b", parseFloat(e.target.value))
               }
               />
           </>
@@ -93,9 +93,9 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter λ</InputLabel>
               <input
               type="number"
-              value={model.activation_lambda ?? ""}
+              value={fail.activation_lambda ?? 0}
               onChange={(e) =>
-                  handleChange("activation_lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_lambda", parseFloat(e.target.value))
               }
               />
           </>
@@ -106,18 +106,18 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter μ</InputLabel>
               <input
               type="number"
-              value={model.activation_mu ?? ""}
+              value={fail.activation_mu ?? 0}
               onChange={(e) =>
-                  handleChange("activation_mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_mu", parseFloat(e.target.value))
               }
               />
 
               <InputLabel>Parameter σ</InputLabel>
               <input
               type="number"
-              value={model.activation_sigma ?? ""}
+              value={fail.activation_sigma ?? 0}
               onChange={(e) =>
-                  handleChange("activation_sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_sigma", parseFloat(e.target.value))
               }
               />
           </>
@@ -129,9 +129,9 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <input
               type="number"
               min="0"
-              value={model.activation_fixed_time ?? ""}
+              value={fail.activation_fixed_time ?? 0}
               onChange={(e) =>
-                  handleChange("activation_fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("activation_fixed_time", parseFloat(e.target.value))
               }
               />
           </>
@@ -155,18 +155,18 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter a</InputLabel>
               <input
               type="number"
-              value={model.duration_a ?? ""}
+              value={fail.duration_a ?? 0}
               onChange={(e) =>
-                  handleChange("duration_a", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_a", parseFloat(e.target.value))
               }
               />
 
               <InputLabel>Parameter b</InputLabel>
               <input
               type="number"
-              value={model.duration_b ?? ""}
+              value={fail.duration_b ?? 0}
               onChange={(e) =>
-                  handleChange("duration_b", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_b", parseFloat(e.target.value))
               }
               />
           </>
@@ -177,9 +177,9 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter λ</InputLabel>
               <input
               type="number"
-              value={model.duration_lambda ?? ""}
+              value={fail.duration_lambda ?? 0}
               onChange={(e) =>
-                  handleChange("duration_lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_lambda", parseFloat(e.target.value))
               }
               />
           </>
@@ -190,18 +190,18 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <InputLabel>Parameter μ</InputLabel>
               <input
               type="number"
-              value={model.duration_mu ?? ""}
+              value={fail.duration_mu ?? 0}
               onChange={(e) =>
-                  handleChange("duration_mu", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_mu", parseFloat(e.target.value))
               }
               />
 
               <InputLabel>Parameter σ</InputLabel>
               <input
               type="number"
-              value={model.duration_sigma ?? ""}
+              value={fail.duration_sigma ?? 0}
               onChange={(e) =>
-                  handleChange("duration_sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_sigma", parseFloat(e.target.value))
               }
               />
           </>
@@ -213,9 +213,9 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
               <input
               type="number"
               min="0"
-              value={model.duration_fixed_time ?? ""}
+              value={fail.duration_fixed_time ?? ""}
               onChange={(e) =>
-                  handleChange("duration_fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
+                  handleChange("duration_fixed_time", parseFloat(e.target.value))
               }
               />
           </>

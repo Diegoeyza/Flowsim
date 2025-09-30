@@ -4,6 +4,7 @@ export default function GeneratorNode({ data }) {
   // console.log(data)
   const element = data.element || "Void";
   const distribution = data.distribution || "uniform";
+  const onDemand = data.on_demand || false;
   const ammountDisplay = data.ammountDisplay ?? "∞";
   const hasSensors = Boolean(data.sensors?.length);
   const hasFails = Boolean(data.fails?.length);
@@ -48,9 +49,17 @@ export default function GeneratorNode({ data }) {
       </div>
 
       {/* Distribution */}
+      {!onDemand &&(
       <div style={{ fontSize: "0.75rem", color: "#555", marginBottom: "4px" }}>
         Distribution: {distribution}
       </div>
+      )}
+
+      {onDemand &&(
+      <div style={{ fontSize: "0.75rem", color: "#555", marginBottom: "4px" }}>
+        On Demand
+      </div>
+      )}
 
       {/* Sensor / Fail indicators */}
       <div style={{ display: "flex", gap: "4px", marginBottom: "4px" }}>

@@ -1,0 +1,98 @@
+class Simulation{
+    constructor(model){
+        if (model.periodType === 'time') this.timeLimit = model.simulationTime;
+        if (model.periodType === 'condition'){
+            this.condition_amount = model.condition.amount;
+            this.condition_element = model.condition.element;
+        }
+        this.time = 0;
+        this.eventQueue = [];
+        this.elem_outputs_counter = {}; // How many elements exit a node
+        this.instances;
+        this.info = {};
+        this.output = [];
+        this.output_logs = [];
+        this.logs = [];
+        this.element_count = {}; // How many of a certain element produced in the whole sim
+        this.fails = [];
+    }
+
+    schedule(event) {
+        this.eventQueue.push(event);
+        this.eventQueue.sort((a, b) => a.time - b.time);
+    }
+
+    run(mode) {
+        if (this.timeLimit){
+            this.componentsDemand()
+            while (this.eventQueue.length > 0) {
+                let event = this.eventQueue.shift();
+                if (event.time > this.timeLimit) break;
+
+                this.time = event.time;
+
+                //this.output.push(this.info)
+                this.logs = [...this.logs]
+                if (mode!=="full"){
+                    this.output_logs.push(this.logs)
+                    this.output.push(this.info)
+                }
+                
+                if (event.action) event.action()
+               
+                this.consumerTransformerDemand()
+
+                
+            }
+            console.log(this.elem_outputs_counter)
+        }
+        if (this.condition_element && this.condition_amount) {
+            this.componentsDemand()
+            while (this.eventQueue.length > 0 && this.condition_amount > 0) {
+                let event = this.eventQueue.shift();
+                
+                if (this.condition_amount < 0) break;
+
+                this.time = event.time;
+
+                //this.output.push(this.info)
+                this.logs = [...this.logs]
+                if (mode!=="full"){
+                    this.output_logs.push(this.logs)
+                    this.output.push(this.info)
+                }
+
+                if (event.action) event.action()
+
+                this.consumerTransformerDemand()
+                
+            }
+            console.log(this.elem_outputs_counter)
+        }
+        
+        for (const output of this.instances.filter((instance) => instance.type == 'Output')){
+            console.log(output.stats)
+        }
+        console.log(this.info)
+        if (mode==="full"){
+            return {elem_info: this.info, logs: this.logs}
+        }
+        return {elem_info: this.output, logs: this.output_logs}
+    }
+
+    componentsDemand(){
+        for(const instance of this.instances){
+            if (['Transporter', 'ConsumerTransformer'].includes(instance.type)){
+                instance.demand();
+            }
+        }
+    }
+
+    consumerTransformerDemand(){
+        for(const instance of this.instances){
+            if (instance.type == 'ConsumerTransformer') instance.demand();
+        }
+    }    
+}
+
+module.exports = Simulation

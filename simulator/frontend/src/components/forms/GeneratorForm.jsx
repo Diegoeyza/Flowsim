@@ -7,7 +7,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
   const currentSensors = model.sensors.map((sensor) => sensor.type);
   const [sensorSelection, setSensorSelection] = useState("Counter");
   
-
+  console.log(model)
   const handleVariationChange = (idx, idx2, val) => {
     let updatedVariations = model.attrs[idx].value.map((variation) => ({...variation}))
     updatedVariations[idx2].prob = val
@@ -21,7 +21,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
       ...m,
       [model.id]: updatedModel,
     }));
-    console.log(updatedModel)
+    //console.log(updatedModel)
   }
 
   const handleAttrChange = (idx, val) => {
@@ -34,7 +34,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
       ...m,
       [model.id]: updatedModel,
     }));
-    console.log(updatedModel)
+    //console.log(updatedModel)
   }
 
   const handleElementChange = (idx) => {
@@ -47,7 +47,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
     } else {
       updatedModel = { ...model, element_id: 0, element: '', attrs: []}
     }
-    console.log(updatedModel)
+    //console.log(updatedModel)
     setModels((m) => ({
       ...m,
       [model.id]: updatedModel,
@@ -70,7 +70,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
   const handleChange = (field, value) => {
     // Create updated model
     const updatedModel = { ...model, [field]: value };
-    console.log(updatedModel)
+    //console.log(updatedModel)
 
     // Update internal model
     setModels((m) => ({
@@ -148,86 +148,136 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
         </>
       )}
 
-      <InputLabel>Distribution</InputLabel>
-      <select
-        value={model.distribution}
-        onChange={(e) => handleChange("distribution", e.target.value)}
-      >
-        <option value="Uniform">Uniform</option>
-        <option value="Exponential">Exponential</option>
-        <option value="Normal">Normal</option>
-        <option value="Fixed">Fixed</option>
-      </select>
+      { model.on_demand === false && (
+        <>
+          <InputLabel>Distribution</InputLabel>
+          <select
+            value={model.distribution}
+            onChange={(e) => handleChange("distribution", e.target.value)}
+          >
+            <option value="Uniform">Uniform</option>
+            <option value="Exponential">Exponential</option>
+            <option value="Normal">Normal</option>
+            <option value="Fixed">Fixed</option>
+          </select>
 
-      {model.distribution == "Uniform" && (
-          <>
-              <InputLabel>Parameter a</InputLabel>
-              <input
-              type="number"
-              value={model.a ?? ""}
-              onChange={(e) =>
-                  handleChange("a", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+          {model.distribution == "Uniform" && (
+<>
+  <InputLabel>Parameter a</InputLabel>
+  <input
+    type="text" 
+    value={model.a ?? ""}
+    onChange={(e) => handleChange("a", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.a);
+      if (isNaN(floatVal) || (floatVal===model.b && floatVal==0)) {
+        handleChange("a", 1); 
+      } else {
+        handleChange("a", floatVal); 
+      }
+    }}
+  />
 
-              <InputLabel>Parameter b</InputLabel>
-              <input
-              type="number"
-              value={model.b ?? ""}
-              onChange={(e) =>
-                  handleChange("b", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+  <InputLabel>Parameter b</InputLabel>
+  <input
+    type="text"
+    value={model.b ?? ""}
+    onChange={(e) => handleChange("b", e.target.value)}
+    onBlur={() => {
+      const floatVal = parseFloat(model.b);
+      if (isNaN(floatVal) || (floatVal===model.a && floatVal==0)) {
+        handleChange("b", 1);
+      } else {
+        handleChange("b", floatVal);
+      }
+    }}
+  />
+</>
 
-      {model.distribution == "Exponential" && (
-          <>
-              <InputLabel>Parameter λ</InputLabel>
-              <input
-              type="number"
-              value={model.lambda ?? ""}
-              onChange={(e) =>
-                  handleChange("lambda", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+          )}
 
-      {model.distribution == "Normal" && (
-          <>
-              <InputLabel>Parameter μ</InputLabel>
-              <input
-              type="number"
-              value={model.mu ?? ""}
-              onChange={(e) =>
-                  handleChange("mu", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
+          {model.distribution == "Exponential" && (
+<>
+  <InputLabel>Parameter λ</InputLabel>
+  <input
+    type="text"
+    value={model.lambda ?? 1}
+    onChange={(e) => handleChange("lambda", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.lambda;
+      const floatVal = parseFloat(rawVal);
 
-              <InputLabel>Parameter σ</InputLabel>
-              <input
-              type="number"
-              value={model.sigma ?? ""}
-              onChange={(e) =>
-                  handleChange("sigma", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
-      )}
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("lambda", 1); 
+      } else {
+        handleChange("lambda", floatVal);
+      }
+    }}
+  />
+</>
+          )}
 
-      {model.distribution == "Fixed" && (
-          <>
-              <InputLabel>Time</InputLabel>
-              <input
-              type="number"
-              min="0"
-              value={model.fixed_time ?? ""}
-              onChange={(e) =>
-                  handleChange("fixed_time", e.target.value === "" ? 0 : parseInt(e.target.value))
-              }
-              />
-          </>
+          {model.distribution == "Normal" && (
+<>
+  <InputLabel>Parameter μ</InputLabel>
+  <input
+    type="text"
+    value={model.mu ?? 1}
+    onChange={(e) => handleChange("mu", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.mu;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("mu", 0); // default fallback
+      } else {
+        handleChange("mu", floatVal);
+      }
+    }}
+  />
+
+  <InputLabel>Parameter σ</InputLabel>
+  <input
+    type="text"
+    value={model.sigma ?? 1}
+    onChange={(e) => handleChange("sigma", e.target.value)} 
+    onBlur={() => {
+      const rawVal = model.sigma;
+      const floatVal = parseFloat(rawVal);
+
+      // σ must be > 0
+      if (isNaN(floatVal) || floatVal <= 0) {
+        handleChange("sigma", 1); 
+      } else {
+        handleChange("sigma", floatVal);
+      }
+    }}
+  />
+</>
+
+          )}
+
+          {model.distribution == "Fixed" && (
+<>
+  <InputLabel>Time</InputLabel>
+  <input
+    type="text"
+    value={model.fixed_time ?? 1}
+    onChange={(e) => handleChange("fixed_time", e.target.value)}
+    onBlur={() => {
+      const rawVal = model.fixed_time;
+      const floatVal = parseFloat(rawVal);
+
+      if (isNaN(floatVal) || floatVal <= 0 ) {
+        handleChange("fixed_time", 1);
+      } else {
+        handleChange("fixed_time", floatVal);
+      }
+    }}
+  />
+</>
+          )}
+        </>
       )}
 
       <InputLabel>Attributes</InputLabel>
@@ -241,7 +291,7 @@ export default function GeneratorForm({ model, setModels, setNodes, elements }) 
               <p> {attr.name} </p>
               <select
                 value={model.attrs[idx].value}
-                onChange={(e) => handleAttrChange(idx, e.target.value == true)}
+                onChange={(e) => handleAttrChange(idx, e.target.value == 'true')}
               >
                 <option value={true}> True </option>
                 <option value={false}> False </option>

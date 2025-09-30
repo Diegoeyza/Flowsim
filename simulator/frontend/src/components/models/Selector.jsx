@@ -6,6 +6,7 @@ export default class Selector extends BaseComponent {
     this.inputs = 1;
     this.outputs = 1;
     this.strategy = "Priority";
+    this.priority_order = [1]
     this.name = this.type
   }
 }

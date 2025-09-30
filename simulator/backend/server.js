@@ -1,17 +1,24 @@
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
+const resetDatabase = require("./resetDb");
+const simulation = require('./simulation/sim');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/hello", (req, res) => {
-  res.json({ message: "Hello from backend!" });
+app.get("/api/reset-db-5555", async (req, res) => {
+  try {
+    await resetDatabase();
+    res.send("Database reset successfully!");
+  } catch (err) {
+    res.status(500).send(err.message);
+  }
 });
 
 
-const PORT = 4000;
+const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
@@ -230,6 +237,30 @@ app.delete("/api/processes/:id", async (req, res) => {
   }
 });
 
+//Update a process name
+app.put("/api/processes/:id", async (req, res) => {
+  const { id } = req.params;
+  const { name } = req.body;
+
+  if (!name) return res.status(400).json({ error: "Name is required" });
+
+  try {
+    const result = await pool.query(
+      "UPDATE processes SET name = $1, updated_at = NOW() WHERE id = $2 RETURNING *",
+      [name, id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Process not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error updating process:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
 // Save/update process config
 app.put("/api/processes/:processId/config", async (req, res) => {
   const { processId } = req.params;
@@ -275,6 +306,61 @@ app.get("/api/processes/:processId/config", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
+
+// SIMULATIONS ---------------------------------------------------------------------------------------------
+
+// Process sim
+app.put("/api/processes/:processId/simulate", async (req, res) => {
+  const { processId } = req.params;
+  const { config } = req.body; // expects { nodes, edges, models }
+
+  console.log('HELLO RUFUS')
+  const out = simulation(config)
+  res.json({ ok: true, data: out });
+});
+
+// Save a new simulation for a process
+app.post("/api/processes/:processId/simulations", async (req, res) => {
+  const { processId } = req.params;
+  const { config, result } = req.body; // expects { config: {...}, result: {...} }
+
+  try {
+    const insert = await pool.query(
+      `INSERT INTO simulations (process_id, config, result)
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+      [processId, config, result]
+    );
+
+    res.status(201).json(insert.rows[0]); // includes the generated id
+  } catch (err) {
+    console.error("Error saving simulation:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Get a single simulation by ID
+app.get("/api/simulations/:simulationId", async (req, res) => {
+  const { simulationId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `SELECT * FROM simulations WHERE id = $1`,
+      [simulationId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Simulation not found" });
+    }
+    console.log("getting simulation shared")
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error fetching simulation:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
 
 // -------------------------------------------------------------------------------------------
 
@@ -339,6 +425,37 @@ app.delete("/api/elements/:id", async (req, res) => {
     res.json({ message: "Element deleted", element: result.rows[0] });
   } catch (err) {
     console.error("Error deleting element:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+// Update an element
+app.put("/api/elements/:id", async (req, res) => {
+  const { id } = req.params;
+  const { project_id, name, type, data } = req.body;
+
+  if (!project_id || !name) {
+    return res.status(400).json({ error: "project_id and name are required" });
+  }
+
+  try {
+    const jsonData = typeof data === "string" ? JSON.parse(data) : data;
+
+    const result = await pool.query(
+      `UPDATE elements
+       SET project_id = $1, name = $2, type = $3, data = $4
+       WHERE id = $5
+       RETURNING *`,
+      [project_id, name, type || null, JSON.stringify(jsonData), id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Element not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Error updating element:", err);
     res.status(500).json({ error: "Database error" });
   }
 });
