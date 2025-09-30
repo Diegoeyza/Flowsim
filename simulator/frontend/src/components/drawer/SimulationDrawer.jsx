@@ -6,9 +6,9 @@ export default function SimulationDrawer({
   onClose,
   elements = [],
   onStartSimulation,
-  onDownloadSimulation,
   onConfigureSimulation,
   onSimulationStep,
+  onShareSimulation,
   simulationData,
   projectId,
   processId,
@@ -87,6 +87,18 @@ export default function SimulationDrawer({
             }}
           >
             Step By Step Simulation
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={onShareSimulation}
+            sx={{
+              backgroundColor: "#ffa500",
+              "&:hover": { backgroundColor: "#e69500" },
+              width: "100%",
+            }}
+          >
+            Share Simulation
           </Button>
         </ListItem>
       </List>

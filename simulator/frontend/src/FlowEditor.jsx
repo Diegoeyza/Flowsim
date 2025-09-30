@@ -98,6 +98,42 @@ export default function FlowEditor( {user} ) {
   };
 
   const handleCloseSimStep = () => setSimStepOpen(false);
+
+  const handleShareSimulation = async () => {
+    console.log("Sharing simulation...");
+
+    const simulationPayload = {
+      config: { nodes, edges, models, simConfig },
+      result: simulationData
+    };
+
+    try {
+      // optional: check conditions before saving
+      checkConditions(nodes, edges, setNodes, setEdges, addWarning);
+
+      const res = await fetch(`${API_URL}/api/processes/${processId}/simulations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(simulationPayload),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Failed to share simulation: ${res.status}`);
+      }
+
+      const savedSimulation = await res.json();
+      console.log("Simulation shared successfully:", savedSimulation);
+
+      // You can generate a shareable URL using the returned id
+      const shareableUrl = `${window.location.origin}/simulation/${savedSimulation.id}`;
+      console.log("Shareable URL:", shareableUrl);
+
+      return shareableUrl; // optional: return it for showing in UI
+    } catch (err) {
+      console.error("Error sharing simulation:", err);
+    }
+  };
+
   
   const handleStartSimulation = async (mode) => {
     console.log("Simulation started");
@@ -126,12 +162,6 @@ export default function FlowEditor( {user} ) {
     } finally {
       setLoadingSimulation(false);
     }
-  };
-
-  
-
-  const handleDownloadSimulation = () => {
-    // download logic to be implemented
   };
 
 
@@ -376,7 +406,6 @@ return (
           onClose={() => setSimDrawerOpen(false)}
           elements={elements}
           onStartSimulation={handleStartSimulation}
-          onDownloadSimulation={handleDownloadSimulation}
           onConfigureSimulation={() => {
             handleOpenSimForm();
           }}
@@ -384,6 +413,7 @@ return (
             handleOpenSimStep();
           }}
           simulationData={simulationData}
+          onShareSimulation={handleShareSimulation}
           processId={processId}
           projectId={projectId}
         />
