@@ -1,15 +1,52 @@
-add in the firebase console the authorized domain under authentication for when I deploy the app
+# App Deployment and Usage Guide
 
-App overview:
-The app is conformed by a frontend in React+Vite with React Flow, coupled with firebase for user authentication. The backend is in Express JS and the database is Postgres.
+## Firebase Setup
+- Add the authorized domain under **Authentication** in the Firebase console before deploying the app.
 
-Development instructions:
-To start, go to /simulator and from there divide the terminal into 2, one for the backend and one for the frontend. Go to /backend and run npm reset-database (add your credentials in a .env in the backend first). In the other terminal go to /frontend, add a .env file with the firebase credentials and then run yarn install. After this, go back to /simulator on both terminals and run make backend in one and make frontend in the other.
+## App Overview
+The app consists of:
+- **Frontend:** React + Vite with React Flow
+- **Authentication:** Firebase
+- **Backend:** Express.js
+- **Database:** PostgreSQL
 
-App instructions:
-1) Login with google to access all of the app features
-2) After logging in, you may create a new project, there are no constraints in regards to the name and description
-3) Inside a project, you may create elements and processes. The elements are the ones that will be used in every process
-4) Enter to the elements page and create a few elements (you can also edit them by clicking on them)
-5) After creating a few elements, go back to your project tab and create a process, this will take you to the Flow Editor
-6) Inside the Flow Editor, you will have 2 menus, one in your left for adding components and using all of the tools provided by the editor, and one in the right, to edit the diferent components
+## Development Instructions
+1. Navigate to `/simulator`.
+2. Split the terminal into two (one for backend, one for frontend).
+3. For backend:
+   - Go to `/backend`.
+   - Create a `.env` file with your database credentials.
+   - Run: `npm reset-database`.
+4. For frontend:
+   - Go to `/frontend`.
+   - Create a `.env` file with Firebase credentials.
+   - Run: `yarn install`.
+5. Return to `/simulator` in both terminals:
+   - Run: `make backend` in one.
+   - Run: `make frontend` in the other.
+
+## App Instructions
+1. Login with Google to access all features.
+2. After logging in, create a new project (name/description unrestricted).
+3. Inside a project, create **elements** and **processes**. Elements are reused across processes.
+4. Go to the **Elements** page to create/edit elements (careful if already in use).
+5. Return to your project tab → create a **process** → Flow Editor opens.
+6. Flow Editor contains:
+   - **Left menu 1:** Add components & use tools.
+   - **Left menu 2:** Manage simulation.
+   - **Right menu:** Edit components.
+7. If setup is correct, start the simulation:
+   - Run to completion, or
+   - Step-by-step view.
+8. Share a **URL** to a simulation/process with others (no login required).
+
+## Component Connection Rules
+
+| Can connect to        | Queue | Transporter | Selector | C/T | Output |
+|------------------------|-------|-------------|----------|-----|--------|
+| **Generator**          | ✅    | X           | X        | X   | ✅     |
+| **Generator Demand**   | X     | ✅          | ✅       | ✅  | X      |
+| **Queue**              | X     | ✅          | ✅       | ✅  | X      |
+| **Transporter**        | ✅    | X           | X        | X   | ✅     |
+| **Selector**           | X     | ✅          | ✅       | ✅  | X      |
+| **Consumer/Transformer** | ✅  | X           | X        | X   | ✅     |

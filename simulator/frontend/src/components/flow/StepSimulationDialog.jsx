@@ -15,14 +15,19 @@ import CloseIcon from "@mui/icons-material/Close";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import FastForwardIcon from "@mui/icons-material/FastForward";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import PauseIcon from "@mui/icons-material/Pause";
 
 export default function StepSimulationDialog({ open, onClose, processId }) {
   const [steps, setSteps] = useState(2);
   const [currentSteps, setCurrentSteps] = useState(0);
   const [tab, setTab] = useState("excel"); // "excel" or "logs"
   const [prevStep, setPrevStep] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const playIntervalRef = useRef(null);
 
   const { simulationData } = useSimulation();
+  console.log(simulationData);
 
   const logsRef = useRef(null);
 
@@ -34,9 +39,48 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
   const previousData = prevStep !== null ? dataArray[prevStep] || {} : {};
   const timeKeys = Object.keys(Object.values(currentData)[0] || {});
 
-  const logsStep = Math.floor(currentSteps / 2);
+  const logsStep = Math.floor(currentSteps);
   const currentLogs = logsArray[logsStep] || [];
-  const prevLogs = logsArray[Math.max(0, logsStep - 1)] || [];
+  const cumulativeLogs = [];
+  const newLogIndexes = []; // store the indexes of logs added in the current step (building up cz its better as it does not explode the heap)
+
+  for (let i = 0; i <= currentSteps; i++) {
+    const logsStep = Math.floor(i);
+    const stepLogs = Array.isArray(logsArray[logsStep])
+      ? logsArray[logsStep]
+      : [];
+    stepLogs.forEach((log) => {
+      cumulativeLogs.push(log);
+      if (i === currentSteps) {
+        newLogIndexes.push(cumulativeLogs.length - 1);
+      }
+    });
+  }
+
+  const togglePlay = () => {
+    setIsPlaying((prev) => !prev);
+  };
+
+  useEffect(() => {
+    if (isPlaying) {
+      playIntervalRef.current = setInterval(() => {
+        setCurrentSteps((prev) => {
+          if (prev < maxStepIndex) return prev + 1;
+          setIsPlaying(false);
+          return prev;
+        });
+      }, 1000);
+    } else if (playIntervalRef.current) {
+      clearInterval(playIntervalRef.current);
+      playIntervalRef.current = null;
+    }
+
+    return () => {
+      if (playIntervalRef.current) {
+        clearInterval(playIntervalRef.current);
+      }
+    };
+  }, [isPlaying, maxStepIndex]);
 
   // Track previous step
   useEffect(() => {
@@ -48,16 +92,37 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
     if (logsRef.current) {
       logsRef.current.scrollTop = logsRef.current.scrollHeight;
     }
-  }, [currentLogs]);
+  }, [cumulativeLogs]);
+
+  // Max value across all rows for progress
+  const maxValue = Math.max(
+    ...Object.values(currentData).flatMap((row) =>
+      Object.values(row)
+        .filter((v) => v !== null)
+        .map((v) => parseFloat(v))
+    )
+  );
+
+  // Max delta across rows for delta progress
+  const maxDelta = Math.max(
+    ...Object.values(currentData).map((row) => {
+      const numericValues = Object.values(row)
+        .filter((v) => v !== null)
+        .map((v) => parseFloat(v));
+      return numericValues.length > 0
+        ? Math.max(...numericValues) - Math.min(...numericValues)
+        : 0;
+    })
+  );
 
   const computeProgress = (value) => {
     if (value === null || isNaN(value)) return 0;
-    const maxValue = Math.max(
-      ...Object.values(currentData).flatMap((row) =>
-        Object.values(row).map((val) => (val !== null ? parseFloat(val) : -Infinity))
-      )
-    );
     return (value / maxValue) * 100;
+  };
+
+  const computeDeltaProgress = (delta) => {
+    if (delta === null || isNaN(delta)) return 0;
+    return maxDelta === 0 ? 0 : (delta / maxDelta) * 100;
   };
 
   const sendStep = () => {
@@ -162,7 +227,9 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
               <Box
                 sx={{
                   display: "grid",
-                  gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
+                  gridTemplateColumns: `repeat(${
+                    timeKeys.length + 2
+                  }, minmax(120px, 1fr))`,
                   borderBottom: "1px solid #555",
                   position: "sticky",
                   top: 0,
@@ -170,7 +237,9 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
                   zIndex: 2,
                 }}
               >
-                <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>Item</Box>
+                <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>
+                  Item
+                </Box>
                 {timeKeys.map((key) => (
                   <Box
                     key={key}
@@ -184,74 +253,140 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
                     {key}
                   </Box>
                 ))}
+                <Box
+                  sx={{
+                    p: 1,
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    borderLeft: "1px solid #555",
+                    backgroundColor: "#444",
+                  }}
+                >
+                  Total Time
+                </Box>
               </Box>
 
               {/* Rows */}
-              {Object.entries(currentData).map(([rowName, rowValues]) => (
-                <Box
-                  key={rowName}
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: `repeat(${timeKeys.length + 1}, minmax(120px, 1fr))`,
-                    borderBottom: "1px solid #444",
-                  }}
-                >
+              {Object.entries(currentData).map(([rowName, rowValues]) => {
+                const numericValues = Object.values(rowValues)
+                  .filter((v) => v !== null)
+                  .map((v) => parseFloat(v));
+                const deltaTime =
+                  numericValues.length > 0
+                    ? Math.max(...numericValues) - Math.min(...numericValues)
+                    : 0;
+                const deltaProgress = computeDeltaProgress(deltaTime);
+
+                return (
                   <Box
+                    key={rowName}
                     sx={{
-                      p: 1,
-                      textAlign: "center",
-                      fontWeight: 500,
-                      borderRight: "1px solid #555",
-                      background: "#2c2c2c",
-                      position: "sticky",
-                      left: 0,
-                      zIndex: 1,
+                      display: "grid",
+                      gridTemplateColumns: `repeat(${
+                        timeKeys.length + 2
+                      }, minmax(120px, 1fr))`,
+                      borderBottom: "1px solid #444",
                     }}
                   >
-                    {rowName}
-                  </Box>
+                    <Box
+                      sx={{
+                        p: 1,
+                        textAlign: "center",
+                        fontWeight: 500,
+                        borderRight: "1px solid #555",
+                        background: "#2c2c2c",
+                        position: "sticky",
+                        left: 0,
+                        zIndex: 1,
+                      }}
+                    >
+                      {rowName}
+                    </Box>
 
-                  {timeKeys.map((key) => {
-                    const value = rowValues[key] !== null ? parseFloat(rowValues[key]) : null;
-                    const prevValue =
-                      previousData[rowName] && previousData[rowName][key] !== null
-                        ? parseFloat(previousData[rowName][key])
-                        : null;
-                    const changed = prevValue !== null && value !== prevValue;
-                    const progress = computeProgress(value);
+                    {timeKeys.map((key) => {
+                      const value =
+                        rowValues[key] !== null
+                          ? parseFloat(rowValues[key])
+                          : null;
+                      const prevValue =
+                        previousData[rowName] &&
+                        previousData[rowName][key] !== null
+                          ? parseFloat(previousData[rowName][key])
+                          : null;
+                      const changed = prevValue !== null && value !== prevValue;
+                      const progress = computeProgress(value);
 
-                    return (
-                      <Box
-                        key={key}
-                        sx={{
-                          p: 1,
-                          textAlign: "center",
-                          borderLeft: "1px solid #555",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 0.5,
-                          alignItems: "center",
-                          transition: "background-color 0.5s",
-                          backgroundColor: changed ? "rgba(0,191,255,0.3)" : "transparent",
-                        }}
-                      >
-                        <Typography variant="body2">{value !== null ? value.toFixed(4) : "-"}</Typography>
-                        <LinearProgress
-                          variant="determinate"
-                          value={progress}
+                      return (
+                        <Box
+                          key={key}
                           sx={{
-                            width: "80%",
-                            height: 8,
-                            borderRadius: 1,
-                            "& .MuiLinearProgress-bar": { backgroundColor: "#00bfff" },
-                            backgroundColor: "#333",
+                            p: 1,
+                            textAlign: "center",
+                            borderLeft: "1px solid #555",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.5,
+                            alignItems: "center",
+                            transition: "background-color 0.5s",
+                            backgroundColor: changed
+                              ? "rgba(0,191,255,0.3)"
+                              : "transparent",
                           }}
-                        />
-                      </Box>
-                    );
-                  })}
-                </Box>
-              ))}
+                        >
+                          <Typography variant="body2">
+                            {value !== null ? value.toFixed(4) : "-"}
+                          </Typography>
+                          <LinearProgress
+                            variant="determinate"
+                            value={progress}
+                            sx={{
+                              width: "80%",
+                              height: 8,
+                              borderRadius: 1,
+                              "& .MuiLinearProgress-bar": {
+                                backgroundColor: "#00bfff",
+                              },
+                              backgroundColor: "#333",
+                            }}
+                          />
+                        </Box>
+                      );
+                    })}
+
+                    {/* Delta Time Column */}
+                    <Box
+                      sx={{
+                        p: 1,
+                        textAlign: "center",
+                        borderLeft: "1px solid #555",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 0.5,
+                        alignItems: "center",
+                        backgroundColor: "#444",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      <Typography variant="body2">
+                        {deltaTime.toFixed(4)}
+                      </Typography>
+                      <LinearProgress
+                        variant="determinate"
+                        value={deltaProgress}
+                        sx={{
+                          width: "80%",
+                          height: 8,
+                          borderRadius: 1,
+                          "& .MuiLinearProgress-bar": {
+                            backgroundColor: "#00ff7f",
+                          },
+                          backgroundColor: "#333",
+                        }}
+                      />
+                    </Box>
+                  </Box>
+                );
+              })}
             </Box>
           </Box>
         )}
@@ -273,11 +408,12 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
               gap: 1,
             }}
           >
-            {currentLogs.length === 0 && <Typography>No logs for this step.</Typography>}
+            {cumulativeLogs.length === 0 && (
+              <Typography>No logs for this step.</Typography>
+            )}
 
-            {currentLogs.map((log, idx) => {
-              const prevLog = prevLogs[idx] || "";
-              const changed = prevLog !== log;
+            {cumulativeLogs.map((log, idx) => {
+              const isNew = newLogIndexes.includes(idx);
 
               return (
                 <Box
@@ -285,7 +421,9 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
                   sx={{
                     p: 1,
                     borderRadius: 1,
-                    backgroundColor: changed ? "rgba(50,205,50,0.3)" : "transparent",
+                    backgroundColor: isNew
+                      ? "rgba(50,205,50,0.3)"
+                      : "rgba(200,200,200,0.1)",
                     transition: "background-color 0.5s",
                     fontFamily: "monospace",
                   }}
@@ -303,12 +441,27 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
             <RestartAltIcon fontSize="large" />
           </IconButton>
 
+          <IconButton
+            onClick={togglePlay}
+            color={isPlaying ? "error" : "primary"}
+          >
+            {isPlaying ? (
+              <PauseIcon fontSize="large" />
+            ) : (
+              <PlayArrowIcon fontSize="large" />
+            )}
+          </IconButton>
+
           <IconButton onClick={sendStep} color="success">
             <ArrowForwardIcon fontSize="large" />
           </IconButton>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <IconButton onClick={sendSteps} color="info" disabled={currentSteps >= maxStepIndex}>
+            <IconButton
+              onClick={sendSteps}
+              color="info"
+              disabled={currentSteps >= maxStepIndex}
+            >
               <FastForwardIcon fontSize="large" />
             </IconButton>
             <TextField

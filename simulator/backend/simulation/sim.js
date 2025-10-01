@@ -40,8 +40,9 @@ function simulation(config) {
     const source = instances.find((inst) => inst.id == edge.source);
     const target = instances.find((inst) => inst.id == edge.target);
 
-    //console.log(source)
-    //console.log(target)
+    // Cuando se llama a provide o receive desde otro componente,  pasar la id para saber el num del output o input y ver si esta en aquellos que cuento en mi sensor
+    // source.target_component_counter[target.id] = edge.sourceHandle.split("-").pop();
+    // target.source_component_counter[source.id] = edge.targetHandle.split("-").pop();
 
     if (["ConsumerTransformer", "Selector"].includes(target.type)) {
       target.source_components = {

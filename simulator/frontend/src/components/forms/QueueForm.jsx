@@ -69,9 +69,7 @@ function PriorityOrder({ model, handleChange, options }) {
   );
 }
 
-/**
- * QueueForm: main settings form
- */
+
 export default function QueueForm({
   model,
   setModels,
@@ -102,10 +100,8 @@ const handleChange = (field, valueElem, type) => {
   let updatedModel;
 
   if (type) {
-    // find the selected field in currentElement
     const found = currentElement?.data.find((d) => d.name === valueElem);
 
-    // extract options if it's an array (text field)
     const typeOptions = Array.isArray(found?.value)
       ? found.value.map((v) => v.option)
       : [];
@@ -115,7 +111,7 @@ const handleChange = (field, valueElem, type) => {
       ...model,
       [field]: valueElem,
       priority_elem_type: type,
-      priority: type === "text" ? typeOptions : [], // reset priority here
+      priority: type === "text" ? typeOptions : [],
     };
   } else {
     updatedModel = { ...model, [field]: valueElem };

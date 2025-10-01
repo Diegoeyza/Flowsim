@@ -93,7 +93,7 @@ export default function FlowEditor( {user} ) {
       await handleStartSimulation("Step");
       setSimStepOpen(true);
     } catch (err) {
-      alert("Simulation failed. Check console.");
+      alert("Invalid process, fix it before running the simulation.");
     }
   };
 
@@ -130,7 +130,7 @@ export default function FlowEditor( {user} ) {
 
       return shareableUrl; // optional: return it for showing in UI
     } catch (err) {
-      console.error("Error sharing simulation:", err);
+      alert("It's not possible to share a simulation bigger than 50mb");
     }
   };
 
@@ -149,7 +149,7 @@ export default function FlowEditor( {user} ) {
         body: JSON.stringify({ config: { nodes, edges, models, simConfig, mode } }),
       });
 
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      if (!res.ok) alert("Invalid process, fix it before running the simulation.");
 
       const result = await res.json();
       setSimulationData(result.data);
@@ -196,28 +196,6 @@ export default function FlowEditor( {user} ) {
   }, [nodes, edges, models, processId]);
 
   //--------------------------------------------------------------------------------------------------------
-
-
-  // uncomment this commented things+the button if you disable the auto save
-  // useEffect(() => {
-  //   checkConditions(nodes,edges, setNodes, setEdges)
-  // }, [edges]);
-
-  // async function handleSaveProcess() {
-  //   try {
-  //     const config = { nodes, edges, models };
-  //     await fetch(`${API_URL}/api/processes/${processId}/config`, {
-  //       method: "PUT",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ config }),
-  //     });
-  //     alert("Process saved successfully!");
-  //   } catch (err) {
-  //     console.error(err);
-  //     alert("Error saving process");
-  //   }
-  // }
-
 
   //fetch elements
   useEffect(() => {
@@ -495,6 +473,7 @@ return (
       <DialogContent dividers>
         <SimulationForm
           elements={elements}
+          nodes={nodes}
           simConfig={simConfig}
           setSimConfig={setSimConfig}
         />
