@@ -9,6 +9,8 @@ const Fail = require("./classes/Fail");
 const Counter = require("./sensors/Counter");
 const Flow = require("./sensors/Flow");
 const MinMax = require("./sensors/MinMax");
+const OnPercentage = require("./sensors/OnPercentage")
+const FunctioningPercentage = require("./sensors/FunctioningPercentage");
 
 function simulation(config) {
   let { nodes, edges, models, simConfig, mode } = config;
@@ -110,10 +112,14 @@ function simulation(config) {
             sim.sensor_info[component.minMax.id] = {val: null, time: null};
             break;
           case 'OnPercentage':
-            //component.onPercentage = new OnPercentage(component. sim, sensor);
+            component.onPercentage = new OnPercentage(component, sim, sensor);
+            sim.sensors.push(component.onPercentage);
+            sim.sensor_info[component.onPercentage.id] = {val: null, time: null};
             break;
           case 'FunctioningPercentage':
-            //component.functioningPercentage = new FunctioningPercentage(component. sim, sensor);
+            component.functioningPercentage = new FunctioningPercentage(component, sim, sensor);
+            sim.sensors.push(component.functioningPercentage);
+            sim.sensor_info[component.functioningPercentage.id] = {val: null, time: null};
             break;
         }
       })

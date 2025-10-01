@@ -39,7 +39,7 @@ class ConsumerTransformer extends Base{
     }
 
     demand(){
-        if (this.busy) return
+        if (this.busy || this.failed) return
     
         this.transformer()
         // They work the same 
@@ -114,7 +114,7 @@ class ConsumerTransformer extends Base{
 
         if (transformed_elements.length == 0) return
         this.busy = true;
-        this.current_fails +=1 ;
+        //this.current_fails +=1 ;
 
         // Only determine distribution time once, it is the same for all outputs
         const dist = this.determine_distribution(local_alt_distributions)
@@ -144,10 +144,10 @@ class ConsumerTransformer extends Base{
                 
                 // SENSOR
                 this.sensor_check(this.component_tracker[this.target_components[t_elem[1]].id])
-                //if (this.counter){this.counter.check(this.component_tracker[this.target_components[t_elem[1]].id])}
             })
-            this.current_fails -= 1;
-            if (this.getCurrentFails() == 0) this.busy = false;
+            //this.current_fails -= 1;
+            this.busy = false;
+            //if (this.getCurrentFails() == 0) this.busy = false;
             this.sim.elem_outputs_counter[this.id] += transformed_elements.length
         }
         
@@ -156,7 +156,6 @@ class ConsumerTransformer extends Base{
 
     check_alts(distributions, element){
         distributions.forEach((distribution) => {
-            //console.log(distribution)
             if(distribution.element == element.name){
                 const attr = distribution.attr
                 const val = distribution.value

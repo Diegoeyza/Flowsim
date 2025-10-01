@@ -2,7 +2,7 @@ import { InputLabel, Button } from "@mui/material";
 import { useState } from "react";
 
 export default function MinMaxForm({ sensor, model, setModels, setNodes }) {
-  
+  console.log(model, sensor)
   const handleRemove = () => {
     const updatedSensors = model.sensors.filter((s) => s.id !== sensor.id);
 

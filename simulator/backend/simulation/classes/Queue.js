@@ -25,7 +25,7 @@ class Queue extends Base {
     // When source component sends element
     receive(elems, source_id){
         elems.forEach((elem) => {
-            if (this.busy) {
+            if (this.failed) {
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`)
             } else if (this.limited) {
@@ -60,7 +60,7 @@ class Queue extends Base {
 
     // When target component asks for element
     provide(target_id){
-        if (this.busy) return null;
+        if (this.failed) return null;
 
         this.sim.elem_outputs_counter[this.id] += 1
         switch(this.strategy){
@@ -153,7 +153,7 @@ class Queue extends Base {
     }
 
     check(){
-        if (this.busy) return 0;
+        if (this.failed) return 0;
         return this.element_queue.length;
     }
 }

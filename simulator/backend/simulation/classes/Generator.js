@@ -78,9 +78,9 @@ class Generator extends Base{
     this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
     
     const action = () => {
-        const busy = this.isBusy()
+        const failed = this.isFailed()
         this.generate()
-        if(!busy){
+        if(!failed){
             console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
             this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
 
@@ -101,7 +101,7 @@ class Generator extends Base{
 
   // When On demand
     provide(target_id){
-        if (this.busy) return null;
+        if (this.failed) return null;
         if (this.limited && this.ammount < 1) return null;
 
         let elemVal = this.attrs.map((attr) => {
@@ -139,12 +139,12 @@ class Generator extends Base{
         return elemVal;
     }
     check(){
-        if (this.busy) return 0
+        if (this.failed) return 0
         if (this.limited) return this.ammount;
         return 10000000
     }
-    isBusy(){
-        return this.busy
+    isFailed(){
+        return this.failed
     }
 }
 

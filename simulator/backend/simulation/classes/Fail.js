@@ -63,7 +63,7 @@ class Fail{
         const duration_t = Number(activation_t) + Number(duration_time)
         
         const action_1 = () => {
-            this.instance.busy = true;
+            this.instance.failed = true;
             this.instance.current_fails += 1;
             console.log(`${`At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
             this.sim.logs.push(`${`At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
@@ -73,7 +73,7 @@ class Fail{
         const action_2 = () => {
             this.instance.current_fails -= 1;
             if (this.instance.current_fails == 0) {
-                this.instance.busy = false;
+                this.instance.failed = false;
                 console.log(`${`At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
                 this.sim.logs.push(`${`At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
             }

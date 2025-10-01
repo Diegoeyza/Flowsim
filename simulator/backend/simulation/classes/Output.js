@@ -12,7 +12,7 @@ class Output extends Base {
     receive(elems, source_id){
 
         for (const elem of elems){
-            if (this.busy) {
+            if (this.failed) {
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Output ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
                 continue;

@@ -48,17 +48,15 @@ class Simulation{
 
                 this.time = event.time;
 
-                if (event.action) event.action()
-               
-                this.consumerTransformerDemand()
+                this.instances.forEach((inst) => {
+                    inst.sensor_check()
+                })
 
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){
-                            //console.log('rufo')
                             return false
                         } else {
-                            //console.log('no rufus')
                             return true
                         }
                     }))
@@ -74,6 +72,10 @@ class Simulation{
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+
+                if (event.action) event.action()
+               
+                this.consumerTransformerDemand()
             }
             console.log(this.elem_outputs_counter)
         }
@@ -85,12 +87,10 @@ class Simulation{
 
                 this.time = event.time;
 
-                if (event.action) event.action()
+                this.instances.forEach((inst) => {
+                    inst.sensor_check()
+                })
 
-                this.consumerTransformerDemand()
-
-                //this.output.push(this.info)
-                this.logs = [...this.logs]
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){
@@ -111,6 +111,10 @@ class Simulation{
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+
+                if (event.action) event.action()
+
+                this.consumerTransformerDemand()
             }
             console.log(this.elem_outputs_counter)
         }
@@ -125,12 +129,14 @@ class Simulation{
 
                 this.time = event.time;
 
+                this.instances.forEach((inst) => {
+                    inst.sensor_check()
+                })
+
                 if (event.action) event.action()
 
                 this.consumerTransformerDemand()
 
-                //this.output.push(this.info)
-                this.logs = [...this.logs]
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){
@@ -151,10 +157,16 @@ class Simulation{
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+
+                if (event.action) event.action()
+
+                this.consumerTransformerDemand()
             }
             console.log(this.elem_outputs_counter)
         }
         console.log(this.output_sensor_info)
+        //console.log(this.output_logs)
+        //console.log(this.output)
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }

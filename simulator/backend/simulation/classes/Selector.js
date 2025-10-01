@@ -18,7 +18,7 @@ class Selector extends Base{
 
     // Cuando le piden
     provide(target_id){
-        if (this.busy) {
+        if (this.failed) {
             console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Can't select (Component fail)`);
             this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Can't select (Component fail)`);
             return null;
@@ -75,7 +75,7 @@ class Selector extends Base{
     }
 
     check(){
-        if (this.busy) return 0;
+        if (this.failed) return 0;
         let count = 0;
         Object.values(this.source_components).forEach((instance) => count += instance.check())
         return count;

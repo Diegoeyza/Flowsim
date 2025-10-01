@@ -5,9 +5,7 @@ export default function FlowForm({ sensor, model, setModels, setNodes }) {
 
   const [inputSelection, setInputSelection] = useState("");
   const [outputSelection, setOutputSelection] = useState("");
-
   const tracked = Object.keys(sensor.counts || {});
-
   const handleRemove = () => {
     const updatedSensors = model.sensors.filter((s) => s.id !== sensor.id);
 
