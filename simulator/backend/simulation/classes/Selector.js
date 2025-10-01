@@ -30,7 +30,8 @@ class Selector extends Base{
 
                 if (elem == null) continue;
 
-                if (this.counter) this.counter.check(this.component_tracker[instance.id])
+                this.sensor_check(this.component_tracker[instance.id])
+                //if (this.counter) this.counter.check(this.component_tracker[instance.id])
 
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`)
@@ -38,7 +39,8 @@ class Selector extends Base{
                 elem.info[this.name] = this.sim.time.toFixed(4);
                 this.sim.info = {...this.sim.info, [elem.id]: elem.info}
 
-                if (this.counter) this.counter.check(this.component_tracker[target_id])
+                this.sensor_check(this.component_tracker[target_id])
+                //if (this.counter) this.counter.check(this.component_tracker[target_id])
 
                 return elem;
             }
@@ -53,7 +55,8 @@ class Selector extends Base{
                 
                 if (elem){
 
-                    if (this.counter) this.counter.check(this.component_tracker[instance.id])
+                    this.sensor_check(this.component_tracker[instance.id])
+                    //if (this.counter) this.counter.check(this.component_tracker[instance.id])
 
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`);
                     this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`)
@@ -61,7 +64,8 @@ class Selector extends Base{
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
 
-                    if (this.counter) this.counter.check(this.component_tracker[target_id])
+                    this.sensor_check(this.component_tracker[target_id])
+                    //if (this.counter) this.counter.check(this.component_tracker[target_id])
 
                     return elem;
                 }

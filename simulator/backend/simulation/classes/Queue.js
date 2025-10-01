@@ -31,11 +31,11 @@ class Queue extends Base {
             } else if (this.limited) {
                 if (this.element_queue.length < this.capacity){
 
-                    if (this.counter) this.counter.check(this.component_tracker[source_id]);
-
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     this.element_queue.push(elem);
+
+                    this.sensor_check(this.component_tracker[source_id])
                     
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`);
                     this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`)
@@ -45,12 +45,13 @@ class Queue extends Base {
                     this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
                 }
             } else {
-
-                if (this.counter) this.counter.check(this.component_tracker[source_id]);
                 
                 elem.info[this.name] = this.sim.time.toFixed(4);
                 this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                 this.element_queue.push(elem);
+
+                this.sensor_check(this.component_tracker[source_id])
+
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`)
             }
@@ -66,7 +67,8 @@ class Queue extends Base {
             case 'FIFO':
                 if (this.element_queue.length){
                     // SENSOR
-                    if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                    this.sensor_check(this.component_tracker[target_id])
+                    //if (this.counter) this.counter.check(this.component_tracker[target_id]);
                     return this.element_queue.shift()
                 } else {
                     return null
@@ -75,7 +77,8 @@ class Queue extends Base {
             case 'LIFO':
                 if (this.element_queue.length){
                     // SENSOR
-                    if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                    this.sensor_check(this.component_tracker[target_id])
+                    //if (this.counter) this.counter.check(this.component_tracker[target_id]);
                     return this.element_queue.pop()
                 } else {
                     return null
@@ -84,7 +87,8 @@ class Queue extends Base {
             case 'Random':
                 if (!this.element_queue.length) return null;
 
-                if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                this.sensor_check(this.component_tracker[target_id])
+                //if (this.counter) this.counter.check(this.component_tracker[target_id]);
 
                 const random_idx = Math.floor(Math.random() * this.element_queue.length)
 
@@ -95,7 +99,8 @@ class Queue extends Base {
             case 'Priority':
                 if (!this.element_queue.length) return null;
                 
-                if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                this.sensor_check(this.component_tracker[target_id])
+                //if (this.counter) this.counter.check(this.component_tracker[target_id]);
                 
                 if (this.priority_elem_type == 'bool') {
                     // Return element that fits priority

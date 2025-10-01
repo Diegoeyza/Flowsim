@@ -7,6 +7,8 @@ const ConsumerTransformer = require("./classes/ConsumerTransformer");
 const Selector = require("./classes/Selector");
 const Fail = require("./classes/Fail");
 const Counter = require("./sensors/Counter");
+const Flow = require("./sensors/Flow");
+const MinMax = require("./sensors/MinMax");
 
 function simulation(config) {
   let { nodes, edges, models, simConfig, mode } = config;
@@ -95,12 +97,17 @@ function simulation(config) {
           case 'Counter':
             component.counter = new Counter(component, sim, sensor);
             sim.sensors.push(component.counter);
+            sim.sensor_info[component.counter.id] = {val: null, time: null};
             break;
           case 'Flow':
-            //component.flow = new Flow(component. sim, sensor);
+            component.flow = new Flow(component, sim, sensor);
+            sim.sensors.push(component.flow);
+            sim.sensor_info[component.flow.id] = {val: null, time: null};
             break;
-          case 'MaxMin':
-            //component.maxMin = new MaxMin(component. sim, sensor);
+          case 'MinMax':
+            component.minMax = new MinMax(component, sim, sensor);
+            sim.sensors.push(component.minMax);
+            sim.sensor_info[component.minMax.id] = {val: null, time: null};
             break;
           case 'OnPercentage':
             //component.onPercentage = new OnPercentage(component. sim, sensor);
@@ -125,7 +132,7 @@ function simulation(config) {
 
   sim.instances.forEach((inst) => {
     //console.log(inst.component_tracker)
-    if (inst.counter) console.log(inst.type, inst.counter.id, inst.counter.count)
+    //if (inst.counter) console.log(inst.type, inst.counter.id, inst.counter.count)
   })
 
   return output;

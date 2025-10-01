@@ -38,7 +38,8 @@ class Transporter extends Base{
             return
         }
         for (const elem of elems) {
-            if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
+            this.sensor_check(this.component_tracker[this.source_components[0].id])
+            //if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
             elem.info[this.name] = this.sim.time.toFixed(4);
             this.sim.info = {...this.sim.info, [elem.id]: elem.info}
         }
@@ -98,7 +99,8 @@ class Transporter extends Base{
             return
         }
 
-        if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
+        this.sensor_check(this.component_tracker[this.source_components[0].id])
+        //if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
 
         elem.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elem.id]: elem.info}
@@ -127,7 +129,8 @@ class Transporter extends Base{
 
         const action_1 = () => {
             this.target_components[0].receive([elem], this.id)
-            if (this.counter) this.counter.check(this.component_tracker[this.target_components[0].id])
+            this.sensor_check(this.component_tracker[this.target_components[0].id])
+            //if (this.counter) this.counter.check(this.component_tracker[this.target_components[0].id])
         }
         const action_2 = () => {
             this.demand();

@@ -21,9 +21,15 @@ class Base{
 
         this.counter;
         this.flow;
-        this.maxMin;
+        this.minMax;
         this.onPercentage;
         this.workingPercentage;
+    }
+
+    sensor_check(id){
+        if (this.counter) this.counter.check(id);
+        if (this.flow) this.flow.check(id);
+        if (this.minMax) this.minMax.check();
     }
 }
 

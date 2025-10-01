@@ -16,7 +16,7 @@ class Counter{
         if(Object.keys(this.tracking).includes(id)){
             //console.log('component has released element from a tracked output');
             this.count += 1;
-            this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: this.count}
+            this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.count, time: this.sim.time}}
             if (this.is_condition) this.sim.condition_limit -= 1;
         }
     }

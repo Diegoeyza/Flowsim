@@ -72,7 +72,8 @@ class ConsumerTransformer extends Base{
                 // Retrieve elements
                 const src_elements = Array.from({length: req}).map((_, idx2) => {
                     // SENSOR
-                    if (this.counter) this.counter.check(this.component_tracker[src_instance.id])
+                    this.sensor_check(this.component_tracker[src_instance.id])
+                    //if (this.counter) this.counter.check(this.component_tracker[src_instance.id])
                     return src_instance.provide(this.id)
                 })
 
@@ -142,7 +143,8 @@ class ConsumerTransformer extends Base{
                 this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
                 
                 // SENSOR
-                if (this.counter){this.counter.check(this.component_tracker[this.target_components[t_elem[1]].id])}
+                this.sensor_check(this.component_tracker[this.target_components[t_elem[1]].id])
+                //if (this.counter){this.counter.check(this.component_tracker[this.target_components[t_elem[1]].id])}
             })
             this.current_fails -= 1;
             if (this.getCurrentFails() == 0) this.busy = false;
