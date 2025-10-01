@@ -73,7 +73,6 @@ export default function Elements({ user }) {
     });
   });
   const processesElements = Array.from(processesMapping.values());
-  console.log(processesElements);
 
   // Reset form
   const initialAttributes = [{ type: null, name: "", value: null }];

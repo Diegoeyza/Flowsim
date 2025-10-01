@@ -6,6 +6,8 @@ import {
   LinearProgress,
   Typography,
   IconButton,
+  Modal,
+  Tooltip,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSimulation } from "../context/SimulationContext";
@@ -14,7 +16,10 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
 export default function SimulationResult() {
-  const [tab, setTab] = useState("excel"); // "excel" or "stats"
+  const [tab, setTab] = useState("excel");
+  const [selectedElement, setSelectedElement] = useState(null);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
   const { simulationData } = useSimulation();
   const navigate = useNavigate();
   const { processId, projectId } = useParams();
@@ -25,62 +30,75 @@ export default function SimulationResult() {
   const data = simulationData.elem_info;
   const timeKeys = Object.keys(Object.values(data)[0] || {});
 
-  // Prepare table data with Delta Time
-  const tableData = Object.entries(data).map(([component, values]) => {
-    const newRow = { component };
-    const numericValues = [];
-    for (const [key, val] of Object.entries(values)) {
-      const numVal = val !== null ? parseFloat(val) : null;
-      newRow[key] = numVal;
-      if (numVal !== null) numericValues.push(numVal);
-    }
+  // Map element ID to element object
+  const elementMap = {};
+  simulationData.elements.forEach((el) => {
+    elementMap[el.id] = el;
+  });
+
+  // Sorting logic
+  const handleSort = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") direction = "desc";
+    setSortConfig({ key, direction });
+  };
+
+  // Prepare table rows with Total Time
+  let tableRows = Object.entries(data).map(([rowName, rowValues]) => {
+    const numericValues = Object.values(rowValues)
+      .filter((v) => v !== null)
+      .map((v) => parseFloat(v));
     const deltaTime =
       numericValues.length > 0
         ? Math.max(...numericValues) - Math.min(...numericValues)
         : 0;
-    newRow["Total Time"] = deltaTime;
-    return newRow;
+
+    return { rowName, rowValues, deltaTime };
   });
 
-  //progress bar for the last col
-  const maxDelta = Math.max(
-    ...Object.values(data).map((row) => {
-      const numericValues = Object.values(row)
-        .filter((v) => v !== null)
-        .map((v) => parseFloat(v));
-      return numericValues.length > 0
-        ? Math.max(...numericValues) - Math.min(...numericValues)
-        : 0;
-    })
-  );
+  // Apply sorting if any
+  if (sortConfig.key) {
+    tableRows.sort((a, b) => {
+      let valA =
+        sortConfig.key === "Total Time"
+          ? a.deltaTime
+          : a.rowValues[sortConfig.key] ?? -Infinity;
+      let valB =
+        sortConfig.key === "Total Time"
+          ? b.deltaTime
+          : b.rowValues[sortConfig.key] ?? -Infinity;
+      if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+      if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+      return 0;
+    });
+  }
 
-  const computeDeltaProgress = (delta) => {
-    if (delta === null || isNaN(delta)) return 0;
-    return maxDelta === 0 ? 0 : (delta / maxDelta) * 100;
-  };
-
-  const downloadExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(tableData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Simulation");
-
-    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([wbout], { type: "application/octet-stream" });
-    saveAs(blob, "simulation.xlsx");
-  };
-
-  // Find the maximum numeric value for progress bars
   const maxValue = Math.max(
     ...Object.values(data).flatMap((row) =>
-      timeKeys.map((key) =>
-        row[key] !== null ? parseFloat(row[key]) : -Infinity
-      )
+      timeKeys.map((key) => (row[key] !== null ? parseFloat(row[key]) : -Infinity))
     )
   );
 
-  const computeProgress = (current) => {
-    if (current === null || isNaN(current)) return 0;
-    return (current / maxValue) * 100;
+  const maxDelta = Math.max(...tableRows.map((r) => r.deltaTime));
+
+  const computeProgress = (current) =>
+    current === null || isNaN(current) ? 0 : (current / maxValue) * 100;
+
+  const computeDeltaProgress = (delta) =>
+    delta === null || isNaN(delta) ? 0 : maxDelta === 0 ? 0 : (delta / maxDelta) * 100;
+
+  const downloadExcel = () => {
+    const exportData = tableRows.map(({ rowName, rowValues, deltaTime }) => ({
+      component: rowName,
+      ...rowValues,
+      "Total Time": deltaTime,
+    }));
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Simulation");
+    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const blob = new Blob([wbout], { type: "application/octet-stream" });
+    saveAs(blob, "simulation.xlsx");
   };
 
   return (
@@ -102,28 +120,13 @@ export default function SimulationResult() {
         onClick={() =>
           navigate(`/editor/${projectId}/${processId}?process_id=${processId}`)
         }
-        sx={{
-          position: "absolute",
-          top: "1rem",
-          left: "1rem",
-          color: "white",
-          zIndex: 3,
-        }}
+        sx={{ position: "absolute", top: "1rem", left: "1rem", color: "white", zIndex: 3 }}
       >
         <ArrowBackIcon />
       </IconButton>
 
       {/* Navbar / Tabs */}
-      <Box
-        sx={{
-          display: "flex",
-          gap: 2,
-          p: 2,
-          flexShrink: 0,
-          justifyContent: "center",
-          flexWrap: "wrap",
-        }}
-      >
+      <Box sx={{ display: "flex", gap: 2, p: 2, flexShrink: 0, justifyContent: "center", flexWrap: "wrap" }}>
         <Button
           variant={tab === "excel" ? "contained" : "outlined"}
           onClick={() => setTab("excel")}
@@ -149,11 +152,7 @@ export default function SimulationResult() {
         <Button
           variant="contained"
           onClick={downloadExcel}
-          sx={{
-            backgroundColor: "#bbb800ff",
-            color: "#fff",
-            "&:hover": { backgroundColor: "#77762aff" },
-          }}
+          sx={{ backgroundColor: "#bbb800ff", color: "#fff", "&:hover": { backgroundColor: "#77762aff" } }}
         >
           Download Excel
         </Button>
@@ -178,9 +177,7 @@ export default function SimulationResult() {
               <Box
                 sx={{
                   display: "grid",
-                  gridTemplateColumns: `repeat(${
-                    timeKeys.length + 2
-                  }, minmax(120px, 1fr))`,
+                  gridTemplateColumns: `repeat(${timeKeys.length + 2}, minmax(120px, 1fr))`,
                   borderBottom: "1px solid #555",
                   position: "sticky",
                   top: 0,
@@ -188,10 +185,9 @@ export default function SimulationResult() {
                   zIndex: 2,
                 }}
               >
-                <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>
-                  Item
-                </Box>
+                <Box sx={{ p: 1, fontWeight: "bold", textAlign: "center" }}>Item</Box>
                 {timeKeys.map((key) => (
+                  <Tooltip title="Click to sort asc/desc" arrow>
                   <Box
                     key={key}
                     sx={{
@@ -199,11 +195,16 @@ export default function SimulationResult() {
                       fontWeight: "bold",
                       textAlign: "center",
                       borderLeft: "1px solid #555",
+                      cursor: "pointer",
+                      "&:hover": { backgroundColor: "#444" },
                     }}
+                    onClick={() => handleSort(key)}
                   >
-                    {key}
+                    {key} {sortConfig.key === key ? (sortConfig.direction === "asc" ? "🔼" : "🔽") : null}
                   </Box>
+                  </Tooltip>
                 ))}
+                <Tooltip title="Click to sort asc/desc" arrow>
                 <Box
                   sx={{
                     p: 1,
@@ -211,55 +212,53 @@ export default function SimulationResult() {
                     textAlign: "center",
                     borderLeft: "1px solid #555",
                     backgroundColor: "#444",
+                    cursor: "pointer",
+                    "&:hover": { backgroundColor: "#555" },
                   }}
+                  onClick={() => handleSort("Total Time")}
                 >
-                  Total Time
+                  Total Time {sortConfig.key === "Total Time" ? (sortConfig.direction === "asc" ? "🔼" : "🔽") : null}
                 </Box>
+                </Tooltip>
               </Box>
 
               {/* Rows */}
-              {Object.entries(data).map(([rowName, rowValues]) => {
-                const numericValues = Object.values(rowValues)
-                  .filter((v) => v !== null)
-                  .map((v) => parseFloat(v));
-                const deltaTime =
-                  numericValues.length > 0
-                    ? Math.max(...numericValues) - Math.min(...numericValues)
-                    : 0;
-
+              {tableRows.map(({ rowName, rowValues, deltaTime }) => {
+                const isSelected = selectedElement?.id === rowName;
                 return (
                   <Box
                     key={rowName}
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: `repeat(${
-                        timeKeys.length + 2
-                      }, minmax(120px, 1fr))`,
+                      gridTemplateColumns: `repeat(${timeKeys.length + 2}, minmax(120px, 1fr))`,
                       borderBottom: "1px solid #444",
+                      backgroundColor: isSelected ? "rgba(0,191,255,0.2)" : "transparent",
+                      transition: "background-color 0.3s",
                     }}
                   >
-                    <Box
-                      sx={{
-                        p: 1,
-                        textAlign: "center",
-                        fontWeight: 500,
-                        borderRight: "1px solid #555",
-                        background: "#2c2c2c",
-                        position: "sticky",
-                        left: 0,
-                        zIndex: 1,
-                      }}
-                    >
-                      {rowName}
-                    </Box>
+                    {/* First column */}
+                    <Tooltip title="Click to expand" arrow>
+                      <Box
+                        sx={{
+                          p: 1,
+                          textAlign: "center",
+                          fontWeight: 500,
+                          borderRight: "1px solid #555",
+                          background: "#2c2c2c",
+                          cursor: "pointer",
+                          position: "sticky",
+                          left: 0,
+                          zIndex: 1,
+                          "&:hover": { backgroundColor: "#444" },
+                        }}
+                        onClick={() => setSelectedElement(elementMap[rowName] || null)}
+                      >
+                        {rowName}
+                      </Box>
+                    </Tooltip>
 
                     {timeKeys.map((key) => {
-                      const value =
-                        rowValues[key] !== null
-                          ? parseFloat(rowValues[key])
-                          : null;
-                      const progress = computeProgress(value);
-
+                      const value = rowValues[key] !== null ? parseFloat(rowValues[key]) : null;
                       return (
                         <Box
                           key={key}
@@ -278,14 +277,12 @@ export default function SimulationResult() {
                           </Typography>
                           <LinearProgress
                             variant="determinate"
-                            value={progress}
+                            value={computeProgress(value)}
                             sx={{
                               width: "80%",
                               height: 8,
                               borderRadius: 1,
-                              "& .MuiLinearProgress-bar": {
-                                backgroundColor: "#00bfff",
-                              },
+                              "& .MuiLinearProgress-bar": { backgroundColor: "#00bfff" },
                               backgroundColor: "#333",
                             }}
                           />
@@ -307,9 +304,7 @@ export default function SimulationResult() {
                         fontWeight: "bold",
                       }}
                     >
-                      <Typography variant="body2">
-                        {deltaTime.toFixed(4)}
-                      </Typography>
+                      <Typography variant="body2">{deltaTime.toFixed(4)}</Typography>
                       <LinearProgress
                         variant="determinate"
                         value={computeDeltaProgress(deltaTime)}
@@ -317,9 +312,7 @@ export default function SimulationResult() {
                           width: "80%",
                           height: 8,
                           borderRadius: 1,
-                          "& .MuiLinearProgress-bar": {
-                            backgroundColor: "#00ff7f",
-                          },
+                          "& .MuiLinearProgress-bar": { backgroundColor: "#00ff7f" },
                           backgroundColor: "#333",
                         }}
                       />
@@ -331,8 +324,70 @@ export default function SimulationResult() {
           </Box>
         )}
 
-        {tab === "stats" && <StatisticsTab tableData={tableData} />}
+        {tab === "stats" && (
+          <StatisticsTab
+            tableData={tableRows.map(({ rowName, rowValues, deltaTime }) => ({
+              component: rowName,
+              ...rowValues,
+              "Total Time": deltaTime,
+            }))}
+          />
+        )}
       </Box>
+
+      {/* Selected element modal */}
+      {selectedElement && (
+        <Modal open={!!selectedElement} onClose={() => setSelectedElement(null)}>
+          <Box
+            sx={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "400px",
+              maxHeight: "70%",
+              overflowY: "auto",
+              backgroundColor: "#1e1e1e",
+              border: "2px solid #00ff7f",
+              borderRadius: 3,
+              boxShadow: 24,
+              p: 3,
+            }}
+          >
+            <Typography variant="h6" sx={{ mb: 2, color: "#00ff7f" }}>
+              Element Info: {selectedElement.id}
+            </Typography>
+            <pre
+              style={{
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                color: "#00ff7f",
+                fontFamily: "monospace",
+                maxHeight: "300px",
+                overflowY: "auto",
+                backgroundColor: "#2c2c2c",
+                padding: "1rem",
+                borderRadius: "8px",
+                border: "1px solid #00ff7f",
+              }}
+            >
+              {JSON.stringify(selectedElement, null, 2)}
+            </pre>
+            <Button
+              variant="contained"
+              sx={{
+                mt: 2,
+                backgroundColor: "#00ff7f",
+                color: "#1e1e1e",
+                "&:hover": { backgroundColor: "#00e673" },
+              }}
+              onClick={() => setSelectedElement(null)}
+            >
+              Close
+            </Button>
+          </Box>
+        </Modal>
+      )}
     </Box>
   );
 }
