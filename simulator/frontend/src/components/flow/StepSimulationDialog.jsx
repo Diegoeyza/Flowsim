@@ -45,8 +45,10 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
   const newLogIndexes = []; // store the indexes of logs added in the current step (building up cz its better as it does not explode the heap)
 
   for (let i = 0; i <= currentSteps; i++) {
-    const logsStep = Math.floor(i / 2);
-    const stepLogs = logsArray[logsStep] || [];
+    const logsStep = Math.floor(i);
+    const stepLogs = Array.isArray(logsArray[logsStep])
+      ? logsArray[logsStep]
+      : [];
     stepLogs.forEach((log) => {
       cumulativeLogs.push(log);
       if (i === currentSteps) {

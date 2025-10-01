@@ -2,13 +2,13 @@ const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
 const resetDatabase = require("./resetDb");
-const simulation = require('./simulation/sim');
-const bodyParser = require('body-parser');
+const simulation = require("./simulation/sim");
+const bodyParser = require("body-parser");
 
 const app = express();
 
-app.use(bodyParser.json({ limit: '50mb' }));
-app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+app.use(bodyParser.json({ limit: "50mb" }));
+app.use(bodyParser.urlencoded({ limit: "50mb", extended: true }));
 
 app.use(cors());
 app.use(express.json());
@@ -22,24 +22,23 @@ app.get("/api/reset-db-5555", async (req, res) => {
   }
 });
 
-
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
-
-
 
 // USERS
 app.post("/api/users", async (req, res) => {
   const { firebase_uid, email, name } = req.body;
 
   if (!firebase_uid || !email) {
-    return res.status(400).json({ error: "firebase_uid and email are required" });
+    return res
+      .status(400)
+      .json({ error: "firebase_uid and email are required" });
   }
 
   try {
-    console.log(`in login with id=${firebase_uid} mail=${email} name=${name}`)
+    console.log(`in login with id=${firebase_uid} mail=${email} name=${name}`);
     const query = `
       INSERT INTO users (firebase_uid, email, name)
       VALUES ($1, $2, $3)
@@ -66,7 +65,8 @@ app.get("/api/users/:uid", async (req, res) => {
       "SELECT * FROM users WHERE firebase_uid = $1",
       [uid]
     );
-    if (result.rows.length === 0) return res.status(404).json({ error: "User not found" });
+    if (result.rows.length === 0)
+      return res.status(404).json({ error: "User not found" });
     res.json(result.rows[0]);
   } catch (err) {
     console.error("Error fetching user:", err);
@@ -101,7 +101,6 @@ app.post("/api/projects", async (req, res) => {
   }
 });
 
-
 // fetch projects from the db
 app.get("/api/projects", async (req, res) => {
   const { user_id } = req.query;
@@ -124,10 +123,9 @@ app.get("/api/projects/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    const result = await pool.query(
-      "SELECT * FROM projects WHERE id = $1",
-      [id]
-    );
+    const result = await pool.query("SELECT * FROM projects WHERE id = $1", [
+      id,
+    ]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Project not found" });
@@ -159,7 +157,6 @@ app.delete("/api/projects/:id", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
-
 
 // -----------------------------------------------------------------------------------------------------------------------------
 
@@ -206,10 +203,9 @@ app.post("/api/processes", async (req, res) => {
 app.get("/api/processes/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await pool.query(
-      "SELECT * FROM processes WHERE id = $1",
-      [id]
-    );
+    const result = await pool.query("SELECT * FROM processes WHERE id = $1", [
+      id,
+    ]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Process not found" });
@@ -312,6 +308,29 @@ app.get("/api/processes/:processId/config", async (req, res) => {
   }
 });
 
+// Get all process configs for a project
+app.get("/api/projects/:projectId/processes/configs", async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    const result = await pool.query(
+      "SELECT id, name, config FROM processes WHERE project_id = $1 ORDER BY created_at ASC",
+      [projectId]
+    );
+
+    if (result.rows.length === 0) {
+      return res
+        .status(404)
+        .json({ error: "No processes found for this project" });
+    }
+
+    res.json(result.rows); // returns array of { id, config } with the config having the data of the process
+  } catch (err) {
+    console.error("Error fetching process configs:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
 // SIMULATIONS ---------------------------------------------------------------------------------------------
 
 // Process sim
@@ -319,8 +338,8 @@ app.put("/api/processes/:processId/simulate", async (req, res) => {
   const { processId } = req.params;
   const { config } = req.body; // expects { nodes, edges, models }
 
-  console.log('HELLO RUFUS')
-  const out = simulation(config)
+  console.log("HELLO RUFUS");
+  const out = simulation(config);
   res.json({ ok: true, data: out });
 });
 
@@ -349,15 +368,14 @@ app.get("/api/simulations/:simulationId", async (req, res) => {
   const { simulationId } = req.params;
 
   try {
-    const result = await pool.query(
-      `SELECT * FROM simulations WHERE id = $1`,
-      [simulationId]
-    );
+    const result = await pool.query(`SELECT * FROM simulations WHERE id = $1`, [
+      simulationId,
+    ]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Simulation not found" });
     }
-    console.log("getting simulation shared")
+    console.log("getting simulation shared");
 
     res.json(result.rows[0]);
   } catch (err) {
@@ -365,7 +383,6 @@ app.get("/api/simulations/:simulationId", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
-
 
 // -------------------------------------------------------------------------------------------
 
@@ -397,7 +414,6 @@ app.post("/api/elements", async (req, res) => {
   }
 });
 
-
 // Get all elements for a project
 app.get("/api/projects/:projectId/elements", async (req, res) => {
   const { projectId } = req.params;
@@ -425,7 +441,8 @@ app.delete("/api/elements/:id", async (req, res) => {
       [id]
     );
 
-    if (result.rows.length === 0) return res.status(404).json({ error: "Element not found" });
+    if (result.rows.length === 0)
+      return res.status(404).json({ error: "Element not found" });
 
     res.json({ message: "Element deleted", element: result.rows[0] });
   } catch (err) {
@@ -464,4 +481,3 @@ app.put("/api/elements/:id", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
-
