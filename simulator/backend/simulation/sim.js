@@ -94,6 +94,7 @@ function simulation(config) {
         switch (sensor.type){
           case 'Counter':
             component.counter = new Counter(component, sim, sensor);
+            sim.sensors.push(component.counter);
             break;
           case 'Flow':
             //component.flow = new Flow(component. sim, sensor);

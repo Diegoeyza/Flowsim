@@ -8,12 +8,16 @@ class Counter{
         this.id = model.id;
         this.tracking = model.counts;
         this.count = 0;
+
+        this.is_condition = false;
     }
 
     check(id){
         if(Object.keys(this.tracking).includes(id)){
             //console.log('component has released element from a tracked output');
             this.count += 1;
+            this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: this.count}
+            if (this.is_condition) this.sim.condition_limit -= 1;
         }
     }
 }
