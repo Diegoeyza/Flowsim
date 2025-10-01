@@ -1,5 +1,6 @@
 import { useState } from "react";
 import StatisticsTab from "../components/flow/StatisticsTab";
+import SensorsInfo from "../components/flow/SensorsInfo";
 import {
   Box,
   Button,
@@ -28,6 +29,7 @@ export default function SimulationResult() {
     return <p>No simulation results yet.</p>;
 
   const data = simulationData.elem_info;
+  const sensors = simulationData.sensor_info;
   const timeKeys = Object.keys(Object.values(data)[0] || {});
 
   // Map element ID to element object
@@ -126,7 +128,15 @@ export default function SimulationResult() {
       </IconButton>
 
       {/* Navbar / Tabs */}
-      <Box sx={{ display: "flex", gap: 2, p: 2, flexShrink: 0, justifyContent: "center", flexWrap: "wrap" }}>
+      <Box         
+      sx={{
+          display: "flex",
+          gap: 2,
+          p: 2,
+          flexShrink: 0,
+          justifyContent: "center",
+          flexWrap: "wrap",
+        }}>
         <Button
           variant={tab === "excel" ? "contained" : "outlined"}
           onClick={() => setTab("excel")}
@@ -136,7 +146,7 @@ export default function SimulationResult() {
             "&:hover": { backgroundColor: "#00a5e6" },
           }}
         >
-          Excel View
+          Excel Views
         </Button>
         <Button
           variant={tab === "stats" ? "contained" : "outlined"}
@@ -149,6 +159,19 @@ export default function SimulationResult() {
         >
           Statistics
         </Button>
+
+        <Button
+          variant={tab === "sensors" ? "contained" : "outlined"}
+          onClick={() => setTab("sensors")}
+          sx={{
+            backgroundColor: tab === "sensors" ? "#ffa500" : "#2c2c2c",
+            color: tab === "sensors" ? "#1e1e1e" : "#f5f5f5",
+            "&:hover": { backgroundColor: "#ff8c00" },
+          }}
+        >
+          Sensors
+        </Button>
+
         <Button
           variant="contained"
           onClick={downloadExcel}
@@ -333,6 +356,8 @@ export default function SimulationResult() {
             }))}
           />
         )}
+
+        {tab === "sensors" && <SensorsInfo sensors={sensors} />}
       </Box>
 
       {/* Selected element modal */}
