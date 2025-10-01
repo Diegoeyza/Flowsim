@@ -68,10 +68,11 @@ class Simulation{
                         }
                     }))
                     this.output.push(this.info);
-                    this.output_sensor_info.push(this.sensor_info);
+                    
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+                this.output_sensor_info.push(this.sensor_info);
 
                 if (event.action) event.action()
                
@@ -107,10 +108,11 @@ class Simulation{
                         }
                     }))
                     this.output.push(this.info);
-                    this.output_sensor_info.push(this.sensor_info);
+                    
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+                this.output_sensor_info.push(this.sensor_info);
 
                 if (event.action) event.action()
 
@@ -153,10 +155,11 @@ class Simulation{
                         }
                     }))
                     this.output.push(this.info);
-                    this.output_sensor_info.push(this.sensor_info);
+                    
                     this.prev_elements = [ ...this.elements];
                     this.prev_logs = [ ...this.logs];
                 }
+                this.output_sensor_info.push(this.sensor_info);
 
                 if (event.action) event.action()
 
@@ -172,7 +175,7 @@ class Simulation{
         }
 
         if (mode==="full"){
-            return {elem_info: this.info, logs: this.logs, elements: this.elements, sensor_info: this.sensor_info, simConfig: this.model}
+            return {elem_info: this.info, logs: this.logs, elements: this.elements, sensor_info: this.output_sensor_info, simConfig: this.model}
         }
         return {elem_info: this.output, logs: this.output_logs, elements: this.output_elements, sensor_info: this.output_sensor_info, simConfig: this.model}
     }
