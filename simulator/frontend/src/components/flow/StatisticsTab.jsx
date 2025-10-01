@@ -80,7 +80,7 @@ export default function StatisticsTab({ tableData }) {
       {/* Chart 1: Total per Element */}
       <Box sx={{ height: 400 }}>
         <Typography variant="h6" sx={{ color: "#fff", mb: 2 }}>
-          Total per Element
+          Total Time per Element
         </Typography>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={groupedData}>
@@ -97,7 +97,7 @@ export default function StatisticsTab({ tableData }) {
       {/* Chart 2: Node distribution */}
       <Box sx={{ height: 400 }}>
         <Typography variant="h6" sx={{ color: "#fff", mb: 2 }}>
-          Node Distribution Across Elements
+          Node Time Distribution Across Elements
         </Typography>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={groupedData}>

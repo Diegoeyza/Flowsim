@@ -197,28 +197,6 @@ export default function FlowEditor( {user} ) {
 
   //--------------------------------------------------------------------------------------------------------
 
-
-  // uncomment this commented things+the button if you disable the auto save
-  // useEffect(() => {
-  //   checkConditions(nodes,edges, setNodes, setEdges)
-  // }, [edges]);
-
-  // async function handleSaveProcess() {
-  //   try {
-  //     const config = { nodes, edges, models };
-  //     await fetch(`${API_URL}/api/processes/${processId}/config`, {
-  //       method: "PUT",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ config }),
-  //     });
-  //     alert("Process saved successfully!");
-  //   } catch (err) {
-  //     console.error(err);
-  //     alert("Error saving process");
-  //   }
-  // }
-
-
   //fetch elements
   useEffect(() => {
     const fetchElements = async () => {
@@ -495,6 +473,7 @@ return (
       <DialogContent dividers>
         <SimulationForm
           elements={elements}
+          nodes={nodes}
           simConfig={simConfig}
           setSimConfig={setSimConfig}
         />
