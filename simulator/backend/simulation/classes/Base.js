@@ -15,14 +15,15 @@ class Base{
         this.busy = false; // Also for fails
         this.current_fails = 0;
 
-        this.target_component_counter = {} // target_elem_counter[instance.id] = 0 o 1, indicando el num de entrada o salida
-        this.source_component_counter = {}
+        this.component_tracker = {} // target_elem_counter[instance.id] = 0 o 1, indicando el num de entrada o salida
 
-        this.Counter;
-        this.Flow;
-        this.MaxMin;
-        this.OnPercentage;
-        this.WorkingPercentage;
+        this.sensors = model.sensors;
+
+        this.counter;
+        this.flow;
+        this.maxMin;
+        this.onPercentage;
+        this.workingPercentage;
     }
 }
 

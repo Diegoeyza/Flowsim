@@ -23,13 +23,15 @@ class Queue extends Base {
     }
 
     // When source component sends element
-    receive(elems){
+    receive(elems, source_id){
         elems.forEach((elem) => {
             if (this.busy) {
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`)
             } else if (this.limited) {
                 if (this.element_queue.length < this.capacity){
+
+                    if (this.counter) this.counter.check(this.component_tracker[source_id]);
 
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
@@ -43,6 +45,8 @@ class Queue extends Base {
                     this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
                 }
             } else {
+
+                if (this.counter) this.counter.check(this.component_tracker[source_id]);
                 
                 elem.info[this.name] = this.sim.time.toFixed(4);
                 this.sim.info = {...this.sim.info, [elem.id]: elem.info}
@@ -54,19 +58,33 @@ class Queue extends Base {
     }
 
     // When target component asks for element
-    provide(){
+    provide(target_id){
         if (this.busy) return null;
 
         this.sim.elem_outputs_counter[this.id] += 1
         switch(this.strategy){
             case 'FIFO':
-                return this.element_queue.length ? this.element_queue.shift() : null;
+                if (this.element_queue.length){
+                    // SENSOR
+                    if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                    return this.element_queue.shift()
+                } else {
+                    return null
+                }
 
             case 'LIFO':
-                return this.element_queue.length ? this.element_queue.pop() : null;
+                if (this.element_queue.length){
+                    // SENSOR
+                    if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                    return this.element_queue.pop()
+                } else {
+                    return null
+                }
 
             case 'Random':
                 if (!this.element_queue.length) return null;
+
+                if (this.counter) this.counter.check(this.component_tracker[target_id]);
 
                 const random_idx = Math.floor(Math.random() * this.element_queue.length)
 
@@ -75,6 +93,10 @@ class Queue extends Base {
                 return random_elem;
                 
             case 'Priority':
+                if (!this.element_queue.length) return null;
+                
+                if (this.counter) this.counter.check(this.component_tracker[target_id]);
+                
                 if (this.priority_elem_type == 'bool') {
                     // Return element that fits priority
                     for (const elem of this.element_queue) {

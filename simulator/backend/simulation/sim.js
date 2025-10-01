@@ -6,6 +6,7 @@ const Output = require("./classes/Output");
 const ConsumerTransformer = require("./classes/ConsumerTransformer");
 const Selector = require("./classes/Selector");
 const Fail = require("./classes/Fail");
+const Counter = require("./sensors/Counter");
 
 function simulation(config) {
   let { nodes, edges, models, simConfig, mode } = config;
@@ -41,8 +42,8 @@ function simulation(config) {
     const target = instances.find((inst) => inst.id == edge.target);
 
     // Cuando se llama a provide o receive desde otro componente,  pasar la id para saber el num del output o input y ver si esta en aquellos que cuento en mi sensor
-    // source.target_component_counter[target.id] = edge.sourceHandle.split("-").pop();
-    // target.source_component_counter[source.id] = edge.targetHandle.split("-").pop();
+    source.component_tracker[target.id] = `Output-${parseInt(edge.sourceHandle.split("-").pop())+1}`;
+    target.component_tracker[source.id] = `Input-${parseInt(edge.targetHandle.split("-").pop())+1}`;
 
     if (["ConsumerTransformer", "Selector"].includes(target.type)) {
       target.source_components = {
@@ -87,6 +88,28 @@ function simulation(config) {
         sim.fails.push(new Fail(component, sim, fail))
       })
     }
+
+    if (component.sensors){
+      component.sensors.map((sensor) => {
+        switch (sensor.type){
+          case 'Counter':
+            component.counter = new Counter(component, sim, sensor);
+            break;
+          case 'Flow':
+            //component.flow = new Flow(component. sim, sensor);
+            break;
+          case 'MaxMin':
+            //component.maxMin = new MaxMin(component. sim, sensor);
+            break;
+          case 'OnPercentage':
+            //component.onPercentage = new OnPercentage(component. sim, sensor);
+            break;
+          case 'FunctioningPercentage':
+            //component.functioningPercentage = new FunctioningPercentage(component. sim, sensor);
+            break;
+        }
+      })
+    }
   });
 
   const generators = instances.filter((gen) => gen.type === "Generator");
@@ -98,6 +121,12 @@ function simulation(config) {
   }
 
   const output = sim.run(mode);
+
+  sim.instances.forEach((inst) => {
+    //console.log(inst.component_tracker)
+    if (inst.counter) console.log(inst.type, inst.counter.id, inst.counter.count)
+  })
+
   return output;
 }
 

@@ -138,7 +138,7 @@ export default function GeneratorNode({ data }) {
       <Handle
         type="source"
         position={Position.Right}
-        id="out"
+        id="out-0"
         style={{
           ...baseHandleStyle,
           right: "-15px", // push slightly outside border so edge is visible

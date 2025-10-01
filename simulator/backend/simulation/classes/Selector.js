@@ -17,8 +17,7 @@ class Selector extends Base{
     }
 
     // Cuando le piden
-    provide(){
-        // return Source_component.provide o algo asi
+    provide(target_id){
         if (this.busy) {
             console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Can't select (Component fail)`);
             this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Can't select (Component fail)`);
@@ -27,15 +26,19 @@ class Selector extends Base{
         if (this.strategy == 'Priority') {
             for (const idx of this.priority_order){
                 const instance = this.source_components[idx-1];
-                const elem = instance.provide();
+                const elem = instance.provide(this.id);
 
                 if (elem == null) continue;
+
+                if (this.counter) this.counter.check(this.component_tracker[instance.id])
 
                 console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`);
                 this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`)
                 this.sim.elem_outputs_counter[this.id] += 1;
                 elem.info[this.name] = this.sim.time.toFixed(4);
                 this.sim.info = {...this.sim.info, [elem.id]: elem.info}
+
+                if (this.counter) this.counter.check(this.component_tracker[target_id])
 
                 return elem;
             }
@@ -44,16 +47,21 @@ class Selector extends Base{
             // Change to a for loop of source_components length, sees all source components once in the order it carries with this.idx
             for (let i = 0; i < Object.values(this.source_components).length; i++){
                 const instance = this.source_components[this.idx];
-                const elem = instance.provide();
+                const elem = instance.provide(this.id);
 
                 this.idx == Object.values(this.source_components).length - 1 ? this.idx = 0 : this.idx += 1;
                 
                 if (elem){
+
+                    if (this.counter) this.counter.check(this.component_tracker[instance.id])
+
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`);
                     this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Selector ${this.id}`.padEnd(20)}  Passes: ${elem.id}`)
                     this.sim.elem_outputs_counter[this.id] += 1;
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
+
+                    if (this.counter) this.counter.check(this.component_tracker[target_id])
 
                     return elem;
                 }

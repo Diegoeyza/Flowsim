@@ -27,7 +27,6 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
   const playIntervalRef = useRef(null);
 
   const { simulationData } = useSimulation();
-  console.log(simulationData);
 
   const logsRef = useRef(null);
 
