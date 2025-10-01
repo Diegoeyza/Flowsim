@@ -1,4 +1,10 @@
-import { ReactFlow, Background, applyNodeChanges, applyEdgeChanges, addEdge } from "@xyflow/react";
+import {
+  ReactFlow,
+  Background,
+  applyNodeChanges,
+  applyEdgeChanges,
+  addEdge,
+} from "@xyflow/react";
 import { useCallback, useRef, useState } from "react";
 import GeneratorNode from "../nodes/GeneratorNode";
 import QueueNode from "../nodes/QueueNode";
@@ -9,7 +15,45 @@ import OutputNode from "../nodes/OutputNode";
 import dagre from "dagre";
 import * as htmlToImage from "html-to-image";
 
+// Common button style
+const buttonStyle = {
+  backgroundColor: "#1e1e1e",
+  color: "#09ff11",
+  border: "1px solid #09ff11",
+  borderRadius: "8px",
+  padding: "6px 14px",
+  margin: "0 6px 6px 0",
+  cursor: "pointer",
+  fontWeight: "600",
+  fontSize: "0.9rem",
+  transition: "all 0.2s ease-in-out",
+  boxShadow: "0 0 6px rgba(9, 255, 17, 0.25)",
+};
 
+const buttonHover = {
+  backgroundColor: "#09ff11",
+  color: "#1e1e1e",
+  boxShadow: "0 0 12px rgba(9, 255, 17, 0.6)",
+};
+
+function StyledButton({
+  children,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  hovered,
+}) {
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      style={{ ...buttonStyle, ...(hovered ? buttonHover : {}) }}
+    >
+      {children}
+    </button>
+  );
+}
 
 function autoLayoutNodes(nodes, edges) {
   const dagreGraph = new dagre.graphlib.Graph();
@@ -53,7 +97,16 @@ const tableData = [
   { name: "Consumer/Transformer", values: ["✅", "❌", "❌", "❌", "✅"] },
 ];
 
-export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleDrawer, setSelectedNodeId, setSimDrawerOpen, addWarning }) {
+export default function FlowCanvas({
+  nodes,
+  setNodes,
+  edges,
+  setEdges,
+  onToggleDrawer,
+  setSelectedNodeId,
+  setSimDrawerOpen,
+  addWarning,
+}) {
   const flowRef = useRef(null);
   const [showInfo, setShowInfo] = useState(false);
   const [hoveredButton, setHoveredButton] = useState(null);
@@ -69,7 +122,8 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
 
   const handleSaveAsImage = useCallback(() => {
     if (!flowRef.current) return;
-    htmlToImage.toPng(flowRef.current, { backgroundColor: "#1e1e1e" })
+    htmlToImage
+      .toPng(flowRef.current, { backgroundColor: "#1e1e1e" })
       .then((dataUrl) => {
         const link = document.createElement("a");
         link.download = "flow-canvas.png";
@@ -89,27 +143,28 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   );
 
   const onConnect = useCallback(
-    (params) => setEdges((eds) =>
-      addEdge(
-        {
-          ...params,
-          animated: true,
-          style: {
-            stroke: "#09ff11",
-            strokeWidth: 3,
-            strokeDasharray: "6 4",
-            filter: "drop-shadow(0 0 4px #09ff11aa)",
+    (params) =>
+      setEdges((eds) =>
+        addEdge(
+          {
+            ...params,
+            animated: true,
+            style: {
+              stroke: "#09ff11",
+              strokeWidth: 3,
+              strokeDasharray: "6 4",
+              filter: "drop-shadow(0 0 4px #09ff11aa)",
+            },
+            markerEnd: {
+              type: "arrow",
+              width: 10,
+              height: 10,
+              color: "#09ff11",
+            },
           },
-          markerEnd: {
-            type: "arrow",
-            width: 10,
-            height: 10,
-            color: "#09ff11",
-          },
-        },
-        eds
-      )
-    ),
+          eds
+        )
+      ),
     [setEdges]
   );
 
@@ -119,7 +174,10 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   );
 
   return (
-    <div style={{ width: "100%", height: "100%", position: "relative" }} ref={flowRef}>
+    <div
+      style={{ width: "100%", height: "100%", position: "relative" }}
+      ref={flowRef}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -135,31 +193,49 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
 
       {/* Top-left buttons */}
       <div style={{ position: "absolute", top: 10, left: 10, zIndex: 100 }}>
-        <button onClick={onToggleDrawer}>Add Component</button>
-        <button style={{ marginLeft: 8 }} onClick={() => setNodes(autoLayoutNodes(nodes, edges))}>Auto Layout</button>
-        <button style={{ marginLeft: 8 }} onClick={() => setSimDrawerOpen(true)}>Simulation</button>
+        <StyledButton onClick={onToggleDrawer}>Add Component</StyledButton>
+        <StyledButton
+          style={{ marginLeft: 8 }}
+          onClick={() => setNodes(autoLayoutNodes(nodes, edges))}
+        >
+          Auto Layout
+        </StyledButton>
+        <StyledButton
+          style={{ marginLeft: 8 }}
+          onClick={() => setSimDrawerOpen(true)}
+        >
+          Simulation
+        </StyledButton>
 
-        <div style={{ display: "inline-block", position: "relative", marginLeft: 8 }}>
-          <button
+        <div
+          style={{
+            display: "inline-block",
+            position: "relative",
+            marginLeft: 8,
+          }}
+        >
+          <StyledButton
             onClick={handleSaveAsImage}
             onMouseEnter={() => setHoveredButton("screenshot")}
             onMouseLeave={() => setHoveredButton(null)}
           >
             Save as Image
-          </button>
+          </StyledButton>
           {hoveredButton === "screenshot" && (
-            <div style={{
-              position: "absolute",
-              bottom: "125%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              padding: "4px 8px",
-              borderRadius: 4,
-              backgroundColor: "#262626",
-              color: "#09ff11",
-              fontSize: "0.75rem",
-              whiteSpace: "nowrap"
-            }}>
+            <div
+              style={{
+                position: "absolute",
+                bottom: "125%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                padding: "4px 8px",
+                borderRadius: 4,
+                backgroundColor: "#262626",
+                color: "#09ff11",
+                fontSize: "0.75rem",
+                whiteSpace: "nowrap",
+              }}
+            >
               Take screenshot of the current canvas
             </div>
           )}
@@ -169,26 +245,28 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
       {/* Top-right info button */}
       <div style={{ position: "absolute", top: 10, right: 10, zIndex: 100 }}>
         <div style={{ display: "inline-block", position: "relative" }}>
-          <button
+          <StyledButton
             onClick={() => setShowInfo(true)}
             onMouseEnter={() => setHoveredButton("info")}
             onMouseLeave={() => setHoveredButton(null)}
           >
             Info
-          </button>
+          </StyledButton>
           {hoveredButton === "info" && (
-            <div style={{
-              position: "absolute",
-              bottom: "125%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              padding: "4px 8px",
-              borderRadius: 4,
-              backgroundColor: "#262626",
-              color: "#09ff11",
-              fontSize: "0.75rem",
-              whiteSpace: "nowrap"
-            }}>
+            <div
+              style={{
+                position: "absolute",
+                bottom: "125%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                padding: "4px 8px",
+                borderRadius: 4,
+                backgroundColor: "#262626",
+                color: "#09ff11",
+                fontSize: "0.75rem",
+                whiteSpace: "nowrap",
+              }}
+            >
               Information
             </div>
           )}
@@ -225,8 +303,22 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
               boxShadow: "0 0 12px #09ff11aa",
             }}
           >
-            <h2 style={{ textAlign: "center", marginBottom: 16, color: "#09ff11" }}>Connection Rules</h2>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "center" }}>
+            <h2
+              style={{
+                textAlign: "center",
+                marginBottom: 16,
+                color: "#09ff11",
+              }}
+            >
+              Connection Rules
+            </h2>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                textAlign: "center",
+              }}
+            >
               <thead>
                 <tr>
                   <th style={thStyle}>Can connect to →</th>
@@ -239,14 +331,26 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
               </thead>
               <tbody>
                 {tableData.map((row, i) => (
-                  <tr key={i} style={{ backgroundColor: i % 2 === 0 ? "#262626" : "#1c1c1c" }}>
-                    <td style={tdStyle}><strong>{row.name}</strong></td>
+                  <tr
+                    key={i}
+                    style={{
+                      backgroundColor: i % 2 === 0 ? "#262626" : "#1c1c1c",
+                    }}
+                  >
+                    <td style={tdStyle}>
+                      <strong>{row.name}</strong>
+                    </td>
                     {row.values.map((val, j) => (
-                      <td key={j} style={{
-                        ...tdStyle,
-                        color: val === "✅" ? "#00ff88" : "#ff4444",
-                        fontWeight: "bold"
-                      }}>{val}</td>
+                      <td
+                        key={j}
+                        style={{
+                          ...tdStyle,
+                          color: val === "✅" ? "#00ff88" : "#ff4444",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        {val}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -275,5 +379,9 @@ export default function FlowCanvas({ nodes, setNodes, edges, setEdges, onToggleD
   );
 }
 
-const thStyle = { borderBottom: "2px solid #09ff11", padding: 8, color: "#09ff11" };
+const thStyle = {
+  borderBottom: "2px solid #09ff11",
+  padding: 8,
+  color: "#09ff11",
+};
 const tdStyle = { padding: 8, color: "#e0e0e0" };

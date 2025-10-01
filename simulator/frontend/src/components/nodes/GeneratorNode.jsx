@@ -7,8 +7,7 @@ export default function GeneratorNode({ data }) {
   const ammountDisplay = data.ammountDisplay ?? "∞";
   const hasSensors = Boolean(data.sensors?.length);
   const hasFails = Boolean(data.fails?.length);
-  const identifier = data.identifier || "X";
-  console.log(data)
+  const identifier = data.identifier || "X"
 
   // Common handle style
   const baseHandleStyle = {
