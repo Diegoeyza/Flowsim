@@ -131,6 +131,7 @@ export default function TransporterNode({ id, data, style }) {
       {/* Input handle */}
       <Handle
         type="target"
+        id={'in-0'}
         position={Position.Left}
         style={{ ...baseHandleStyle, left: "-5px", top: "50%" }}
       />
@@ -138,6 +139,7 @@ export default function TransporterNode({ id, data, style }) {
       {/* Output handle */}
       <Handle
         type="source"
+        id={'out-0'}
         position={Position.Right}
         style={{ ...baseHandleStyle, right: "-7px", top: "50%" }}
       />

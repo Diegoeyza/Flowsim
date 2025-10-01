@@ -85,8 +85,11 @@ class Generator extends Base{
             this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
 
             this.sim.elements.push(elemVal)
+            this.target_components[0].receive([elemVal], this.id)
 
-            this.target_components[0].receive([elemVal])
+            // Check if target component ID is tracked in sensor
+            if (this.counter) {this.counter.check(this.component_tracker[this.target_components[0].id])}
+            
             this.sim.elem_outputs_counter[this.id] += 1
         }
     }
@@ -96,7 +99,7 @@ class Generator extends Base{
   }
 
   // When On demand
-    provide(){
+    provide(target_id){
         if (this.busy) return null;
         if (this.limited && this.ammount < 1) return null;
 
@@ -127,6 +130,10 @@ class Generator extends Base{
         if (this.limited) this.ammount -= 1;
         console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
         this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
+
+        // SENSOR
+        if (this.counter && target_id) {this.counter.check(this.component_tracker[target_id])}
+
         return elemVal;
     }
     check(){

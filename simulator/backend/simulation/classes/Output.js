@@ -9,7 +9,7 @@ class Output extends Base {
         this.stats = {};
     }
     
-    receive(elems){
+    receive(elems, source_id){
 
         for (const elem of elems){
             if (this.busy) {
@@ -19,6 +19,9 @@ class Output extends Base {
             }
 
             if (this.sim.condition_element && this.sim.condition_amount && elem.name == this.sim.condition_element) this.sim.condition_amount -= 1;
+
+            // SENSOR
+            if (this.counter) this.counter.check(this.component_tracker[source_id]);
 
             elem.info[this.name] = this.sim.time.toFixed(4);
             this.sim.info = {...this.sim.info, [elem.id]: elem.info};

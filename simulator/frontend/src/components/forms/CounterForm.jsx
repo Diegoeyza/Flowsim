@@ -5,7 +5,7 @@ export default function CounterForm({ sensor, model, setModels, setNodes }) {
 
   const [inputSelection, setInputSelection] = useState("");
   const [outputSelection, setOutputSelection] = useState("");
-
+  console.log(sensor)
   const tracked = Object.keys(sensor.counts || {});
 
   const handleRemove = () => {

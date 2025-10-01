@@ -70,7 +70,11 @@ class ConsumerTransformer extends Base{
                 const src_instance = this.source_components[idx]
 
                 // Retrieve elements
-                const src_elements = Array.from({length: req}).map((_, idx2) => src_instance.provide())
+                const src_elements = Array.from({length: req}).map((_, idx2) => {
+                    // SENSOR
+                    if (this.counter) this.counter.check(this.component_tracker[src_instance.id])
+                    return src_instance.provide(this.id)
+                })
 
                 src_elements.forEach((elem) => {
                     console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
@@ -135,7 +139,10 @@ class ConsumerTransformer extends Base{
             elements.forEach((t_elem) => {
                 t_elem[0].info[this.name] = t.toFixed(4);
                 this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
-                this.target_components[t_elem[1]].receive([t_elem[0]])
+                this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
+                
+                // SENSOR
+                if (this.counter){this.counter.check(this.component_tracker[this.target_components[t_elem[1]].id])}
             })
             this.current_fails -= 1;
             if (this.getCurrentFails() == 0) this.busy = false;
@@ -143,9 +150,6 @@ class ConsumerTransformer extends Base{
         }
         
         this.sim.schedule({time: t, action: () => action(transformed_elements), element: transformed_elements, component: this.type, component_id: this.id})
-    }
-
-    consumer(){
     }
 
     check_alts(distributions, element){

@@ -28,7 +28,7 @@ class Transporter extends Base{
             return
         }
 
-        let elems = Array.from({length: this.mobile_max_capacity}).map((_, idx) => this.source_components[0].provide())
+        let elems = Array.from({length: this.mobile_max_capacity}).map((_, idx) => this.source_components[0].provide(this.id))
 
         elems = elems.filter((elem) => elem != null);
         if (!elems.length) {
@@ -38,6 +38,7 @@ class Transporter extends Base{
             return
         }
         for (const elem of elems) {
+            if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
             elem.info[this.name] = this.sim.time.toFixed(4);
             this.sim.info = {...this.sim.info, [elem.id]: elem.info}
         }
@@ -65,7 +66,7 @@ class Transporter extends Base{
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
         const action_1 = () => {
-            this.target_components[0].receive(elems)
+            this.target_components[0].receive(elems, this.id)
         }
         const action_2 = () => {
             this.demand();
@@ -87,7 +88,7 @@ class Transporter extends Base{
             return
         }
 
-        const elem = this.source_components[0].provide();
+        const elem = this.source_components[0].provide(this.id);
 
         // I guess when a queue is empty it just returns null
         if (elem == null) {
@@ -96,6 +97,8 @@ class Transporter extends Base{
             this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
+
+        if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
 
         elem.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elem.id]: elem.info}
@@ -123,7 +126,8 @@ class Transporter extends Base{
         const t_2 = Number(this.sim.time) + this.continuous_max_time // Time for next element to run down the line
 
         const action_1 = () => {
-            this.target_components[0].receive([elem])
+            this.target_components[0].receive([elem], this.id)
+            if (this.counter) this.counter.check(this.component_tracker[this.target_components[0].id])
         }
         const action_2 = () => {
             this.demand();
@@ -134,8 +138,6 @@ class Transporter extends Base{
 
         this.sim.elem_outputs_counter[this.id] += 1
     }
-
-    //provide(){}
 }
 
 module.exports = Transporter;

@@ -1,5 +1,6 @@
 class Simulation{
     constructor(model){
+        this.model = model
         if (model.periodType === 'time') this.timeLimit = model.simulationTime;
         if (model.periodType === 'condition'){
             this.condition_amount = model.condition.amount;
@@ -42,7 +43,6 @@ class Simulation{
                
                 this.consumerTransformerDemand()
 
-                //this.output.push(this.info)
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){
@@ -113,7 +113,7 @@ class Simulation{
         if (mode==="full"){
             return {elem_info: this.info, logs: this.logs, elements: this.elements}
         }
-        return {elem_info: this.output, logs: this.output_logs, elements: this.output_elements}
+        return {elem_info: this.output, logs: this.output_logs, elements: this.output_elements, simConfig: this.model}
     }
 
     componentsDemand(){
