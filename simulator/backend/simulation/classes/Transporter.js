@@ -72,8 +72,8 @@ class Transporter extends Base{
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
         const action_1 = () => {
-            this.busy = false;
-            if(this.getCurrentFails == 0){
+            this.busy = false;     
+            if(this.getCurrentFails() == 0){
                 this.target_components[0].receive(elems, this.id);
             }
         }

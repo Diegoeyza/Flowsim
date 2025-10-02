@@ -137,7 +137,7 @@ class ConsumerTransformer extends Base{
         const t = Number(this.sim.time) + Number(generation_time)
 
         const action = (elements) => {
-            if (this.getCurrentFails == 0){
+            if (this.getCurrentFails() == 0){
                 elements.forEach((t_elem) => {
                     t_elem[0].info[this.name] = t.toFixed(4);
                     this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
