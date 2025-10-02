@@ -9,7 +9,7 @@ class Base{
         this.b = model.b;
         this.sigma = model.sigma;
         this.mu = model.mu;
-        this.lambda = model.lamda;
+        this.lambda = model.lambda;
         this.fixed_time = model.fixed_time;
         this.fails = model.fails || null;
         this.busy = false; // Also for fails
