@@ -78,7 +78,7 @@ class Simulation{
                
                 this.consumerTransformerDemand()
             }
-            console.log(this.elem_outputs_counter)
+            // console.log(this.elem_outputs_counter)
         }
         if (this.condition_element && this.condition_amount) {
             this.componentsDemand()
@@ -118,7 +118,7 @@ class Simulation{
 
                 this.consumerTransformerDemand()
             }
-            console.log(this.elem_outputs_counter)
+            // console.log(this.elem_outputs_counter)
         }
         if (this.condition_sensor && this.condition_limit) {
             const condition_sensor = this.sensors.find((sensor) => sensor.id == this.condition_sensor)
@@ -165,13 +165,13 @@ class Simulation{
 
                 this.consumerTransformerDemand()
             }
-            console.log(this.elem_outputs_counter)
+            // console.log(this.elem_outputs_counter)
         }
-        console.log(this.output_sensor_info)
+        // console.log(this.output_sensor_info)
         //console.log(this.output_logs)
         //console.log(this.output)
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
-            console.log(output.stats)
+            // console.log(output.stats)
         }
 
         if (mode==="full"){

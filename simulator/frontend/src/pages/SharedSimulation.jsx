@@ -33,7 +33,7 @@ export default function SharedSimulation() {
   const [tab, setTab] = useState("excel"); // "excel" or "stats"
   const [selectedElement, setSelectedElement] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
-  const [sensors, setSensors] = useState([])
+  const [sensors, setSensors] = useState([]);
 
   useEffect(() => {
     const fetchSimulation = async () => {
@@ -53,12 +53,14 @@ export default function SharedSimulation() {
     fetchSimulation();
   }, [simulationId]);
 
-useEffect(() => {
-  if (simulationData) {
-    setSensors(simulationData.result.sensors || simulationData.result.sensor_info || []);
-    console.log(simulationData)
-  }
-}, [simulationData]);
+  useEffect(() => {
+    if (simulationData) {
+      setSensors(
+        simulationData.result.sensors || simulationData.result.sensor_info || []
+      );
+      console.log(simulationData);
+    }
+  }, [simulationData]);
 
   if (loading)
     return (
@@ -92,7 +94,7 @@ useEffect(() => {
 
   // Map element ID to element object for modal
   const elementMap = {};
-  nodes.forEach((el) => {
+  simulationData.result.elements.forEach((el) => {
     elementMap[el.id] = el;
   });
 
@@ -153,17 +155,83 @@ useEffect(() => {
       : (delta / maxDelta) * 100;
 
   const downloadExcel = () => {
+    // --- Simulation Sheet ---
     const exportData = tableRows.map(({ rowName, rowValues, deltaTime }) => ({
       component: rowName,
       ...rowValues,
       "Total Time": deltaTime,
     }));
-    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wsSimulation = XLSX.utils.json_to_sheet(exportData);
+
+    const headerRange = XLSX.utils.decode_range(wsSimulation["!ref"]);
+    for (let C = headerRange.s.c; C <= headerRange.e.c; ++C) {
+      const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+      if (!wsSimulation[cellAddress]) continue;
+      wsSimulation[cellAddress].s = {
+        font: { bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1E1E1E" } },
+        alignment: { horizontal: "center" },
+      };
+    }
+
+    wsSimulation["!cols"] = Object.keys(exportData[0]).map(() => ({ wch: 15 }));
+
+    // --- Sensors Sheet ---
+    let wsSensors = XLSX.utils.json_to_sheet([]);
+    if (sensors && sensors.length > 0) {
+      const sensorKeys = Array.from(
+        new Set(sensors.flatMap((snapshot) => Object.keys(snapshot)))
+      );
+      const groupedByTime = {};
+      sensors.forEach((snapshot) => {
+        let rowTime = null;
+        for (const key of sensorKeys) {
+          const entry = snapshot[key];
+          if (entry) rowTime = entry.time || rowTime;
+        }
+        if (!rowTime) return;
+
+        if (!groupedByTime[rowTime]) groupedByTime[rowTime] = {};
+        for (const key of sensorKeys) {
+          const entry = snapshot[key];
+          if (entry && entry.val !== null && entry.val !== undefined) {
+            groupedByTime[rowTime][key] = entry.val;
+          }
+        }
+      });
+
+      const timeSeries = Object.entries(groupedByTime)
+        .map(([time, values]) => ({ Time: time, ...values }))
+        .sort((a, b) => parseFloat(a.Time) - parseFloat(b.Time));
+
+      wsSensors = XLSX.utils.json_to_sheet(timeSeries);
+
+      const sensorHeaderRange = XLSX.utils.decode_range(wsSensors["!ref"]);
+      for (let C = sensorHeaderRange.s.c; C <= sensorHeaderRange.e.c; ++C) {
+        const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+        if (!wsSensors[cellAddress]) continue;
+        wsSensors[cellAddress].s = {
+          font: { bold: true, color: { rgb: "00BFFF" } },
+          fill: { fgColor: { rgb: "2C2C2C" } },
+          alignment: { horizontal: "center" },
+        };
+      }
+      wsSensors["!cols"] = Object.keys(timeSeries[0]).map(() => ({ wch: 15 }));
+    }
+
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Simulation");
-    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([wbout], { type: "application/octet-stream" });
-    saveAs(blob, "simulation.xlsx");
+    XLSX.utils.book_append_sheet(wb, wsSimulation, "Simulation Results");
+    XLSX.utils.book_append_sheet(wb, wsSensors, "Sensors");
+
+    const wbout = XLSX.write(wb, {
+      bookType: "xlsx",
+      type: "array",
+      cellStyles: true,
+    });
+    saveAs(
+      new Blob([wbout], { type: "application/octet-stream" }),
+      "simulation.xlsx"
+    );
   };
 
   return (
@@ -279,16 +347,16 @@ useEffect(() => {
                 Statistics
               </Button>
               <Button
-  variant={tab === "sensors" ? "contained" : "outlined"}
-  onClick={() => setTab("sensors")}
-  sx={{
-    backgroundColor: tab === "sensors" ? "#ffa500" : "#2c2c2c",
-    color: tab === "sensors" ? "#1e1e1e" : "#f5f5f5",
-    "&:hover": { backgroundColor: "#ff8c00" },
-  }}
->
-  Sensors
-</Button>
+                variant={tab === "sensors" ? "contained" : "outlined"}
+                onClick={() => setTab("sensors")}
+                sx={{
+                  backgroundColor: tab === "sensors" ? "#ffa500" : "#2c2c2c",
+                  color: tab === "sensors" ? "#1e1e1e" : "#f5f5f5",
+                  "&:hover": { backgroundColor: "#ff8c00" },
+                }}
+              >
+                Sensors
+              </Button>
               <Button
                 variant="contained"
                 onClick={downloadExcel}
@@ -413,9 +481,9 @@ useEffect(() => {
                               zIndex: 1,
                               "&:hover": { backgroundColor: "#444" },
                             }}
-                            onClick={() =>
-                              setSelectedElement(elementMap[rowName] || null)
-                            }
+                            onClick={() => {
+                              setSelectedElement(elementMap[rowName] || null);
+                            }}
                           >
                             {rowName}
                           </Box>
@@ -507,7 +575,6 @@ useEffect(() => {
                 />
               )}
               {tab === "sensors" && <SensorsInfo sensors={sensors} />}
-
             </Box>
           </Box>
         )}
