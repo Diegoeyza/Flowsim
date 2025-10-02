@@ -72,8 +72,10 @@ class Transporter extends Base{
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
         const action_1 = () => {
-            this.busy = false
-            this.target_components[0].receive(elems, this.id)
+            this.busy = false;
+            if(this.getCurrentFails == 0){
+                this.target_components[0].receive(elems, this.id);
+            }
         }
         const action_2 = () => {
             this.demand();
@@ -141,7 +143,6 @@ class Transporter extends Base{
             
             this.target_components[0].receive([elem], this.id)
             this.sensor_check(this.component_tracker[this.target_components[0].id])
-            //if (this.counter) this.counter.check(this.component_tracker[this.target_components[0].id])
         }
         const action_2 = () => {
             this.demand();
@@ -151,6 +152,10 @@ class Transporter extends Base{
         this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
 
         this.sim.elem_outputs_counter[this.id] += 1
+    }
+
+    getCurrentFails(){
+        return this.current_fails;
     }
 }
 

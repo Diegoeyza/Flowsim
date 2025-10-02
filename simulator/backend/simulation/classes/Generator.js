@@ -133,7 +133,7 @@ class Generator extends Base{
         this.sim.logs.push(`${`🌟 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
 
         // SENSOR
-        this.check(this.component_tracker[target_id])
+        this.sensor_check(this.component_tracker[target_id])
         //if (this.counter && target_id) {this.counter.check(this.component_tracker[target_id])}
 
         return elemVal;

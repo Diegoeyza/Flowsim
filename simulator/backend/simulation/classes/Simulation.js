@@ -170,6 +170,7 @@ class Simulation{
         console.log(this.output_sensor_info)
         //console.log(this.output_logs)
         //console.log(this.output)
+        console.log(this.logs)
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             console.log(output.stats)
         }

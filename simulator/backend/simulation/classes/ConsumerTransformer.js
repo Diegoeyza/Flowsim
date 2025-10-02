@@ -137,18 +137,19 @@ class ConsumerTransformer extends Base{
         const t = Number(this.sim.time) + Number(generation_time)
 
         const action = (elements) => {
-            elements.forEach((t_elem) => {
-                t_elem[0].info[this.name] = t.toFixed(4);
-                this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
-                this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
-                
-                // SENSOR
-                this.sensor_check(this.component_tracker[this.target_components[t_elem[1]].id])
-            })
-            //this.current_fails -= 1;
+            if (this.getCurrentFails == 0){
+                elements.forEach((t_elem) => {
+                    t_elem[0].info[this.name] = t.toFixed(4);
+                    this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
+                    this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
+                    
+                    // SENSOR
+                    this.sensor_check(this.component_tracker[this.target_components[t_elem[1]].id])
+                })
+                this.sim.elem_outputs_counter[this.id] += transformed_elements.length
+            }
+
             this.busy = false;
-            //if (this.getCurrentFails() == 0) this.busy = false;
-            this.sim.elem_outputs_counter[this.id] += transformed_elements.length
         }
         
         this.sim.schedule({time: t, action: () => action(transformed_elements), element: transformed_elements, component: this.type, component_id: this.id})
