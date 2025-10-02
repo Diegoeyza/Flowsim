@@ -53,7 +53,10 @@ class Generator extends Base{
             generation_time = -Math.log(Math.random()) / this.lambda;
             break;
         case 'Normal':
-            generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+            generation_time = 0;
+            while (generation_time <= 0){
+                generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+            }
             break;
         case 'Fixed':
             generation_time = this.fixed_time;
@@ -88,7 +91,7 @@ class Generator extends Base{
         this.generate()
         if(!failed){
             // console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
-            this.sim.logs.push(`${`🌟 At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
+            this.sim.logs.push(`${`🌟 At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
 
             this.sim.elements.push(elemVal)
             this.target_components[0].receive([elemVal], this.id)
