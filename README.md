@@ -26,6 +26,12 @@ The app consists of:
    - Run: `make frontend` in the other.
 
 ## App Instructions
+Note: Before using the app you must wake up the servers from Render by visiting
+the [backend](https://flowsim-backend.onrender.com) and 
+[frontend](https://flowsim-frontend.onrender.com) URLs.
+
+After activating both services, you can use the app normally.
+
 1. Login with Google to access all features.
 2. After logging in, create a new project (name/description unrestricted).
 3. Inside a project, create **elements** and **processes**. Elements are reused across processes.
