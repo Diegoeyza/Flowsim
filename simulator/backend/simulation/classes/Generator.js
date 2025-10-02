@@ -1,11 +1,17 @@
 const Base = require('./Base')
 
 const weightedChoice = (optProbObj) => {
-    r = Math.random();
+    const r = Math.random();
 
-    let acc = 0
+    let total_prob = 0;
+    let acc = 0;
+
     for (const optProb of optProbObj){
-        acc += optProb.prob;
+        total_prob += optProb.prob;
+    }
+
+    for (const optProb of optProbObj){
+        acc += (optProb.prob/total_prob);
         if (r < acc) return optProb.option;
     }
 }
