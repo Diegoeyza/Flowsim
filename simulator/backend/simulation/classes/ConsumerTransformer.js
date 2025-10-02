@@ -134,7 +134,10 @@ class ConsumerTransformer extends Base{
                 generation_time = -Math.log(Math.random()) / dist.lambda;
                 break;
             case 'Normal':
-                generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * dist.sigma + dist.mu;
+                generation_time = 0;
+                while (generation_time <= 0){
+                    generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                }
                 break;
             case 'Fixed':
                 generation_time = dist.fixed_time;
