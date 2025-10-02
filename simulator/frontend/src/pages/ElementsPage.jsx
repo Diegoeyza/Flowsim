@@ -44,7 +44,7 @@ export default function Elements({ user }) {
         );
         if (!response.ok) throw new Error("Failed to fetch process configs");
         const data = await response.json();
-        setProcessConfigs(data); // make sure you have: const [processConfigs, setProcessConfigs] = useState([]);
+        setProcessConfigs(data); 
       } catch (err) {
         console.error(err);
         alert("Error fetching process configs");

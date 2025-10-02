@@ -318,11 +318,9 @@ app.get("/api/projects/:projectId/processes/configs", async (req, res) => {
       [projectId]
     );
 
-    if (result.rows.length === 0) {
-      return res
-        .status(404)
-        .json({ error: "No processes found for this project" });
-    }
+  if (result.rows.length === 0) {
+    return res.json([]); // empty array = no configs
+  }
 
     res.json(result.rows); // returns array of { id, config } with the config having the data of the process
   } catch (err) {
