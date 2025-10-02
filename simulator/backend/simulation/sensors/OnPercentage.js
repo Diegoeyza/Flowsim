@@ -20,6 +20,7 @@ class OnPercentage{
 
         this.last_time = this.sim.time
         this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: ((this.on_time*100)/this.sim.time).toFixed(4), time: (this.sim.time).toFixed(4)}}
+        if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
     }
 
     start(){

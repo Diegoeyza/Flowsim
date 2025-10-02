@@ -22,36 +22,42 @@ class FunctioningPercentage{
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
             case 'Generator':
                 if (this.active && !this.instance.failed) this.on_time += this.sim.time - this.last_time;
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
             case 'Selector':
                 if (this.active && !this.instance.failed) this.on_time += this.sim.time - this.last_time;
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
             case 'Transporter':
                 if (this.active && !this.instance.failed && this.instance.busy) this.on_time += this.sim.time - this.last_time;
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
             case 'ConsumerTransformer':
                 if (this.active && !this.instance.failed && this.instance.busy) this.on_time += this.sim.time - this.last_time;
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
             case 'Output':
                 if (this.active && !this.instance.failed) this.on_time += this.sim.time - this.last_time;
 
                 this.last_time = this.sim.time
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.sim.time != 0 ? ((this.on_time*100)/this.sim.time).toFixed(4) : '100.000', time: (this.sim.time).toFixed(4)}}
+                if (!this.active) this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {...this.sim.sensor_info[this.id], val: (0).toFixed(4)}}
                 break;
         }
     }
