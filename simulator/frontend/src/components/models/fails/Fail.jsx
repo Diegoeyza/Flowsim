@@ -8,18 +8,18 @@ export default class Fail{
     this.duration = 0;
     this.model = model;
 
-    this.activation_lambda = 0; // Exp
-    this.activation_a = 0; // Uni
-    this.activation_b = 0;
-    this.activation_mu = 0; // Norm
-    this.activation_sigma = 0;
-    this.activation_fixed_time = 0;
+    this.activation_lambda = 1; // Exp
+    this.activation_a = 1; // Uni
+    this.activation_b = 1;
+    this.activation_mu = 1; // Norm
+    this.activation_sigma = 1;
+    this.activation_fixed_time = 1;
 
-    this.duration_lambda = 0; // Exp
-    this.duration_a = 0; // Uni
-    this.duration_b = 0;
-    this.duration_mu = 0; // Norm
-    this.duration_sigma = 0;
-    this.duration_fixed_time = 0;
+    this.duration_lambda = 1; // Exp
+    this.duration_a = 1; // Uni
+    this.duration_b = 1;
+    this.duration_mu = 1; // Norm
+    this.duration_sigma = 1;
+    this.duration_fixed_time = 1;
   }
 }

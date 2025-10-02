@@ -4,6 +4,6 @@ export default class BaseSensor {
     this.type = type;
 
     this.time_start = 0;
-    this.time_stop = 1;
+    this.time_stop = 0;
   }
 }

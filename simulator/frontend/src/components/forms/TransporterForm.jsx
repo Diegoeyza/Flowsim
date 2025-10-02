@@ -169,7 +169,7 @@ export default function TransporterForm({ model, setModels, setNodes }) {
             onBlur={() =>
               handleChange(
                 "continuous_max_time",
-                validatePositiveInt(model.continuous_max_time, 1)
+                validatePositiveFloat(model.continuous_max_time, 1)
               )
             }
           />
@@ -186,7 +186,7 @@ export default function TransporterForm({ model, setModels, setNodes }) {
             onBlur={() =>
               handleChange(
                 "mobile_max_capacity",
-                validatePositiveInt(model.mobile_max_capacity, 1)
+                validatePositiveFloat(model.mobile_max_capacity, 1)
               )
             }
           />
@@ -199,7 +199,7 @@ export default function TransporterForm({ model, setModels, setNodes }) {
             onBlur={() =>
               handleChange(
                 "mobile_max_time",
-                validatePositiveInt(model.mobile_max_time, 1)
+                validatePositiveFloat(model.mobile_max_time, 1)
               )
             }
           />
