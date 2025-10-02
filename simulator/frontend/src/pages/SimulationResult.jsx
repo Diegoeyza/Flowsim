@@ -195,6 +195,7 @@ export default function SimulationResult() {
               background: "#1e1e1e",
             }}
           >
+            <h2 style={{ margin: 0, textAlign: "center", mb: "4%" }}>Simulation Results in {simulationData.simConfig.timeStepUnit} </h2>
             <Box sx={{ minWidth: "max-content" }}>
               {/* Header */}
               <Box
@@ -203,6 +204,7 @@ export default function SimulationResult() {
                   gridTemplateColumns: `repeat(${timeKeys.length + 2}, minmax(120px, 1fr))`,
                   borderBottom: "1px solid #555",
                   position: "sticky",
+                  mt: 2,
                   top: 0,
                   background: "#2c2c2c",
                   zIndex: 2,
