@@ -147,8 +147,6 @@ class Simulation{
                     inst.sensor_check()
                 })
 
-
-
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){

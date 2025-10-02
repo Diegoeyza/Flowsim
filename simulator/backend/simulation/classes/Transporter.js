@@ -61,7 +61,10 @@ class Transporter extends Base{
                 transport_time = -Math.log(Math.random()) / this.lambda;
                 break;
             case 'Normal':
-                transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                transport_time = 0;
+                while (transport_time <= 0){
+                    transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                }
                 break;
             case 'Fixed':
                 transport_time = this.fixed_time;
@@ -127,7 +130,10 @@ class Transporter extends Base{
                 transport_time = -Math.log(Math.random()) / this.lambda;
                 break;
             case 'Normal':
-                transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                transport_time = 0;
+                while (transport_time <= 0){
+                    transport_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                }
                 break;
             case 'Fixed':
                 transport_time = this.fixed_time;
