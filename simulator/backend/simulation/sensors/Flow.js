@@ -26,6 +26,11 @@ class Flow{
     }
 
     start(){
+        if (Number(this.time_start)===Number(this.time_stop) || Number(this.time_start)>Number(this.time_stop)){
+            this.time_start=0
+            this.time_stop=Infinity
+        }
+        
         this.sim.schedule({time: Number(this.time_start), action: () => this.active = true, component: this.type, component_id: this.id})
         this.sim.schedule({time: Number(this.time_stop), action: () => this.active = false, component: this.type, component_id: this.id})
     }

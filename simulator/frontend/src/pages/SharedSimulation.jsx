@@ -10,7 +10,15 @@ import TransporterNode from "../components/nodes/TransporterNode";
 import ConsumerTransformerNode from "../components/nodes/ConsumerTransformerNode";
 import OutputNode from "../components/nodes/OutputNode";
 import StatisticsTab from "../components/flow/StatisticsTab";
-import { Box, Button, LinearProgress, Typography } from "@mui/material";
+import SensorsInfo from "../components/flow/SensorsInfo";
+import {
+  Box,
+  Button,
+  LinearProgress,
+  Typography,
+  Tooltip,
+  Modal,
+} from "@mui/material";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
@@ -21,9 +29,11 @@ export default function SharedSimulation() {
   const [simulationData, setSimulationData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
   const [view, setView] = useState("process"); // "process" or "results"
-  const [tab, setTab] = useState("excel"); // only for results: "excel" or "stats"
+  const [tab, setTab] = useState("excel"); // "excel" or "stats"
+  const [selectedElement, setSelectedElement] = useState(null);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sensors, setSensors] = useState([]);
 
   useEffect(() => {
     const fetchSimulation = async () => {
@@ -42,6 +52,15 @@ export default function SharedSimulation() {
     };
     fetchSimulation();
   }, [simulationId]);
+
+  useEffect(() => {
+    if (simulationData) {
+      setSensors(
+        simulationData.result.sensors || simulationData.result.sensor_info || []
+      );
+      console.log(simulationData);
+    }
+  }, [simulationData]);
 
   if (loading)
     return (
@@ -68,51 +87,52 @@ export default function SharedSimulation() {
     Output: OutputNode,
   };
 
-  // Process data
   const nodes = simulationData.config?.nodes || [];
   const edges = simulationData.config?.edges || [];
-
-  // Results data
   const results = simulationData.result?.elem_info || {};
   const timeKeys = Object.keys(Object.values(results)[0] || {});
 
-  // Table data with Delta Time
-  const tableData = Object.entries(results).map(([component, values]) => {
-    const newRow = { component };
-    const numericValues = [];
+  // Map element ID to element object for modal
+  const elementMap = {};
+  simulationData.result.elements.forEach((el) => {
+    elementMap[el.id] = el;
+  });
 
-    for (const [key, val] of Object.entries(values)) {
-      const numVal = val !== null ? parseFloat(val) : null;
-      newRow[key] = numVal;
-      if (numVal !== null) numericValues.push(numVal);
-    }
-
-    // Delta Time = max - min
+  // Prepare table rows with delta time
+  let tableRows = Object.entries(results).map(([rowName, rowValues]) => {
+    const numericValues = Object.values(rowValues)
+      .filter((v) => v !== null)
+      .map((v) => parseFloat(v));
     const deltaTime =
       numericValues.length > 0
         ? Math.max(...numericValues) - Math.min(...numericValues)
         : 0;
-
-    newRow["Total Time"] = deltaTime;
-    return newRow;
+    return { rowName, rowValues, deltaTime };
   });
 
-  //progress bar for the last col
-  const maxDelta = Math.max(
-    ...Object.values(results).map((row) => {
-      const numericValues = Object.values(row)
-        .filter((v) => v !== null)
-        .map((v) => parseFloat(v));
-      return numericValues.length > 0
-        ? Math.max(...numericValues) - Math.min(...numericValues)
-        : 0;
-    })
-  );
-
-  const computeDeltaProgress = (delta) => {
-    if (delta === null || isNaN(delta)) return 0;
-    return maxDelta === 0 ? 0 : (delta / maxDelta) * 100;
+  // Sorting
+  const handleSort = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc")
+      direction = "desc";
+    setSortConfig({ key, direction });
   };
+
+  if (sortConfig.key) {
+    tableRows.sort((a, b) => {
+      let valA =
+        sortConfig.key === "Total Time"
+          ? a.deltaTime
+          : a.rowValues[sortConfig.key] ?? -Infinity;
+      let valB =
+        sortConfig.key === "Total Time"
+          ? b.deltaTime
+          : b.rowValues[sortConfig.key] ?? -Infinity;
+      if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+      if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+      return 0;
+    });
+  }
 
   const maxValue = Math.max(
     ...Object.values(results).flatMap((row) =>
@@ -122,44 +142,124 @@ export default function SharedSimulation() {
     )
   );
 
-  const computeProgress = (current) => {
-    if (current === null || isNaN(current)) return 0;
-    return (current / maxValue) * 100;
-  };
+  const maxDelta = Math.max(...tableRows.map((r) => r.deltaTime));
+
+  const computeProgress = (current) =>
+    current === null || isNaN(current) ? 0 : (current / maxValue) * 100;
+
+  const computeDeltaProgress = (delta) =>
+    delta === null || isNaN(delta)
+      ? 0
+      : maxDelta === 0
+      ? 0
+      : (delta / maxDelta) * 100;
 
   const downloadExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(tableData);
+    // --- Simulation Sheet ---
+    const exportData = tableRows.map(({ rowName, rowValues, deltaTime }) => ({
+      component: rowName,
+      ...rowValues,
+      "Total Time": deltaTime,
+    }));
+    const wsSimulation = XLSX.utils.json_to_sheet(exportData);
+
+    const headerRange = XLSX.utils.decode_range(wsSimulation["!ref"]);
+    for (let C = headerRange.s.c; C <= headerRange.e.c; ++C) {
+      const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+      if (!wsSimulation[cellAddress]) continue;
+      wsSimulation[cellAddress].s = {
+        font: { bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1E1E1E" } },
+        alignment: { horizontal: "center" },
+      };
+    }
+
+    wsSimulation["!cols"] = Object.keys(exportData[0]).map(() => ({ wch: 15 }));
+
+    // --- Sensors Sheet ---
+    let wsSensors = XLSX.utils.json_to_sheet([]);
+    if (sensors && sensors.length > 0) {
+      const sensorKeys = Array.from(
+        new Set(sensors.flatMap((snapshot) => Object.keys(snapshot)))
+      );
+      const groupedByTime = {};
+      sensors.forEach((snapshot) => {
+        let rowTime = null;
+        for (const key of sensorKeys) {
+          const entry = snapshot[key];
+          if (entry) rowTime = entry.time || rowTime;
+        }
+        if (!rowTime) return;
+
+        if (!groupedByTime[rowTime]) groupedByTime[rowTime] = {};
+        for (const key of sensorKeys) {
+          const entry = snapshot[key];
+          if (entry && entry.val !== null && entry.val !== undefined) {
+            groupedByTime[rowTime][key] = entry.val;
+          }
+        }
+      });
+
+      const timeSeries = Object.entries(groupedByTime)
+        .map(([time, values]) => ({ Time: time, ...values }))
+        .sort((a, b) => parseFloat(a.Time) - parseFloat(b.Time));
+
+      wsSensors = XLSX.utils.json_to_sheet(timeSeries);
+
+      const sensorHeaderRange = XLSX.utils.decode_range(wsSensors["!ref"]);
+      for (let C = sensorHeaderRange.s.c; C <= sensorHeaderRange.e.c; ++C) {
+        const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+        if (!wsSensors[cellAddress]) continue;
+        wsSensors[cellAddress].s = {
+          font: { bold: true, color: { rgb: "00BFFF" } },
+          fill: { fgColor: { rgb: "2C2C2C" } },
+          alignment: { horizontal: "center" },
+        };
+      }
+      wsSensors["!cols"] = Object.keys(timeSeries[0]).map(() => ({ wch: 15 }));
+    }
+
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Simulation");
-    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([wbout], { type: "application/octet-stream" });
-    saveAs(blob, "simulation.xlsx");
+    XLSX.utils.book_append_sheet(wb, wsSimulation, "Simulation Results");
+    XLSX.utils.book_append_sheet(wb, wsSensors, "Sensors");
+
+    const wbout = XLSX.write(wb, {
+      bookType: "xlsx",
+      type: "array",
+      cellStyles: true,
+    });
+    saveAs(
+      new Blob([wbout], { type: "application/octet-stream" }),
+      "simulation.xlsx"
+    );
   };
 
   return (
-    <div
-      style={{
+    <Box
+      sx={{
         width: "100vw",
         height: "100vh",
         display: "flex",
         flexDirection: "column",
+        backgroundColor: "#1e1e1e",
+        color: "#f5f5f5",
+        fontFamily: "Segoe UI, sans-serif",
+        overflow: "hidden",
       }}
     >
       {/* Header */}
-      <div
-        style={{
+      <Box
+        sx={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1rem",
           backgroundColor: "#2c2c2c",
           color: "#fff",
-          height: "70px",
-          boxSizing: "border-box",
         }}
       >
-        <h2 style={{ margin: 0 }}>Shared Simulation</h2>
-        <div style={{ display: "flex", gap: "1rem" }}>
+        <Typography variant="h5">Shared Simulation</Typography>
+        <Box sx={{ display: "flex", gap: 1 }}>
           <Button
             variant="contained"
             onClick={() => setView("process")}
@@ -182,11 +282,11 @@ export default function SharedSimulation() {
           >
             View Results
           </Button>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Body */}
-      <div style={{ flex: 1, display: "flex", overflow: "hidden", backgroundColor: "#2c2c2c" }}>
+      <Box sx={{ flex: 1, display: "flex", overflow: "hidden" }}>
         {view === "process" && (
           <ReactFlow
             nodes={nodes}
@@ -247,6 +347,17 @@ export default function SharedSimulation() {
                 Statistics
               </Button>
               <Button
+                variant={tab === "sensors" ? "contained" : "outlined"}
+                onClick={() => setTab("sensors")}
+                sx={{
+                  backgroundColor: tab === "sensors" ? "#ffa500" : "#2c2c2c",
+                  color: tab === "sensors" ? "#1e1e1e" : "#f5f5f5",
+                  "&:hover": { backgroundColor: "#ff8c00" },
+                }}
+              >
+                Sensors
+              </Button>
+              <Button
                 variant="contained"
                 onClick={downloadExcel}
                 sx={{
@@ -283,7 +394,6 @@ export default function SharedSimulation() {
                         }, minmax(120px, 1fr))`,
                         borderBottom: "1px solid #555",
                         position: "sticky",
-                        color: "white",
                         top: 0,
                         background: "#2c2c2c",
                         zIndex: 2,
@@ -295,53 +405,69 @@ export default function SharedSimulation() {
                         Item
                       </Box>
                       {timeKeys.map((key) => (
+                        <Tooltip title="Click to sort asc/desc" key={key} arrow>
+                          <Box
+                            sx={{
+                              p: 1,
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              borderLeft: "1px solid #555",
+                              cursor: "pointer",
+                              "&:hover": { backgroundColor: "#444" },
+                            }}
+                            onClick={() => handleSort(key)}
+                          >
+                            {key}{" "}
+                            {sortConfig.key === key
+                              ? sortConfig.direction === "asc"
+                                ? "🔼"
+                                : "🔽"
+                              : null}
+                          </Box>
+                        </Tooltip>
+                      ))}
+                      <Tooltip title="Click to sort asc/desc" arrow>
                         <Box
-                          key={key}
                           sx={{
                             p: 1,
                             fontWeight: "bold",
                             textAlign: "center",
                             borderLeft: "1px solid #555",
+                            backgroundColor: "#444",
+                            cursor: "pointer",
+                            "&:hover": { backgroundColor: "#555" },
                           }}
+                          onClick={() => handleSort("Total Time")}
                         >
-                          {key}
+                          Total Time{" "}
+                          {sortConfig.key === "Total Time"
+                            ? sortConfig.direction === "asc"
+                              ? "🔼"
+                              : "🔽"
+                            : null}
                         </Box>
-                      ))}
-                      <Box
-                        sx={{
-                          p: 1,
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          borderLeft: "1px solid #555",
-                          backgroundColor: "#444",
-                        }}
-                      >
-                        Total Time
-                      </Box>
+                      </Tooltip>
                     </Box>
 
                     {/* Rows */}
-                    {Object.entries(results).map(([rowName, rowValues]) => {
-                      const numericValues = Object.values(rowValues)
-                        .filter((v) => v !== null)
-                        .map((v) => parseFloat(v));
-                      const deltaTime =
-                        numericValues.length > 0
-                          ? Math.max(...numericValues) -
-                            Math.min(...numericValues)
-                          : 0;
-
-                      return (
-                        <Box
-                          key={rowName}
-                          sx={{
-                            display: "grid",
-                            gridTemplateColumns: `repeat(${
-                              timeKeys.length + 2
-                            }, minmax(120px, 1fr))`,
-                            borderBottom: "1px solid #444",
-                          }}
-                        >
+                    {tableRows.map(({ rowName, rowValues, deltaTime }) => (
+                      <Box
+                        key={rowName}
+                        sx={{
+                          display: "grid",
+                          gridTemplateColumns: `repeat(${
+                            timeKeys.length + 2
+                          }, minmax(120px, 1fr))`,
+                          borderBottom: "1px solid #444",
+                          backgroundColor:
+                            selectedElement?.id === rowName
+                              ? "rgba(0,191,255,0.2)"
+                              : "transparent",
+                          transition: "background-color 0.3s",
+                        }}
+                      >
+                        {/* First column */}
+                        <Tooltip title="Click to expand" arrow>
                           <Box
                             sx={{
                               p: 1,
@@ -349,96 +475,167 @@ export default function SharedSimulation() {
                               fontWeight: 500,
                               borderRight: "1px solid #555",
                               background: "#2c2c2c",
+                              cursor: "pointer",
                               position: "sticky",
                               left: 0,
-                              color: "white",
                               zIndex: 1,
+                              "&:hover": { backgroundColor: "#444" },
+                            }}
+                            onClick={() => {
+                              setSelectedElement(elementMap[rowName] || null);
                             }}
                           >
                             {rowName}
                           </Box>
+                        </Tooltip>
 
-                          {timeKeys.map((key) => {
-                            const value =
-                              rowValues[key] !== null
-                                ? parseFloat(rowValues[key])
-                                : null;
-                            const progress = computeProgress(value);
-                            return (
-                              <Box
-                                key={key}
-                                sx={{
-                                  p: 1,
-                                  textAlign: "center",
-                                  borderLeft: "1px solid #555",
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  gap: 0.5,
-                                  alignItems: "center",
-                                }}
-                              >
-                                <Typography variant="body2" sx={{color:"white"}}>
-                                  {value !== null ? value.toFixed(4) : "-"}
-                                </Typography>
-                                <LinearProgress
-                                  variant="determinate"
-                                  value={progress}
-                                  sx={{
-                                    width: "80%",
-                                    height: 8,
-                                    borderRadius: 1,
-                                    "& .MuiLinearProgress-bar": {
-                                      backgroundColor: "#00bfff",
-                                    },
-                                    backgroundColor: "#333",
-                                  }}
-                                />
-                              </Box>
-                            );
-                          })}
-
-                          {/* Delta Time Column */}
-                          <Box
-                            sx={{
-                              p: 1,
-                              textAlign: "center",
-                              borderLeft: "1px solid #555",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: 0.5,
-                              alignItems: "center",
-                              backgroundColor: "#444",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            <Typography variant="body2" sx={{color: "white"}}>
-                              {deltaTime.toFixed(4)}
-                            </Typography>
-                            <LinearProgress
-                              variant="determinate"
-                              value={computeDeltaProgress(deltaTime)}
+                        {timeKeys.map((key) => {
+                          const value =
+                            rowValues[key] !== null
+                              ? parseFloat(rowValues[key])
+                              : null;
+                          return (
+                            <Box
+                              key={key}
                               sx={{
-                                width: "80%",
-                                height: 8,
-                                borderRadius: 1,
-                                "& .MuiLinearProgress-bar": {
-                                  backgroundColor: "#00ff7f",
-                                },
-                                backgroundColor: "#333",
+                                p: 1,
+                                textAlign: "center",
+                                borderLeft: "1px solid #555",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 0.5,
+                                alignItems: "center",
                               }}
-                            />
-                          </Box>
+                            >
+                              <Typography variant="body2">
+                                {value !== null ? value.toFixed(4) : "-"}
+                              </Typography>
+                              <LinearProgress
+                                variant="determinate"
+                                value={computeProgress(value)}
+                                sx={{
+                                  width: "80%",
+                                  height: 8,
+                                  borderRadius: 1,
+                                  "& .MuiLinearProgress-bar": {
+                                    backgroundColor: "#00bfff",
+                                  },
+                                  backgroundColor: "#333",
+                                }}
+                              />
+                            </Box>
+                          );
+                        })}
+
+                        {/* Delta Time Column */}
+                        <Box
+                          sx={{
+                            p: 1,
+                            textAlign: "center",
+                            borderLeft: "1px solid #555",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.5,
+                            alignItems: "center",
+                            backgroundColor: "#444",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          <Typography variant="body2">
+                            {deltaTime.toFixed(4)}
+                          </Typography>
+                          <LinearProgress
+                            variant="determinate"
+                            value={computeDeltaProgress(deltaTime)}
+                            sx={{
+                              width: "80%",
+                              height: 8,
+                              borderRadius: 1,
+                              "& .MuiLinearProgress-bar": {
+                                backgroundColor: "#00ff7f",
+                              },
+                              backgroundColor: "#333",
+                            }}
+                          />
                         </Box>
-                      );
-                    })}
+                      </Box>
+                    ))}
                   </Box>
                 </Box>
               )}
-              {tab === "stats" && <StatisticsTab tableData={tableData} />}
+              {tab === "stats" && (
+                <StatisticsTab
+                  tableData={tableRows.map(
+                    ({ rowName, rowValues, deltaTime }) => ({
+                      component: rowName,
+                      ...rowValues,
+                      "Total Time": deltaTime,
+                    })
+                  )}
+                />
+              )}
+              {tab === "sensors" && <SensorsInfo sensors={sensors} />}
             </Box>
           </Box>
         )}
-      </div>
-    </div>
+      </Box>
+
+      {/* Modal for selected element */}
+      {selectedElement && (
+        <Modal
+          open={!!selectedElement}
+          onClose={() => setSelectedElement(null)}
+        >
+          <Box
+            sx={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "400px",
+              maxHeight: "70%",
+              overflowY: "auto",
+              backgroundColor: "#1e1e1e",
+              border: "2px solid #00ff7f",
+              borderRadius: 3,
+              boxShadow: 24,
+              p: 3,
+            }}
+          >
+            <Typography variant="h6" sx={{ mb: 2, color: "#00ff7f" }}>
+              Element Info: {selectedElement.id}
+            </Typography>
+            <pre
+              style={{
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                color: "#00ff7f",
+                fontFamily: "monospace",
+                maxHeight: "300px",
+                overflowY: "auto",
+                backgroundColor: "#2c2c2c",
+                padding: "1rem",
+                borderRadius: "8px",
+                border: "1px solid #00ff7f",
+              }}
+            >
+              {JSON.stringify(selectedElement, null, 2)}
+            </pre>
+            <Button
+              variant="contained"
+              sx={{
+                mt: 2,
+                backgroundColor: "#00ff7f",
+                color: "#1e1e1e",
+                "&:hover": { backgroundColor: "#00e673" },
+              }}
+              onClick={() => setSelectedElement(null)}
+            >
+              Close
+            </Button>
+          </Box>
+        </Modal>
+      )}
+    </Box>
   );
 }
