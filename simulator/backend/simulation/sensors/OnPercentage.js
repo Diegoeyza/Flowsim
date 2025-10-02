@@ -1,5 +1,5 @@
 class OnPercentage{
-    constructor(instance, sim , model){
+    constructor(instance, sim, model){
 
         this.instance = instance;
         this.sim = sim;
@@ -9,13 +9,22 @@ class OnPercentage{
 
         this.last_time = 0;
         this.on_time = 0;
+
+        this.time_start = model.time_start;
+        this.time_stop = model.time_stop;
+        this.active = false;
     }
 
     check(){
-        if (!this.instance.failed) this.on_time += this.sim.time - this.last_time;
+        if (this.active && !this.instance.failed) this.on_time += this.sim.time - this.last_time;
 
         this.last_time = this.sim.time
         this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: ((this.on_time*100)/this.sim.time).toFixed(4), time: (this.sim.time).toFixed(4)}}
+    }
+
+    start(){
+        this.sim.schedule({time: Number(this.time_start), action: () => this.active = true, component: this.type, component_id: this.id})
+        this.sim.schedule({time: Number(this.time_stop), action: () => this.active = false, component: this.type, component_id: this.id})
     }
 }
 

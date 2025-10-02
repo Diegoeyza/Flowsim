@@ -86,9 +86,35 @@ export default function CounterForm({ sensor, model, setModels, setNodes }) {
     }));
   };
 
+  const handleTimeChange = (type, val) => {
+
+    const updatedSensors = model.sensors.map((s) => {
+      if (s.id === sensor.id) {
+        return {
+          ...s,
+          [type]: val,
+        };
+      }
+      return s;
+    });
+
+    const updatedModel = { ...model, sensors: updatedSensors };
+
+    setModels((m) => ({
+      ...m,
+      [model.id]: updatedModel,
+    }));
+  }
+
   return (
     <div style={{ padding: 8, border: "1px solid #ddd" }}>
       <h3>Counter Sensor</h3>
+
+      <InputLabel> Starting Time </InputLabel>
+      <input type='number' value={sensor.time_start} onChange={(e) => handleTimeChange('time_start', e.target.value)}></input>
+
+      <InputLabel> Ending Time </InputLabel>
+      <input type='number' value={sensor.time_stop} onChange={(e) => handleTimeChange('time_stop', e.target.value)}></input>
 
       {model.inputs > 0 && (
         <div>

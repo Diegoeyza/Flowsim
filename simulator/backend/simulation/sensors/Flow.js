@@ -10,15 +10,24 @@ class Flow{
         this.tracking = model.counts;
         this.count = 0;
 
-        this.is_condition = false;
+        this.time_start = model.time_start;
+        this.time_stop = model.time_stop;
+        this.active = false;
     }
 
     check(id){
-        if(Object.keys(this.tracking).includes(id)){
-            this.count += 1;
-            this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: (this.count/this.sim.time).toFixed(4), time: (this.sim.time).toFixed(4)}}
-            console.log('Flow updated:', this.count/this.sim.time);
+        if (this.active) {
+            if(Object.keys(this.tracking).includes(id)){
+                this.count += 1;
+                this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: (this.count/this.sim.time).toFixed(4), time: (this.sim.time).toFixed(4)}}
+                console.log('Flow updated:', this.count/this.sim.time);
+            }
         }
+    }
+
+    start(){
+        this.sim.schedule({time: Number(this.time_start), action: () => this.active = true, component: this.type, component_id: this.id})
+        this.sim.schedule({time: Number(this.time_stop), action: () => this.active = false, component: this.type, component_id: this.id})
     }
 }
 

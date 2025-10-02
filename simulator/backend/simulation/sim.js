@@ -129,6 +129,7 @@ function simulation(config) {
   const generators = instances.filter((gen) => gen.type === "Generator");
 
   sim.fails.forEach((fail) => fail.start());
+  sim.sensors.forEach((sensor) => sensor.start());
 
   for (const generator of generators) {
     generator.start();

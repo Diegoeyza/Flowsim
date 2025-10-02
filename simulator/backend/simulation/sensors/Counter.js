@@ -9,16 +9,26 @@ class Counter{
         this.tracking = model.counts;
         this.count = 0;
 
+        this.time_start = model.time_start;
+        this.time_stop = model.time_stop;
+        this.active = false;
+
         this.is_condition = false;
     }
 
     check(id){
-        if(Object.keys(this.tracking).includes(id)){
-            //console.log('component has released element from a tracked output');
-            this.count += 1;
-            this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.count, time: (this.sim.time).toFixed(4)}}
-            if (this.is_condition) this.sim.condition_limit -= 1;
+        if (this.active) {
+            if(Object.keys(this.tracking).includes(id)){
+                this.count += 1;
+                this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.count, time: (this.sim.time).toFixed(4)}}
+                if (this.is_condition) this.sim.condition_limit -= 1;
+            }
         }
+    }
+
+    start(){
+        this.sim.schedule({time: Number(this.time_start), action: () => this.active = true, component: this.type, component_id: this.id})
+        this.sim.schedule({time: Number(this.time_stop), action: () => this.active = false, component: this.type, component_id: this.id})
     }
 }
 
