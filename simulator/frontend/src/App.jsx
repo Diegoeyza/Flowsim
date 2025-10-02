@@ -18,22 +18,24 @@ import "./Test.css";
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
       if (firebaseUser) {
         try {
-          // Fetch backend user by firebase_uid
           const res = await fetch(`${API_URL}/api/users/${firebaseUser.uid}`);
-          console.log(API_URL, firebaseUser.uid);
           const backendUser = await res.json();
           setUser(backendUser);
         } catch (err) {
           console.error("Failed to fetch backend user:", err);
+          setUser(null);
         }
       } else {
         setUser(null);
       }
+      setAuthLoading(false);
+      console.log("finished auth");
     });
 
     return () => unsubscribe();
@@ -48,7 +50,9 @@ export default function App() {
           <Route
             path="/"
             element={
-              user ? (
+              authLoading ? (
+                <div>Loading...</div>
+              ) : user ? (
                 <Navigate to="/home" replace />
               ) : (
                 <LoginPage onSuccess={setUser} />
@@ -117,10 +121,7 @@ export default function App() {
           />
 
           {/* share the simulation data */}
-          <Route 
-            path="/share/:simulationId" 
-            element={<SharedSimulation />}
-          />
+          <Route path="/share/:simulationId" element={<SharedSimulation />} />
         </Routes>
       </BrowserRouter>
     </SimulationProvider>

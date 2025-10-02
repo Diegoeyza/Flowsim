@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, setPersistence, browserSessionPersistence } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,6 +14,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
+setPersistence(auth, browserSessionPersistence)
+  .then(() => {
+    console.log("Firebase auth persistence set to session-only");
+  })
+  .catch((err) => {
+    console.error("Failed to set persistence", err);
+  });
+
 const provider = new GoogleAuthProvider();
 
 export const signInWithGoogle = async () => {
@@ -22,5 +30,8 @@ export const signInWithGoogle = async () => {
 };
 
 export const subscribeToAuthChanges = (callback) => {
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, (user) => {
+    console.log("Auth state changed. User is:", user);
+    callback(user);
+  });
 };
