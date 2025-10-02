@@ -10,6 +10,7 @@
 - **Scalable outputs**: Results can be sorted, inspected, and exported to Excel (with both simulation and sensor reports).
 - **Shareable simulations**: Processes and results can be shared via URL, no login required.
 - **Process Screenshots**: It is possible to take a screenshot of the current view of the process.
+- **Auto Layout**: Inside the Flow Editor it is possible to reorganize the nodes automatically.
 
 ---
 
