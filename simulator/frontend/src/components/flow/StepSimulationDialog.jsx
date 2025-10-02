@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import { useSimulation } from "../../context/SimulationContext";
+import StepSensors from "./StepSensors";
 import CloseIcon from "@mui/icons-material/Close";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -25,6 +26,7 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
   const [prevStep, setPrevStep] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const playIntervalRef = useRef(null);
+  const [showSensorsDialog, setShowSensorsDialog] = useState(false);
 
   const { simulationData } = useSimulation();
 
@@ -32,6 +34,7 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
 
   const dataArray = simulationData?.elem_info || [];
   const logsArray = simulationData?.logs || [];
+  const sensors = simulationData?.sensor_info || [];
   const maxStepIndex = dataArray.length - 1;
 
   const currentData = dataArray[currentSteps] || {};
@@ -203,6 +206,19 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
           }}
         >
           Logs
+        </Button>
+
+        {/* Open Sensors Button */}
+        <Button
+          variant="outlined"
+          onClick={() => setTab("sensors")}
+          sx={{
+            backgroundColor: tab === "sensors" ? "#fff700ff" : "#2c2c2c",
+            color: tab === "sensors" ? "#1e1e1e" : "#f5f5f5",
+            "&:hover": { backgroundColor: "#fff700ff" },
+          }}
+        >
+          Sensors
         </Button>
       </Box>
 
@@ -431,6 +447,21 @@ export default function StepSimulationDialog({ open, onClose, processId }) {
                 </Box>
               );
             })}
+          </Box>
+        )}
+
+        {tab === "sensors" && (
+          <Box
+            sx={{
+              backgroundColor: "#1e1e1e",
+              border: "1px solid #555",
+              borderRadius: 2,
+              Height: "500px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <StepSensors simArray={sensors} currentStep={currentSteps} />
           </Box>
         )}
 

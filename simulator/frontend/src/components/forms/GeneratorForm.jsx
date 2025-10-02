@@ -189,7 +189,7 @@ export default function GeneratorForm({
                   const floatVal = parseFloat(model.a);
                   if (
                     isNaN(floatVal) ||
-                    (floatVal === model.b && floatVal == 0)
+                    (floatVal === model.b && floatVal == 0) || floatVal < 0
                   ) {
                     handleChange("a", 1);
                   } else {
@@ -207,7 +207,7 @@ export default function GeneratorForm({
                   const floatVal = parseFloat(model.b);
                   if (
                     isNaN(floatVal) ||
-                    (floatVal === model.a && floatVal == 0)
+                    (floatVal === model.a && floatVal == 0) || floatVal < 0
                   ) {
                     handleChange("b", 1);
                   } else {

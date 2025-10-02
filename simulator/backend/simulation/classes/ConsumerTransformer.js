@@ -1,11 +1,17 @@
 const Base = require('./Base')
 
 const weightedChoice = (optProbObj) => {
-    r = Math.random();
+    const r = Math.random();
 
-    let acc = 0
+    let total_prob = 0;
+    let acc = 0;
+
     for (const optProb of optProbObj){
-        acc += optProb.prob;
+        total_prob += optProb.prob;
+    }
+
+    for (const optProb of optProbObj){
+        acc += (optProb.prob/total_prob);
         if (r < acc) return optProb.option;
     }
 }
@@ -39,7 +45,7 @@ class ConsumerTransformer extends Base{
     }
 
     demand(){
-        if (this.busy) return
+        if (this.busy || this.failed) return
     
         this.transformer()
         // They work the same 
@@ -72,13 +78,14 @@ class ConsumerTransformer extends Base{
                 // Retrieve elements
                 const src_elements = Array.from({length: req}).map((_, idx2) => {
                     // SENSOR
-                    if (this.counter) this.counter.check(this.component_tracker[src_instance.id])
+                    this.sensor_check(this.component_tracker[src_instance.id])
+                    //if (this.counter) this.counter.check(this.component_tracker[src_instance.id])
                     return src_instance.provide(this.id)
                 })
 
                 src_elements.forEach((elem) => {
-                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
-                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`)
+                    // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
+                    this.sim.logs.push(`${`🔧 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`)
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     
@@ -113,7 +120,7 @@ class ConsumerTransformer extends Base{
 
         if (transformed_elements.length == 0) return
         this.busy = true;
-        this.current_fails +=1 ;
+        //this.current_fails +=1 ;
 
         // Only determine distribution time once, it is the same for all outputs
         const dist = this.determine_distribution(local_alt_distributions)
@@ -127,7 +134,10 @@ class ConsumerTransformer extends Base{
                 generation_time = -Math.log(Math.random()) / dist.lambda;
                 break;
             case 'Normal':
-                generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * dist.sigma + dist.mu;
+                generation_time = 0;
+                while (generation_time <= 0){
+                    generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+                }
                 break;
             case 'Fixed':
                 generation_time = dist.fixed_time;
@@ -136,17 +146,19 @@ class ConsumerTransformer extends Base{
         const t = Number(this.sim.time) + Number(generation_time)
 
         const action = (elements) => {
-            elements.forEach((t_elem) => {
-                t_elem[0].info[this.name] = t.toFixed(4);
-                this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
-                this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
-                
-                // SENSOR
-                if (this.counter){this.counter.check(this.component_tracker[this.target_components[t_elem[1]].id])}
-            })
-            this.current_fails -= 1;
-            if (this.getCurrentFails() == 0) this.busy = false;
-            this.sim.elem_outputs_counter[this.id] += transformed_elements.length
+            if (this.getCurrentFails() == 0){
+                elements.forEach((t_elem) => {
+                    t_elem[0].info[this.name] = t.toFixed(4);
+                    this.sim.info = {...this.sim.info, [t_elem[0].id]: t_elem[0].info}
+                    this.target_components[t_elem[1]].receive([t_elem[0]], this.id)
+                    
+                    // SENSOR
+                    this.sensor_check(this.component_tracker[this.target_components[t_elem[1]].id])
+                })
+                this.sim.elem_outputs_counter[this.id] += transformed_elements.length
+            }
+
+            this.busy = false;
         }
         
         this.sim.schedule({time: t, action: () => action(transformed_elements), element: transformed_elements, component: this.type, component_id: this.id})
@@ -154,7 +166,6 @@ class ConsumerTransformer extends Base{
 
     check_alts(distributions, element){
         distributions.forEach((distribution) => {
-            //console.log(distribution)
             if(distribution.element == element.name){
                 const attr = distribution.attr
                 const val = distribution.value

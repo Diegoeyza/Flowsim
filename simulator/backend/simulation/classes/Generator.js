@@ -1,11 +1,17 @@
 const Base = require('./Base')
 
 const weightedChoice = (optProbObj) => {
-    r = Math.random();
+    const r = Math.random();
 
-    let acc = 0
+    let total_prob = 0;
+    let acc = 0;
+
     for (const optProb of optProbObj){
-        acc += optProb.prob;
+        total_prob += optProb.prob;
+    }
+
+    for (const optProb of optProbObj){
+        acc += (optProb.prob/total_prob);
         if (r < acc) return optProb.option;
     }
 }
@@ -47,7 +53,10 @@ class Generator extends Base{
             generation_time = -Math.log(Math.random()) / this.lambda;
             break;
         case 'Normal':
-            generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+            generation_time = 0;
+            while (generation_time <= 0){
+                generation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.sigma + this.mu;
+            }
             break;
         case 'Fixed':
             generation_time = this.fixed_time;
@@ -78,17 +87,18 @@ class Generator extends Base{
     this.sim.info = {...this.sim.info, [elemVal.id]: elemVal.info}
     
     const action = () => {
-        const busy = this.isBusy()
+        const failed = this.isFailed()
         this.generate()
-        if(!busy){
-            console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
-            this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
+        if(!failed){
+            // console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
+            this.sim.logs.push(`${`🌟 At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
 
             this.sim.elements.push(elemVal)
             this.target_components[0].receive([elemVal], this.id)
 
             // Check if target component ID is tracked in sensor
-            if (this.counter) {this.counter.check(this.component_tracker[this.target_components[0].id])}
+            this.sensor_check(this.component_tracker[this.target_components[0].id])
+            //if (this.counter) {this.counter.check(this.component_tracker[this.target_components[0].id])}
             
             this.sim.elem_outputs_counter[this.id] += 1
         }
@@ -100,7 +110,7 @@ class Generator extends Base{
 
   // When On demand
     provide(target_id){
-        if (this.busy) return null;
+        if (this.failed) return null;
         if (this.limited && this.ammount < 1) return null;
 
         let elemVal = this.attrs.map((attr) => {
@@ -128,21 +138,22 @@ class Generator extends Base{
         
         this.sim.elem_outputs_counter[this.id] += 1
         if (this.limited) this.ammount -= 1;
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
+        this.sim.logs.push(`${`🌟 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
 
         // SENSOR
-        if (this.counter && target_id) {this.counter.check(this.component_tracker[target_id])}
+        this.sensor_check(this.component_tracker[target_id])
+        //if (this.counter && target_id) {this.counter.check(this.component_tracker[target_id])}
 
         return elemVal;
     }
     check(){
-        if (this.busy) return 0
+        if (this.failed) return 0
         if (this.limited) return this.ammount;
         return 10000000
     }
-    isBusy(){
-        return this.busy
+    isFailed(){
+        return this.failed
     }
 }
 

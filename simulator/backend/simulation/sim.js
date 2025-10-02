@@ -7,6 +7,10 @@ const ConsumerTransformer = require("./classes/ConsumerTransformer");
 const Selector = require("./classes/Selector");
 const Fail = require("./classes/Fail");
 const Counter = require("./sensors/Counter");
+const Flow = require("./sensors/Flow");
+const MinMax = require("./sensors/MinMax");
+const OnPercentage = require("./sensors/OnPercentage")
+const FunctioningPercentage = require("./sensors/FunctioningPercentage");
 
 function simulation(config) {
   let { nodes, edges, models, simConfig, mode } = config;
@@ -94,18 +98,28 @@ function simulation(config) {
         switch (sensor.type){
           case 'Counter':
             component.counter = new Counter(component, sim, sensor);
+            sim.sensors.push(component.counter);
+            sim.sensor_info[component.counter.id] = {val: null, time: null};
             break;
           case 'Flow':
-            //component.flow = new Flow(component. sim, sensor);
+            component.flow = new Flow(component, sim, sensor);
+            sim.sensors.push(component.flow);
+            sim.sensor_info[component.flow.id] = {val: null, time: null};
             break;
-          case 'MaxMin':
-            //component.maxMin = new MaxMin(component. sim, sensor);
+          case 'MinMax':
+            component.minMax = new MinMax(component, sim, sensor);
+            sim.sensors.push(component.minMax);
+            sim.sensor_info[component.minMax.id] = {val: null, time: null};
             break;
           case 'OnPercentage':
-            //component.onPercentage = new OnPercentage(component. sim, sensor);
+            component.onPercentage = new OnPercentage(component, sim, sensor);
+            sim.sensors.push(component.onPercentage);
+            sim.sensor_info[component.onPercentage.id] = {val: null, time: null};
             break;
           case 'FunctioningPercentage':
-            //component.functioningPercentage = new FunctioningPercentage(component. sim, sensor);
+            component.functioningPercentage = new FunctioningPercentage(component, sim, sensor);
+            sim.sensors.push(component.functioningPercentage);
+            sim.sensor_info[component.functioningPercentage.id] = {val: null, time: null};
             break;
         }
       })
@@ -115,6 +129,7 @@ function simulation(config) {
   const generators = instances.filter((gen) => gen.type === "Generator");
 
   sim.fails.forEach((fail) => fail.start());
+  sim.sensors.forEach((sensor) => sensor.start());
 
   for (const generator of generators) {
     generator.start();
@@ -124,7 +139,7 @@ function simulation(config) {
 
   sim.instances.forEach((inst) => {
     //console.log(inst.component_tracker)
-    if (inst.counter) console.log(inst.type, inst.counter.id, inst.counter.count)
+    //if (inst.counter) console.log(inst.type, inst.counter.id, inst.counter.count)
   })
 
   return output;

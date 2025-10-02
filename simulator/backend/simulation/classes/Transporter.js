@@ -14,6 +14,8 @@ class Transporter extends Base{
         this.target_components = [];
         this.sim.elem_outputs_counter[this.id] = 0;
 
+        this.active_transports = 0;
+
     }
 
     // Demand element from source component
@@ -23,7 +25,7 @@ class Transporter extends Base{
 
     mobile(){
 
-        if(this.busy){
+        if(this.failed){
             this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
@@ -32,19 +34,23 @@ class Transporter extends Base{
 
         elems = elems.filter((elem) => elem != null);
         if (!elems.length) {
-            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
-            this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
             this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
+
+        this.busy = true;
+
         for (const elem of elems) {
-            if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
+            this.sensor_check(this.component_tracker[this.source_components[0].id])
+            //if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
             elem.info[this.name] = this.sim.time.toFixed(4);
             this.sim.info = {...this.sim.info, [elem.id]: elem.info}
         }
 
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
+        this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
 
         let transport_time;
         switch(this.distribution){
@@ -66,7 +72,10 @@ class Transporter extends Base{
         const t_2 = t_1 + this.mobile_max_time // Time after the transporter waits to fill up
 
         const action_1 = () => {
-            this.target_components[0].receive(elems, this.id)
+            this.busy = false;     
+            if(this.getCurrentFails() == 0){
+                this.target_components[0].receive(elems, this.id);
+            }
         }
         const action_2 = () => {
             this.demand();
@@ -83,28 +92,31 @@ class Transporter extends Base{
 
     continuous(){
 
-        if(this.busy){
+        if(this.failed){
             this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
 
         const elem = this.source_components[0].provide(this.id);
 
-        // I guess when a queue is empty it just returns null
         if (elem == null) {
-            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
-            this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
+            // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
+            this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
             this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
 
-        if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
+        this.busy = true;
+        this.active_transports += 1;
+
+        this.sensor_check(this.component_tracker[this.source_components[0].id])
+        //if (this.counter) this.counter.check(this.component_tracker[this.source_components[0].id])
 
         elem.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elem.id]: elem.info}
 
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
+        this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
 
         let transport_time;
         switch(this.distribution){
@@ -126,8 +138,11 @@ class Transporter extends Base{
         const t_2 = Number(this.sim.time) + this.continuous_max_time // Time for next element to run down the line
 
         const action_1 = () => {
+            this.active_transports -= 1;
+            if (this.active_transports == 0) this.busy = false;
+            
             this.target_components[0].receive([elem], this.id)
-            if (this.counter) this.counter.check(this.component_tracker[this.target_components[0].id])
+            this.sensor_check(this.component_tracker[this.target_components[0].id])
         }
         const action_2 = () => {
             this.demand();
@@ -137,6 +152,10 @@ class Transporter extends Base{
         this.sim.schedule({time: t_2, action: action_2, component: this.type, component_id: this.id})
 
         this.sim.elem_outputs_counter[this.id] += 1
+    }
+
+    getCurrentFails(){
+        return this.current_fails;
     }
 }
 

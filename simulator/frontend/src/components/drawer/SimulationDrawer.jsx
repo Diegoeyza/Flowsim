@@ -17,7 +17,7 @@ export default function SimulationDrawer({
   const navigate = useNavigate();
   const [sharedUrl, setSharedUrl] = useState("");
 
-  const canViewSimulation = simulationData?.elem_info && !Array.isArray(simulationData.elem_info) && Object.keys(simulationData.elem_info).length > 0;
+  const canViewSimulation = simulationData?.elem_info && !Array.isArray(simulationData.elem_info) && Object.keys(simulationData.elem_info).length > 0 && simulationData?.logs?.length>0;
 
   const handleShareSimulation = async () => {
     if (!canViewSimulation) return;

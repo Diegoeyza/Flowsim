@@ -10,7 +10,7 @@ export default class ConsumerTransformer extends BaseComponent{
     this.output_element = "Void";
     this.output_elements = [];
     this.distribution = "Uniform";
-    this.fixed_time = 0;
+    this.fixed_time = 1;
     this.alt_distributions = [];
     this.name = this.type;
   }

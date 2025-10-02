@@ -1,4 +1,10 @@
-export default function checkConditions(nodes, edges, setNodes, setEdges, addWarning) {
+export default function checkConditions(
+  nodes,
+  edges,
+  setNodes,
+  setEdges,
+  addWarning
+) {
   if (edges.length === 0) return;
   let hasDuplicate = false;
   nodes.forEach((n) => {
@@ -19,14 +25,59 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
   });
   const newestEdge = edges[edges.length - 1];
 
+  // Keep track of seen source handles globally
+  const seenSourceHandles = new Map();
 
-    //Check node compatibility
+  edges.forEach((e) => {
+    const key = `${e.source}-${e.sourceHandle}`;
+
+    if (seenSourceHandles.has(key)) {
+      setEdges((eds) =>
+        eds.filter(
+          (edge) => !(edge.source === e.source && edge.target === e.target)
+        )
+      );
+      addWarning(
+        `Duplicate output removed from node ${e.source} handle ${e.sourceHandle}`
+      );
+    } else {
+      seenSourceHandles.set(key, true);
+    }
+  });
+
+  //Check node compatibility
   setNodes((prevNodes) =>
     prevNodes.map((n) => {
       let newData = { ...n.data };
 
-      // Find all incoming edges for this node
       const incomingEdges = edges.filter((e) => e.target === n.id);
+
+      const seenTargetHandles = new Set();
+
+      // console.log(incomingEdges);
+      incomingEdges.forEach((e) => {
+        const targetKey = e.targetHandle;
+        const sourceKey = e.sourceHandle;
+
+        // Remove edge if target handle is duplicate
+        if (targetKey) {
+          // console.log(seenTargetHandles);
+          if (seenTargetHandles.has(targetKey)) {
+            setEdges((eds) =>
+              eds.filter(
+                (edge) =>
+                  !(edge.source === e.source && edge.target === e.target)
+              )
+            );
+            addWarning(
+              `Duplicate input removed at ${n.type} ${n.id} handle ${targetKey}`
+            );
+            return;
+          } else {
+            seenTargetHandles.add(targetKey);
+          }
+        }
+      });
 
       // Check Node type compatibility, for first category (this are the target nodes, not the source)
       if (["Queue", "Output"].includes(n.type)) {
@@ -36,15 +87,20 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
           (e) => prevNodes.find((node) => node.id === e.source)?.type
         );
 
-
-        if (nodeTypes.some(type => ["Generator", "Queue", "Selector"].includes(type))) {
+        if (
+          nodeTypes.some((type) =>
+            ["Generator", "Queue", "Selector"].includes(type)
+          )
+        ) {
           incomingEdges.forEach((e) => {
             const sourceNode = prevNodes.find((node) => node.id === e.source);
             if (!sourceNode) return;
 
             if (sourceNode.type === "Generator") {
               if (!sourceNode.data.on_demand) return;
-              addWarning(`Incompatible node connection: ${sourceNode.type} On Demand → ${n.type}`);
+              addWarning(
+                `Incompatible node connection: ${sourceNode.type} On Demand → ${n.type}`
+              );
 
               setEdges((eds) =>
                 eds.filter(
@@ -53,7 +109,9 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                 )
               );
             } else if (["Queue", "Selector"].includes(sourceNode.type)) {
-              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+              addWarning(
+                `Incompatible node connection: ${sourceNode.type} → ${n.type}`
+              );
               setEdges((eds) =>
                 eds.filter(
                   (edge) =>
@@ -66,22 +124,29 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
       }
 
       // Check Node type compatibility, for second category (this are the target nodes, not the source)
-      if (["Consumer/Transformer", "Selector", "Transporter"].includes(n.type)) {
+      if (
+        ["Consumer/Transformer", "Selector", "Transporter"].includes(n.type)
+      ) {
         if (incomingEdges.length === 0) return n;
 
         const nodeTypes = incomingEdges.map(
           (e) => prevNodes.find((node) => node.id === e.source)?.type
         );
 
-
-        if (nodeTypes.some(type => ["Generator", "Transporter", "Consumer/Transformer"].includes(type))) {
+        if (
+          nodeTypes.some((type) =>
+            ["Generator", "Transporter", "Consumer/Transformer"].includes(type)
+          )
+        ) {
           incomingEdges.forEach((e) => {
             const sourceNode = prevNodes.find((node) => node.id === e.source);
             if (!sourceNode) return;
 
             if (sourceNode.type === "Generator") {
               if (sourceNode.data.on_demand) return;
-              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+              addWarning(
+                `Incompatible node connection: ${sourceNode.type} → ${n.type}`
+              );
 
               setEdges((eds) =>
                 eds.filter(
@@ -89,8 +154,12 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                     !(edge.source === e.source && edge.target === e.target)
                 )
               );
-            } else if (["Transporter", "Consumer/Transformer"].includes(sourceNode.type)) {
-              addWarning(`Incompatible node connection: ${sourceNode.type} → ${n.type}`);
+            } else if (
+              ["Transporter", "Consumer/Transformer"].includes(sourceNode.type)
+            ) {
+              addWarning(
+                `Incompatible node connection: ${sourceNode.type} → ${n.type}`
+              );
               setEdges((eds) =>
                 eds.filter(
                   (edge) =>
@@ -107,10 +176,8 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
     })
   );
 
-
   //Check element compatibility
   for (let i = 0; i < edges.length; i++) {
-
     setNodes((prevNodes) =>
       prevNodes.map((n) => {
         let newData = { ...n.data };
@@ -119,7 +186,7 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
         const incomingEdges = edges.filter((e) => e.target === n.id);
 
         // Case 1: Node is a normal component (Queue, Selector, Transporter, Output)
-        
+
         if (["Queue", "Selector", "Transporter", "Output"].includes(n.type)) {
           if (incomingEdges.length === 0) return n;
 
@@ -151,7 +218,9 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                 targetElement !== sourceElement &&
                 incomingEdges.length !== 1
               ) {
-                addWarning(`Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`);
+                addWarning(
+                  `Mismatched element from Consumer/Transformer ${sourceNode.id} output to ${n.type} ${n.id}`
+                );
                 setEdges((eds) =>
                   eds.filter(
                     (edge) =>
@@ -189,7 +258,10 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
                 `${n.type} ${n.id} has inconsistent incoming elements:`,
                 elements
               );
-              addWarning(`${n.type} ${n.id} has inconsistent incoming elements:`, elements);
+              addWarning(
+                `${n.type} ${n.id} has inconsistent incoming elements:`,
+                elements
+              );
               setEdges((eds) =>
                 eds.filter(
                   (e) =>
@@ -257,7 +329,9 @@ export default function checkConditions(nodes, edges, setNodes, setEdges, addWar
               sourceElement &&
               expectedElement !== sourceElement
             ) {
-              addWarning(`Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`);
+              addWarning(
+                `Mismatched element from ${sourceNode.type} ${sourceNode.id} to Consumer/Transformer ${n.id} input ${handleIndex}`
+              );
               setEdges((eds) =>
                 eds.filter(
                   (edge) =>

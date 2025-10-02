@@ -9,10 +9,12 @@ class Base{
         this.b = model.b;
         this.sigma = model.sigma;
         this.mu = model.mu;
-        this.lambda = model.lamda;
+        this.lambda = model.lambda;
         this.fixed_time = model.fixed_time;
         this.fails = model.fails || null;
         this.busy = false; // Also for fails
+
+        this.failed = false;
         this.current_fails = 0;
 
         this.component_tracker = {} // target_elem_counter[instance.id] = 0 o 1, indicando el num de entrada o salida
@@ -21,9 +23,17 @@ class Base{
 
         this.counter;
         this.flow;
-        this.maxMin;
+        this.minMax;
         this.onPercentage;
-        this.workingPercentage;
+        this.functioningPercentage;
+    }
+
+    sensor_check(id){
+        if (id && this.counter) this.counter.check(id);
+        if (id && this.flow) this.flow.check(id);
+        if (this.minMax) this.minMax.check();
+        if (this.onPercentage) this.onPercentage.check();
+        if (this.functioningPercentage) this.functioningPercentage.check();
     }
 }
 
