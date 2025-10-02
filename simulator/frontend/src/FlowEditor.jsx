@@ -100,7 +100,7 @@ export default function FlowEditor( {user} ) {
   const handleCloseSimStep = () => setSimStepOpen(false);
 
   const handleShareSimulation = async () => {
-    console.log("Sharing simulation...");
+    // console.log("Sharing simulation...");
 
     const simulationPayload = {
       config: { nodes, edges, models, simConfig },
@@ -122,11 +122,11 @@ export default function FlowEditor( {user} ) {
       }
 
       const savedSimulation = await res.json();
-      console.log("Simulation shared successfully:", savedSimulation);
+      // console.log("Simulation shared successfully:", savedSimulation);
 
       // You can generate a shareable URL using the returned id
       const shareableUrl = `${window.location.origin}/share/${savedSimulation.id}`;
-      console.log("Shareable URL:", shareableUrl);
+      // console.log("Shareable URL:", shareableUrl);
 
       return shareableUrl; // optional: return it for showing in UI
     } catch (err) {
@@ -136,7 +136,7 @@ export default function FlowEditor( {user} ) {
 
   
   const handleStartSimulation = async (mode) => {
-    console.log("Simulation started");
+    // console.log("Simulation started");
     setSimulationData(null);
     setLoadingSimulation(true);
 

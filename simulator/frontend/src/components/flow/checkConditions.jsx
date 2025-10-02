@@ -54,14 +54,14 @@ export default function checkConditions(
 
       const seenTargetHandles = new Set();
 
-      console.log(incomingEdges);
+      // console.log(incomingEdges);
       incomingEdges.forEach((e) => {
         const targetKey = e.targetHandle;
         const sourceKey = e.sourceHandle;
 
         // Remove edge if target handle is duplicate
         if (targetKey) {
-          console.log(seenTargetHandles);
+          // console.log(seenTargetHandles);
           if (seenTargetHandles.has(targetKey)) {
             setEdges((eds) =>
               eds.filter(

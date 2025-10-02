@@ -17,7 +17,7 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
 export default function SimulationResult() {
-  const [tab, setTab] = useState("excel");
+  const [tab, setTab] = useState("stats");
   const [selectedElement, setSelectedElement] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
 

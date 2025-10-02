@@ -47,6 +47,10 @@ class Simulation{
                 if (event.time > this.timeLimit) break;
 
                 this.time = event.time;
+                if (this.eventQueue.length>1000){
+                    console.log("overflow")
+                    break
+                }
 
                 this.instances.forEach((inst) => {
                     inst.sensor_check()
@@ -87,6 +91,10 @@ class Simulation{
                 if (this.condition_amount < 0) break;
 
                 this.time = event.time;
+                if (this.eventQueue.length>1000){
+                    console.log("overflow")
+                    break
+                }
 
                 this.instances.forEach((inst) => {
                     inst.sensor_check()
@@ -130,6 +138,10 @@ class Simulation{
                 if (this.condition_limit < 0) break;
 
                 this.time = event.time;
+                if (this.eventQueue.length>1000){
+                    console.log("overflow")
+                    break
+                }
 
                 this.instances.forEach((inst) => {
                     inst.sensor_check()
@@ -166,7 +178,7 @@ class Simulation{
         // console.log(this.output_sensor_info)
         //console.log(this.output_logs)
         //console.log(this.output)
-        console.log(this.logs)
+        // console.log(this.logs)
         for (const output of this.instances.filter((instance) => instance.type == 'Output')){
             // console.log(output.stats)
         }
