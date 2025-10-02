@@ -65,8 +65,8 @@ class Fail{
         const action_1 = () => {
             this.instance.failed = true;
             this.instance.current_fails += 1;
-            console.log(`${`At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
-            this.sim.logs.push(`${`At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
+            // console.log(`${`At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
+            this.sim.logs.push(`${`🚨 At time: ${activation_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Fails for ${duration_time.toFixed(4)}`);
             this.start();
         }
 
@@ -74,8 +74,8 @@ class Fail{
             this.instance.current_fails -= 1;
             if (this.instance.current_fails == 0) {
                 this.instance.failed = false;
-                console.log(`${`At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
-                this.sim.logs.push(`${`At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
+                // console.log(`${`At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
+                this.sim.logs.push(`${`🚨 At time: ${duration_t.toFixed(4)}`.padEnd(20)}  ${`${this.instance.type} ${this.instance.id}`.padEnd(20)}  Starts working again`);
             }
         }
 

@@ -81,8 +81,8 @@ class Generator extends Base{
         const failed = this.isFailed()
         this.generate()
         if(!failed){
-            console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
-            this.sim.logs.push(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
+            // console.log(`${`At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`);
+            this.sim.logs.push(`${`🌟 At time: ${t.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.name} ${elemVal.id}`)
 
             this.sim.elements.push(elemVal)
             this.target_components[0].receive([elemVal], this.id)
@@ -129,8 +129,8 @@ class Generator extends Base{
         
         this.sim.elem_outputs_counter[this.id] += 1
         if (this.limited) this.ammount -= 1;
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`);
+        this.sim.logs.push(`${`🌟 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Generator ${this.id}`.padEnd(20)}  Generates: ${elemVal.id}`)
 
         // SENSOR
         this.check(this.component_tracker[target_id])

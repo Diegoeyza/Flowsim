@@ -26,8 +26,8 @@ class Queue extends Base {
     receive(elems, source_id){
         elems.forEach((elem) => {
             if (this.failed) {
-                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
-                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`)
+                // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`);
+                this.sim.logs.push(`${`🚨 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Rejects: ${elem.id} (Component fail)`)
             } else if (this.limited) {
                 if (this.element_queue.length < this.capacity){
 
@@ -37,12 +37,12 @@ class Queue extends Base {
 
                     this.sensor_check(this.component_tracker[source_id])
                     
-                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`);
-                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`)
+                    // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`);
+                    this.sim.logs.push(`${`⏳ At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id} Capacity ${this.element_queue.length}/${this.capacity}`)
                 } else {
                     // If queue is full, the element doesn't count as arrived
-                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
-                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
+                    // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
+                    this.sim.logs.push(`${`⏳ At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Is full, rejects element`)
                 }
             } else {
                 
@@ -52,8 +52,8 @@ class Queue extends Base {
 
                 this.sensor_check(this.component_tracker[source_id])
 
-                console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`);
-                this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`)
+                // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`);
+                this.sim.logs.push(`${`⏳ At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Queue ${this.id}`.padEnd(20)}  Receives: ${elem.id}`)
             }
         });
     }
@@ -106,7 +106,7 @@ class Queue extends Base {
                     // Return element that fits priority
                     for (const elem of this.element_queue) {
                         if (`${elem[this.priority_field]}` == `${this.priority_bool}`){
-                            console.log(`Prioritized elem ${elem.id}`)
+                            // console.log(`Prioritized elem ${elem.id}`)
                             this.element_queue = this.element_queue.filter((el) => el.id!=elem.id)
                             return elem
                         }
@@ -118,7 +118,7 @@ class Queue extends Base {
                     if (this.priority_number == 'desc'){
                         const maxObj = this.element_queue.length ? this.element_queue.reduce((max, obj) => obj[this.priority_field] > max[this.priority_field] ? obj : max) : null
                         if (maxObj) {
-                            console.log(`Prioritized elem ${maxObj.id}, ${maxObj[this.priority_field]}`)
+                            // console.log(`Prioritized elem ${maxObj.id}, ${maxObj[this.priority_field]}`)
                             this.element_queue = this.element_queue.filter((el) => el.id!=maxObj.id)
                             return maxObj
                         } else {
@@ -129,7 +129,7 @@ class Queue extends Base {
                         if (this.priority_number == 'asc'){
                         const minObj = this.element_queue.lenght ? this.element_queue.reduce((min, obj) => obj[this.priority_field] > min[this.priority_field] ? obj : min) : null
                         if (minObj) {
-                            console.log(`Prioritized elem ${minObj.id}, ${minObj[this.priority_field]}`)
+                            // console.log(`Prioritized elem ${minObj.id}, ${minObj[this.priority_field]}`)
                             this.element_queue = this.element_queue.filter((el) => el.id!=minObj.id)
                             return minObj
                         } else {
