@@ -25,7 +25,7 @@ class MinMax{
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: `Min: ${this.min}, Max: ${this.max}`, time: (this.sim.time).toFixed(4)}};
             }
             if (this.instance.element_queue.length < this.min) {
-                this.max = this.instance.element_queue.length;
+                this.min = this.instance.element_queue.length;
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: `Min: ${this.min}, Max: ${this.max}`, time: (this.sim.time).toFixed(4)}};
             }
         }
