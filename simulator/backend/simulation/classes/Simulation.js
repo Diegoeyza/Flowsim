@@ -135,10 +135,6 @@ class Simulation{
                     inst.sensor_check()
                 })
 
-                if (event.action) event.action()
-
-                this.consumerTransformerDemand()
-
                 if (mode!=="full"){
                     this.output_elements.push(this.elements.filter((elem) => {
                         if (this.prev_elements.includes(elem)){

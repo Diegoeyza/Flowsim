@@ -35,7 +35,10 @@ class Fail{
                 activation_time = -Math.log(Math.random()) / this.activation_lambda;
                 break;
             case 'Normal':
-                activation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.activation_sigma + this.activation_mu;
+                activation_time = 0;
+                while (activation_time <= 0){
+                    activation_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.activation_sigma + this.activation_mu;
+                }
                 break;
             case 'Fixed':
                 activation_time = this.activation_fixed_time;
@@ -53,7 +56,10 @@ class Fail{
                 duration_time = -Math.log(Math.random()) / this.duration_lambda;
                 break;
             case 'Normal':
-                duration_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.duration_sigma + this.duration_mu;
+                duration_time = 0;
+                while (duration_time <= 0){
+                    duration_time = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random()) * this.duration_sigma + this.duration_mu;
+                }
                 break;
             case 'Fixed':
                 duration_time = this.duration_fixed_time;
