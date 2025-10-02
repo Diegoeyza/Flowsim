@@ -197,7 +197,6 @@ export default function SimulationResult() {
           >
             <h2 style={{ margin: 0, textAlign: "center", mb: "4%" }}>Simulation Results in {simulationData.simConfig.timeStepUnit} </h2>
             <Box sx={{ minWidth: "max-content" }}>
-              {/* Header */}
               <Box
                 sx={{
                   display: "grid",
