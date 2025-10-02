@@ -78,8 +78,8 @@ class ConsumerTransformer extends Base{
                 })
 
                 src_elements.forEach((elem) => {
-                    console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
-                    this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`)
+                    // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`);
+                    this.sim.logs.push(`${`🔧 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`${this.mode} ${this.id}`.padEnd(20)}  Receives ${elem.id}`)
                     elem.info[this.name] = this.sim.time.toFixed(4);
                     this.sim.info = {...this.sim.info, [elem.id]: elem.info}
                     

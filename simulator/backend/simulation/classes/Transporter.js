@@ -34,8 +34,8 @@ class Transporter extends Base{
 
         elems = elems.filter((elem) => elem != null);
         if (!elems.length) {
-            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
-            this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
+            this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Doesn't do anything (Will wai for ${this.mobile_max_time} more secs)`)
             this.sim.schedule({time: this.sim.time + this.mobile_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
@@ -49,8 +49,8 @@ class Transporter extends Base{
             this.sim.info = {...this.sim.info, [elem.id]: elem.info}
         }
 
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
+        this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting ${elems.length} elements`)
 
         let transport_time;
         switch(this.distribution){
@@ -98,8 +98,8 @@ class Transporter extends Base{
         const elem = this.source_components[0].provide(this.id);
 
         if (elem == null) {
-            console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
-            this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
+            // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
+            this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Waiting for elements`)
             this.sim.schedule({time: this.sim.time + this.continuous_max_time, action: () => {this.demand()}, component: this.type, component_id: this.id})
             return
         }
@@ -113,8 +113,8 @@ class Transporter extends Base{
         elem.info[this.name] = this.sim.time.toFixed(4);
         this.sim.info = {...this.sim.info, [elem.id]: elem.info}
 
-        console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
-        this.sim.logs.push(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
+        // console.log(`${`At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
+        this.sim.logs.push(`${`🚚 At time: ${this.sim.time.toFixed(4)}`.padEnd(20)}  ${`Transporter ${this.id}`.padEnd(20)}  Begins transporting element ${elem.id}`)
 
         let transport_time;
         switch(this.distribution){
