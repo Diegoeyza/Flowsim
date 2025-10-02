@@ -18,6 +18,7 @@ class Counter{
 
     check(id){
         if (this.active) {
+            console.log("its active " + this.sim.time)
             if(Object.keys(this.tracking).includes(id)){
                 this.count += 1;
                 this.sim.sensor_info = {...this.sim.sensor_info, [this.id]: {val: this.count, time: (this.sim.time).toFixed(4)}}

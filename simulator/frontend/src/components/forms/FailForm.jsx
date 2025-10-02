@@ -67,7 +67,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
             onBlur={() =>
               handleChange(
                 "activation_a",
-                validateNumber(fail.activation_a, 0)
+                validateNumber(fail.activation_a, 1, 0.0001)
               )
             }
           />
@@ -119,7 +119,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
             onBlur={() =>
               handleChange(
                 "activation_mu",
-                validateNumber(fail.activation_mu, 0)
+                validateNumber(fail.activation_mu, 1, 0.0001)
               )
             }
           />
@@ -182,7 +182,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
             value={fail.duration_a ?? ""}
             onChange={(e) => handleChange("duration_a", e.target.value)}
             onBlur={() =>
-              handleChange("duration_a", validateNumber(fail.duration_a, 0))
+              handleChange("duration_a", validateNumber(fail.duration_a, 0, 0.0001))
             }
           />
 
@@ -226,7 +226,7 @@ export default function FailForm({ fail, model, setModels, setNodes }) {
             value={fail.duration_mu ?? ""}
             onChange={(e) => handleChange("duration_mu", e.target.value)}
             onBlur={() =>
-              handleChange("duration_mu", validateNumber(fail.duration_mu, 0))
+              handleChange("duration_mu", validateNumber(fail.duration_mu, 0, 0.0001))
             }
           />
 

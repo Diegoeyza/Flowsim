@@ -30,7 +30,7 @@ export default function SharedSimulation() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [view, setView] = useState("process"); // "process" or "results"
-  const [tab, setTab] = useState("excel"); // "excel" or "stats"
+  const [tab, setTab] = useState("stats"); // "excel" or "stats"
   const [selectedElement, setSelectedElement] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [sensors, setSensors] = useState([]);
